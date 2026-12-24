@@ -94,12 +94,20 @@
   .offen b { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 1.05vw; font-weight: 600; align-self: center; }
   .dash { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: auto 1fr 1fr; gap: 1.1vw; flex: 1; min-height: 0; }
   .kopfzelle { grid-column: 1 / 3; align-self: center; min-width: 0; }
-  .kachel.spkachel { grid-column: 3; grid-row: 1; align-self: stretch; }
-  .spzeile { display: flex; gap: 1vw; align-items: center; }
-  .spzeile img { width: 5.6vw; height: 5.6vw; border-radius: .5vw; object-fit: cover; flex: none; }
-  .spzeile .z { margin-bottom: .2vw; }
-  .spgross { display: flex; gap: 3vw; align-items: center; margin-top: 2vw; }
-  .spgross img { width: 24vw; height: 24vw; border-radius: 1vw; object-fit: cover; box-shadow: 0 1vw 3vw rgba(0,0,0,.4); }
+  /* Mini-Player oben (Fernbedienung: Pfeile auf die Symbole, OK) */
+  .spleiste { grid-column: 3 / 5; grid-row: 1; margin-right: 7.5vw; align-self: center; display: grid; grid-template-columns: 7vw 1fr; gap: .5vw 1.3vw; align-items: center; min-width: 0; background: rgba(255,255,255,.05); border-radius: 1vw; padding: .8vw; }
+  .spleiste img, .spleiste .spleer { grid-row: 1 / 3; width: 7vw; height: 7vw; border-radius: .5vw; object-fit: cover; }
+  .spleiste .spleer { background: var(--tanne2); display: grid; place-items: center; }
+  .spleiste .spleer svg { width: 2.4vw; fill: var(--gold); }
+  .sptitel { min-width: 0; display: flex; flex-direction: column; }
+  .sptitel b, .sptitel span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sptitel b { font-family: Georgia, serif; font-weight: 400; font-size: 1.8vw; }
+  .sptitel span { font-size: 1.2vw; color: #d9e2dc; margin-top: .2vw; }
+  .spknoepfe { display: flex; gap: .8vw; }
+  .kachel.spknopf { width: 2.9vw !important; height: 2.9vw !important; }
+  .kachel.spknopf { width: 3.4vw; height: 3.4vw; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #f3ecdf; }
+  .kachel.spknopf svg { width: 1.5vw; height: 1.5vw; fill: currentColor; }
+  .kachel.spknopf.fokus { background: var(--gold); color: var(--tinte); transform: scale(1.15); }
   .baum { height: 12vw; flex: 0 0 auto; }
   #lichter { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
   #lichter svg { width: 100%; height: 100%; display: block; }
@@ -138,8 +146,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=60"></script>
-<script src="musik.js?v=60"></script>
+<script src="config.js?v=61"></script>
+<script src="musik.js?v=61"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -681,6 +689,26 @@ function challengeRunden() {
   return Object.values(r).sort((a, c) => a.at - c.at);
 }
 // Jede Kachel: [Schlüssel, Titel, Status, Kurz-Zeilen (HTML), Detail (HTML)]
+// Mini-Player: zeigt, was das Handy der Spielleitung meldet; Knöpfe gehen als Wunsch zurück ans Handy
+const SP_SYM = {
+  zurueck: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  weiter: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
+  note: '<svg viewBox="0 0 24 24"><path d="M9 3v11.6A3.5 3.5 0 1 0 11 18V8h7V3z"/></svg>'
+};
+const spAktuell = () => { const z = zustand; return z.phase !== "musikFrage" && z.spJetzt && Date.now() - z.spJetzt.am < 8 * 60000 ? z.spJetzt : null; };
+function spLeiste() {
+  const sp = spAktuell();
+  return `<div class="spleiste">${sp && sp.bild ? `<img src="${esc(sp.bild)}" alt="">` : `<div class="spleer">${SP_SYM.note}</div>`}
+    <div class="sptitel" style="align-self:end"><b>${sp ? esc(sp.titel) : "Keine Musik"}</b><span>${sp ? esc(sp.interpret) : window.FMApp ? "Play öffnet Spotify" : "Spotify"}</span></div>
+    <div class="spknoepfe">${[["zurueck", "zurueck"], ["play", sp && sp.spielt ? "pause" : "play"], ["weiter", "weiter"]].map(([k, sym]) => `<div class="kachel spknopf" data-k="sp_${k}">${SP_SYM[sym]}</div>`).join("")}</div></div>`;
+}
+function spFernbedienung(a) {
+  const sp = spAktuell();
+  if (a === "play" && !sp) { spotifyOeffnen(); return; }
+  setze({ spWunsch: { a: a === "play" ? (sp.spielt ? "pause" : "play") : a, at: Date.now() } });
+}
 // Spotify-App auf der TV-Box öffnen (nur in der Friendsmas-TV-App, nicht im Browser)
 function spotifyOeffnen() { try { return !!(window.FMApp && FMApp.spotifyOeffnen()); } catch (e) { console.error(e); return false; } }
 
@@ -793,13 +821,7 @@ function kacheln() {
   const zeileP = (e, wert) => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${wert ?? e.wert}</span></div>`;
   const partie = x => `<div class="partie">${[x.a, x.b].map((t, s) => `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`;
   const prog = programmAb();
-  const sp = z.phase !== "musikFrage" && z.spJetzt && Date.now() - z.spJetzt.am < 8 * 60000 ? z.spJetzt : null;
   return [
-    ["spotify", "Musik", sp ? (sp.spielt ? "Läuft gerade" : "Pausiert") : "Spotify",
-      sp ? `<div class="spzeile">${sp.bild ? `<img src="${esc(sp.bild)}" alt="">` : ""}<div>${zl(`<b>${esc(sp.titel)}</b>`)}${zl(esc(sp.interpret))}</div></div>`
-        : zl(window.FMApp ? "OK: Spotify-App öffnen" : "Spotify über die Spielleitung"),
-      `<h2>Musik</h2>${sp ? `<div class="spgross">${sp.bild ? `<img src="${esc(sp.bild)}" alt="">` : ""}<div><p style="font-family:Georgia,serif;font-size:3.6vw;margin:0">${esc(sp.titel)}</p><p class="hinweis" style="font-size:2.2vw">${esc(sp.interpret)}${sp.geraet ? " · " + esc(sp.geraet) : ""}</p></div></div>` : `<p class="hinweis">Gerade läuft nichts.</p>`}
-       <p class="hinweis" style="margin-top:2vw">Umschalten am Handy in der Spielleitung.</p>`],
     z.geheim ? ["gesamt", "Gesamtwertung", "Geheim bis zur Rangverkündigung", zl("Ab dem Quiz ist der Stand verdeckt.") + zl("Am Schluss wird von hinten nach vorne aufgedeckt."),
       `<h2>Gesamtwertung</h2><p class="hinweis" style="font-size:2.2vw">Der Stand ist geheim. Wer den Wanderpokal holt, erfahrt ihr bei der Rangverkündigung.</p><div style="width:14vw;margin-top:2vw">${POKAL}</div>`] :
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
@@ -841,14 +863,16 @@ function kacheln() {
 }
 function uebersichtZeichnen(b, pause) {
   const k = kacheln(), prog = programmAb();
-  fokus = Math.min(fokus, k.length - 1);
+  fokus = Math.min(fokus, k.length + 2);   // + 3 Player-Knöpfe
   b.innerHTML = `<div class="dash">
     <div class="kopfzelle"><div class="oben" style="justify-content:flex-start;gap:2vw"><span>${esc(FM.datum)}</span><span>${dabei.length} von ${FM.gaeste.length} dabei</span></div>
       <h1 style="font-size:3.9vw;margin-top:.6vw;white-space:nowrap">${pause ? "Pause" : "Friendsmas 2026"}</h1>
       <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
     <div class="qrzelle">${BAUM}<div class="qrblock"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div></div>
-    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${key === "spotify" ? "spkachel" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
+    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
+    ${spLeiste()}
   </div>`;
+  markieren();
 }
 function detailZeichnen(b, kopf) {
   const k = kacheln().find(x => x[0] === detail);
@@ -878,7 +902,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     const key = k[fokus].dataset.k;
-    if (key === "spotify" && spotifyOeffnen()) return;
+    if (key.startsWith("sp_")) return spFernbedienung(key.slice(3));
     if (KACHEL_ANSICHT[key]) ausfuehren("ansicht", KACHEL_ANSICHT[key]); else { detail = key; zeichnen(); }
     return;
   }

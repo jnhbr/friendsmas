@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=60"></script>
-<script src="musik.js?v=60"></script>
+<script src="config.js?v=61"></script>
+<script src="musik.js?v=61"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -733,6 +733,12 @@ function zustandNeu(s) {
   {
     zustand = s.exists ? s.data() : null;
     zustandJson = JSON.stringify(zustand);
+    // Wunsch von der TV-Fernbedienung (⏮ ⏯ ⏭): nur das Handy, das den Song meldet, führt ihn aus
+    const w = zustand && zustand.spWunsch;
+    if (w && w.at > spWunschErledigt) {
+      spWunschErledigt = w.at;
+      if (istLeitung() && spTok() && Date.now() - w.at < 20000 && (!zustand.spJetzt || !zustand.spJetzt.von || zustand.spJetzt.von === ich)) spSteuern(w.a);
+    }
     // Spielleitung: nach dem Auflösen läuft der pausierte Song weiter
     if (zustand && zustand.phase === "musikAuf" && spPausiertNr && zustand.mnr === spPausiertNr) { spPausiertNr = null; spApi("PUT", "/me/player/play" + spGeraetParam()).catch(console.error); }
     const live = zustand && LIVE.includes(zustand.phase);
@@ -1090,7 +1096,7 @@ function spAutoGeraet() {
 let spDevJetzt = "", spStopp = null, spPausiertNr = null;
 const spGeraetParam = () => (spDevJetzt || localStorage.getItem("fmSpDev")) ? "?device_id=" + encodeURIComponent(spDevJetzt || localStorage.getItem("fmSpDev")) : "";
 /* ---------- Spotify-Player in der Spielleitung ---------- */
-let spErster = false, spJetzt = null, spJetztGesendet = "", spJetztSendeZeit = 0, spPlayerMeldung = "";
+let spWunschErledigt = Date.now(), spErster = false, spJetzt = null, spJetztGesendet = "", spJetztSendeZeit = 0, spPlayerMeldung = "";
 const SP_ICON = {
   zurueck: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
@@ -1112,7 +1118,7 @@ async function spJetztHolen() {
   if (!istLeitung() || !spId() || !spTok() || document.hidden || (zustand || {}).phase === "musikFrage") return;
   try {
     const d = await spApi("GET", "/me/player"), it = d && d.item, bilder = (it && it.album && it.album.images) || [];
-    spJetzt = it ? { titel: it.name, interpret: (it.artists || []).map(a => a.name).join(", "), bild: (bilder[1] || bilder[0] || {}).url || "", spielt: !!d.is_playing, geraet: (d.device || {}).name || "" } : null;
+    spJetzt = it ? { von: ich, titel: it.name, interpret: (it.artists || []).map(a => a.name).join(", "), bild: (bilder[1] || bilder[0] || {}).url || "", spielt: !!d.is_playing, geraet: (d.device || {}).name || "" } : null;
     const key = JSON.stringify(spJetzt);
     if ((key !== spJetztGesendet || Date.now() - spJetztSendeZeit > 180000) && (zustand || {}).phase !== "musikFrage") {
       spJetztGesendet = key; spJetztSendeZeit = Date.now(); befehl("spJetzt", spJetzt);
