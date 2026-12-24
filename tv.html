@@ -107,8 +107,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=22"></script>
-<script src="musik.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="musik.js?v=23"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -537,6 +537,15 @@ function offenListe() {
   if (fragen.length && (z.nr || 0) < fragen.length) o.push(`Quiz über uns: ${fragen.length - (z.nr || 0)} Fragen`);
   return o;
 }
+// Neue Version? Der TV lädt sich selbst neu, aber nie während einer Frage oder eines Songs
+setInterval(async () => {
+  if (["frage", "musikFrage"].includes(zustand.phase)) return;
+  try {
+    const t = await (await fetch("config.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const v = (t.match(/version: "(\d+)"/) || [])[1];
+    if (v && v !== FM.version) location.reload();
+  } catch (e) { /* offline: einfach weiter */ }
+}, 60000);
 // Jede Minute neu zeichnen (nächster Programmpunkt), nie während einer Quizfrage
 setInterval(() => { if (zustand.phase !== "frage" && bereit) zeichnen(); }, 60000);
 
