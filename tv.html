@@ -81,8 +81,10 @@
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PFAD = `friendsmas/${FM.jahr}`;
-const QUIZ_CODE = (location.hash.slice(1) || localStorage.getItem("fmQuizCode") || "").trim();
-if (location.hash.length > 1) localStorage.setItem("fmQuizCode", location.hash.slice(1));
+// Quiz-Code aus der Adresse (#code) oder vom letzten Start; nur echte Codes (mind. 20 Zeichen) zählen
+const gueltig = c => /^[A-Za-z0-9]{20,}$/.test(c || "") ? c : "";
+const QUIZ_CODE = gueltig(location.hash.slice(1)) || gueltig(localStorage.getItem("fmQuizCode"));
+if (gueltig(location.hash.slice(1))) localStorage.setItem("fmQuizCode", location.hash.slice(1));
 const FARBEN = [["Team Rot", "#b5302a"], ["Team Blau", "#2f5f8a"], ["Team Gold", "#b8892c"], ["Team Grün", "#3e7d5a"]];
 const QUIZ_PLATZ = [10, 8, 6, 5, 4, 3, 2, 1];   // Abendpunkte nach Quiz-Platz (danach 1)
 const ZEIT = { auswahl: 20, schaetzen: 30 };
@@ -369,14 +371,14 @@ function zeichnen() {
   else if (ansicht === "rangliste") {
     // Aufdecken in 4 Schritten: 1 = ab Platz 4, 2 = Platz 3, 3 = Platz 2, 4 = Sieger:in
     const l = rangliste(abendpunkte()), s = z.enthuellt || 0;
-    const rest = l.filter(e => e.platz > 3), podest = [3, 2, 1].map(p => l.filter(e => e.platz === p));
+    const rest = l.filter(e => e.platz > 3), auf = p => l.filter(e => e.platz === p);
     const zeigt = p => s >= { 3: 2, 2: 3, 1: 4 }[p];
     const zeile = (e, extra = "") => `<div class="zeile ${extra}"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`;
     b.innerHTML = kopf("Rangliste des Abends") + `<div class="mitte">
       <h2 style="margin-bottom:1.4vw">${s >= 4 ? "Friendsmas-Champion 2026" : "Rangliste"}</h2>
-      ${s >= 4 ? `<div class="tabelle">${podest[2].map(e => zeile(e, "erst")).join("")}</div>` : ""}
+      ${s >= 4 ? `<div class="tabelle">${auf(1).map(e => zeile(e, "erst")).join("")}</div>` : ""}
       <div class="tabelle zwei" style="display:grid;margin-top:1vw">
-        ${[2, 3].map(p => podest[p - 1].map(e => zeile(e, zeigt(p) ? "" : "weg")).join("")).join("")}
+        ${[2, 3].map(p => auf(p).map(e => zeile(e, zeigt(p) ? "" : "weg")).join("")).join("")}
       </div>
       <div class="tabelle" style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:1.4vw;margin-top:1vw;font-size:.8em">
         ${s >= 1 ? rest.map(e => zeile(e)).join("") : ""}
