@@ -140,8 +140,18 @@
   .schaetzen button { flex: 0 0 auto; width: auto; padding: 0 20px; }
   .ergebnis { font-family: Georgia, serif; font-size: 40px; margin: 10px 0 4px; }
   .team { display: inline-block; padding: 10px 22px; border-radius: 999px; color: #fff; font-size: 22px; font-weight: 600; margin: 8px 0; }
-  .zurueck { margin-top: 14px; text-align: center; }
-  .zurueck button { all: unset; cursor: pointer; color: #d9e2dc; text-decoration: underline; font-size: 15px; }
+  .zurueck { margin: 14px 0; text-align: center; }
+  .zurueck.oben { margin: 0 0 12px; text-align: left; }
+  .menuknopf { font: inherit; font-size: 17px; font-weight: 700; padding: 12px 22px; border-radius: 999px; border: 2px solid var(--gold); background: var(--papier); color: var(--tinte); cursor: pointer; }
+  .zurueck:not(.oben) .menuknopf { width: 100%; padding: 15px; }
+  details.leitungauf { background: #0f2921; color: var(--papier); border-radius: 14px; margin-bottom: 14px; }
+  details.leitungauf > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; gap: 10px; }
+  details.leitungauf > summary::-webkit-details-marker { display: none; }
+  details.leitungauf > summary .t { font-family: Georgia, serif; font-size: 22px; color: var(--gold); flex: 1; }
+  details.leitungauf > summary .h { font-size: 14px; color: #9fb4aa; text-align: right; }
+  details.leitungauf > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #9fb4aa; border-bottom: 2px solid #9fb4aa; transform: rotate(45deg); margin: -4px 4px 0 2px; flex: 0 0 auto; }
+  details.leitungauf[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.leitungauf > .leitung { margin: 0; padding-top: 0; background: transparent; }
   /* Spielleitung */
   .leitung { background: #0f2921; color: var(--papier); }
   .leitung h2 { color: var(--gold); }
@@ -293,6 +303,7 @@
 
 <!-- 4. Live-Spiel -->
 <div id="vSpiel" hidden>
+  <p class="zurueck oben"><button type="button" class="menuknopf" id="zumMenuOben">‹ Zum Menü</button></p>
   <section class="spiel" id="spielInhalt"></section>
   <section id="glasKarte" hidden>
     <h2>Schätzglas</h2>
@@ -303,14 +314,16 @@
     </div>
     <p class="klein" id="glasStand"></p>
   </section>
-  <details class="auf" id="deckelSpiel" hidden></details>
-  <section class="leitung" id="leitung" hidden></section>
-  <p class="zurueck"><button type="button" id="zumMenu">Zum Menü</button></p>
+  <details class="leitungauf" id="leitungAuf" hidden>
+    <summary><span class="t">Spielleitung</span><span class="h" id="leitungKurz"></span></summary>
+    <section class="leitung" id="leitung"></section>
+  </details>
+  <p class="zurueck"><button type="button" class="menuknopf" id="zumMenu">‹ Zum Menü</button></p>
 </div>
 </main>
 
-<script src="config.js?v=45"></script>
-<script src="musik.js?v=45"></script>
+<script src="config.js?v=46"></script>
+<script src="musik.js?v=46"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -678,6 +691,7 @@ document.addEventListener("visibilitychange", () => {
   else if (wegSeit && Date.now() - wegSeit > 30000) pulldownsZu();
 });
 $("zumMenu").addEventListener("click", menuZeigen);
+$("zumMenuOben").addEventListener("click", menuZeigen);
 
 /* ---------- 4. Live-Spiel ---------- */
 const LIVE = ["lobby", "frage", "aufloesung", "zwischenstand", "challenge", "rangliste", "wichteln", "musikFrage", "musikAuf"];
@@ -853,17 +867,17 @@ function befehl(a, wert = null) {
 }
 function leitungZeichnen() {
   const el = $("leitung");
-  if (!istLeitung() || $("vSpiel").hidden) { el.hidden = true; return; }
+  if (!istLeitung() || $("vSpiel").hidden) { $("leitungAuf").hidden = true; return; }
   leitungAbonnieren();
-  el.hidden = false;
+  $("leitungAuf").hidden = false;
   const z = zustand || {}, ans = z.ansicht || "lobby";
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
   const ansichten = [["lobby", "Start", "QR-Code, Kacheln"], ["musik", "Musikquiz", "Songs über Spotify"], ["quiz", "Quiz über uns", "Fragen der Gäste"], ["extras", "Schätzglas", "Tipps, Auflösung"],
     ["turnier", "Nebenspiele", "Bierpong, Flipcup, Deckel"], ["rangliste", "Rangliste", "Gesamtwertung"], ["wichteln", "Wichteln", "Würfelreihenfolge"], ["pause", "Pause", "TV ruhig"]];
-  let h = `<h2>Spielleitung</h2>
-    <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
+  $("leitungKurz").innerHTML = `${tvOk ? "TV verbunden" : '<b style="color:#ff9b91">TV getrennt</b>'} · ${esc((ansichten.find(a => a[0] === ans) || ["", ans])[1])}`;
+  let h = `<p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
     <div class="chipsl">${ansichten.map(([k, t, u]) => `<button type="button" data-ans="${k}" class="kachel ${ans === k ? "an" : ""}"><b>${t}</b><span>${ans === k ? "läuft am TV" : u}</span></button>`).join("")}</div>`;
   if (ans === "lobby") h += `<p class="klein">Der TV zeigt den QR-Code. Wer gescannt und den Namen angetippt hat, ist dabei.</p>`;
   if (ans === "quiz") {
