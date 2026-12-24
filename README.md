@@ -31,6 +31,8 @@ Quiz: richtig = 2 P., Schätzfrage 3/2/1 für die nächsten Tipps, Tempo zählt 
 ## Musikquiz (Musikspiel, eigenes Spiel)
 Ein Song läuft höchstens 30 Sekunden (die Spielleitung pausiert ihn), alle tippen am Handy Interpret, Titel und Jahr: Jahr genau 2 P., bis 3 Jahre 1, über 20 Jahre daneben −1, Interpret 1, Titel 1 (`fmJahrPunkte`, `fmTextOk` grosszügig: Gross/Klein, Akzente, «The», Klammern, kleine Tippfehler, Alternativen `ka`/`ta` in der Songliste). Nach dem Auflösen kann die Spielleitung ✓/✗ pro Person umschalten, der Song läuft weiter (Pause/Weiterspielen/Weiter zu Song …). Testmodus mit 5 eigenen Songs (`test` in der Songliste). Log `musik_<nr>_<id>`.
 
+Zeit um (Quiz: `zu`, Musikquiz: `mZu`): Die Antworten schliessen, aufgelöst wird erst, wenn die Spielleitung «Auflösen» drückt. Bei Störungen kann sie die Frage «nochmals öffnen (ohne Zeitlimit)» (`frageOeffnen`/`musikOeffnen`, `dauer: 0` bzw. `mOhneZeit`).
+
 Gesamtwertung (`abendpunkte`, `punkteNachArt` in tv.html): Quiz und Musikquiz zählen nach Platz (`QUIZ_PLATZ` 5/4/4/3/3/2/2/1/1, danach 0), alles andere mit den Rohpunkten (Glas 3/2/1, Bierpong und Flipcup 3 pro Sieg, Bierdeckel 0–3).
 Songliste: `~/.friendsmas/songs.json` (30 Songs, 20 geplant, nicht im Repo) → `python3 musik_bauen.py` → `musik.js` (Titel/Jahre nur verschleiert).
 Spotify: Spielleitung verbindet sich per PKCE (ohne Secret) mit Jans Konto (Premium nötig). Client-ID in `config.js` → `spotifyId` oder einmal im Panel eintragen.

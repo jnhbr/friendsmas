@@ -324,8 +324,8 @@
 </div>
 </main>
 
-<script src="config.js?v=53"></script>
-<script src="musik.js?v=53"></script>
+<script src="config.js?v=54"></script>
+<script src="musik.js?v=54"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -757,7 +757,7 @@ function spielZeigen() {
   const box = $("spielInhalt");
   // Nicht neu zeichnen, während jemand eine Zahl tippt (gleiche Frage)
   const fokus = document.activeElement;
-  const schluessel = z.phase === "frage" ? String(z.nr) : z.phase === "musikFrage" ? "m" + z.mnr : "";
+  const schluessel = z.phase === "frage" ? String(z.nr) + (z.zu ? "z" : "") : z.phase === "musikFrage" ? "m" + z.mnr + (z.mZu ? "z" : "") : "";
   const tippt = fokus && box.contains(fokus) && fokus.tagName === "INPUT" && schluessel && box.dataset.nr === schluessel;
   box.dataset.nr = schluessel;
   if (tippt) { leitungZeichnen(); glasZeichnen(z); return; }
@@ -768,6 +768,9 @@ function spielZeigen() {
     const kopf = `<p class="von">Frage ${z.nr} von ${z.anzahl} · ${esc(f.von)}</p><p class="gross">${esc(f.text)}</p>`;
     if (f.von === ich) {
       box.innerHTML = kopf + `<p>Das ist deine Frage. Du setzt aus und schaust zu.</p>`;
+    } else if (z.zu) {
+      const g = gewaehlt[z.nr];
+      box.innerHTML = kopf + `<p><b>Zeit ist um.</b> ${g !== undefined ? "Deine Antwort: " + esc(f.typ === "schaetzen" ? g + (f.einheit ? " " + f.einheit : "") : f.antworten[g]) : "Du hast nicht geantwortet."}</p><p class="klein">Warte auf die Auflösung.</p>`;
     } else if (gewaehlt[z.nr] !== undefined) {
       const g = gewaehlt[z.nr];
       box.innerHTML = kopf + `<p><b>Antwort gespeichert:</b> ${esc(f.typ === "schaetzen" ? g + (f.einheit ? " " + f.einheit : "") : f.antworten[g])}</p><p class="klein">Warte auf die Auflösung.</p>`;
@@ -797,7 +800,9 @@ function spielZeigen() {
     const k = "m" + z.mnr, M = FM_MUSIK;
     const kopf = `<p class="von">Musikquiz · ${z.mTest ? `Testsong ${z.mnr} von ${M.test.length}` : z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Wer? Welcher Song? Welches Jahr?</p>`;
     const g = gewaehlt[k];
-    if (g !== undefined) {
+    if (z.mZu) {
+      box.innerHTML = kopf + `<p><b>Zeit ist um.</b></p>` + (g !== undefined ? `<p style="margin:0 0 4px">Interpret: ${esc(g.interpret || "–")}</p><p style="margin:0 0 4px">Titel: ${esc(g.titel || "–")}</p><p style="margin:0 0 10px">Jahr: ${esc(g.zahl ?? "–")}</p>` : `<p>Du hast nichts abgegeben.</p>`) + `<p class="klein">Warte auf die Auflösung.</p>`;
+    } else if (g !== undefined) {
       box.innerHTML = kopf + `<p style="margin:0 0 4px"><b>Interpret:</b> ${esc(g.interpret || "–")}</p><p style="margin:0 0 4px"><b>Titel:</b> ${esc(g.titel || "–")}</p><p style="margin:0 0 10px"><b>Jahr:</b> ${esc(g.zahl ?? "–")}</p>
         <button type="button" class="zweit" id="musikNeu">Ändern</button><p class="klein">Warte auf die Auflösung.</p>`;
       $("musikNeu").addEventListener("click", () => { box.dataset.alt = JSON.stringify(g); delete gewaehlt[k]; spielZeigen(); });
@@ -917,8 +922,9 @@ function leitungZeichnen() {
   if (ans === "quiz") {
     const nr = z.nr || 0, n = z.anzahl || 0;
     const label = !n ? "Quiz nicht geladen" : z.phase === "frage" ? "Auflösen" : z.phase === "aufloesung" ? "Zwischenstand" : nr >= n ? "Zur Rangliste" : `Frage ${nr + 1} starten`;
-    h += `<p class="klein">Frage ${nr} von ${n}${z.phase === "frage" ? " · läuft" : ""}</p>
+    h += `<p class="klein">Frage ${nr} von ${n}${z.phase === "frage" ? (z.zu ? " · Zeit ist um, Antworten zu" : !z.dauer ? " · offen ohne Zeitlimit" : " · läuft") : ""}</p>
       <button type="button" class="gross-kn" data-b="weiter" ${n ? "" : "disabled"}>${label}</button>
+      ${z.phase === "frage" && z.zu ? `<div class="reihe"><button type="button" class="kn" data-b="frageOeffnen">Nochmals öffnen (ohne Zeitlimit)</button><span class="klein">nur bei Störungen</span></div>` : ""}
       <div class="reihe"><button type="button" class="kn" data-b="zurueck">Frage zurück</button><span class="klein">Pause zwischendurch: «Pause» oben, später mit «Quiz» weiter.</span></div>`;
   }
   if (ans === "challenge") {
@@ -973,6 +979,7 @@ function leitungZeichnen() {
   el.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.b;
     if (a === "glasAuf") return befehl(a, $("lGlasFrage").value.trim());
+    if (a === "frageOeffnen") return befehl("frageOeffnen");
     if (a === "deckelKorr") { const roh = $("lDeckelZahl").value.trim(); return befehl("deckel", { name: $("lDeckelName").value, n: roh === "" ? -1 : zahlLesen(roh) }); }
     if (a === "glasWerten") { const v = zahlLesen($("lGlasLoesung").value); if (!$("lGlasLoesung").value.trim() || !isFinite(v)) return; return befehl(a, v); }
     if (a === "teams" && z.teams && !z.chFertig && !confirm("Neue Teams ziehen? Die aktuellen Teams haben noch keine Punkte.")) return;
@@ -1074,13 +1081,13 @@ function musikLeitung(z) {
   const ohne = !spId() || !spTok();
   if (!spId()) h += `<p class="klein">Spotify-Client-ID (von developer.spotify.com) einfügen:</p><div class="reihe"><input id="lSpId" placeholder="Client-ID" style="flex:1"><button type="button" class="kn" data-sp="id">Speichern</button></div>`;
   else if (!spTok()) h += `<button type="button" class="gross-kn" data-sp="login">Mit Spotify verbinden</button>`;
-  if (ohne) h += laeuft ? `<button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>`
+  if (ohne) h += laeuft ? `<button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>${z.mZu ? `<div class="reihe"><button type="button" class="kn" data-sp="mOeffnen">Nochmals öffnen (ohne Zeitlimit)</button><span class="klein">nur bei Störungen</span></div>` : ""}`
     : n < M.songs.length ? `<div class="reihe"><button type="button" class="kn" data-sp="titel">Titel von Song ${naechst} zeigen</button><button type="button" class="kn" data-sp="ohne">Song ${naechst} ohne Spotify starten</button></div><p class="klein">Notfall ohne Verbindung: Titel ansehen (verrät die Lösung), Song selbst abspielen, dann starten.</p>` : "";
   else {
     const dev = localStorage.getItem("fmSpDev") || "";
     if (!spGesucht) { spGesucht = true; spGeraeteLaden().then(() => leitungZeichnen()).catch(e => { spMeldung = e.message; leitungZeichnen(); }); }
     h += `<div class="reihe"><select id="lSpGeraet" style="flex:1"><option value="">Automatisch (TV-Box, wenn Spotify dort läuft)</option>${spGeraete.map(g => `<option value="${esc(g.id)}" ${g.id === dev ? "selected" : ""}>${esc(g.name)} (${esc(g.type)})</option>`).join("")}</select><button type="button" class="kn" data-sp="geraete">Geräte suchen</button></div>`;
-    if (laeuft) h += `<p class="klein">Nach 30 Sekunden stoppt die Musik, nach weiteren 30 Sekunden löst der TV selbst auf und der Song läuft weiter (Handy dafür nicht sperren).</p><button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
+    if (laeuft) h += `<p class="klein">${z.mZu ? "<b>Zeit ist um, Antworten zu.</b> Auflösen, wenn ihr bereit seid; danach läuft der Song weiter." : z.mOhneZeit ? "Offen ohne Zeitlimit." : "Nach 30 Sekunden stoppt die Musik, nach weiteren 30 Sekunden sind die Antworten zu (Handy dafür nicht sperren)."}</p>${z.mZu ? `<div class="reihe"><button type="button" class="kn" data-sp="mOeffnen">Nochmals öffnen (ohne Zeitlimit)</button><span class="klein">nur bei Störungen</span></div>` : ""}<button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
       <div class="reihe"><button type="button" class="kn" data-sp="pause">Pause</button><button type="button" class="kn" data-sp="weiter">Weiterspielen</button><button type="button" class="kn" data-sp="nochmal">Von vorn</button></div>
       <div class="reihe"><button type="button" class="kn" data-sp="skip">Anderer Song (ohne Wertung)</button></div>`;
     else h += n >= M.songs.length ? `<p class="klein">Alle ${M.songs.length} Songs gespielt.</p>` :
@@ -1114,6 +1121,7 @@ async function musikKnopf(a, z) {
       return melde(fehlt.length ? `Nicht gefunden: Song ${fehlt.join(", ")}.` : `Alle ${L.length} Songs gefunden.`);
     }
     if (a === "auf") return befehl("musikAuf");
+    if (a === "mOeffnen") return befehl("musikOeffnen");
     if (a === "titel") { const s = musikListe()[!!z.mTest === spTest() ? z.mnr || 0 : 0]; if (s && confirm("Titel ansehen? Du kennst dann die Lösung.")) alert(`${s.t} – ${s.k}`); return; }
     const nBis = !!z.mTest === spTest() ? z.mnr || 0 : 0;
     if (a === "ohne") return befehl("musikStart", { nr: nBis + 1, cover: "", test: spTest() });
