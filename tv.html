@@ -107,8 +107,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=21"></script>
-<script src="musik.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="musik.js?v=22"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -551,7 +551,7 @@ function deckelStufen(gr) {
 
 /* ---------- Startseite: Kacheln, Steuerung mit der Fernbedienung ---------- */
 let fokus = 0, detail = null, letzteAnsicht = null;
-const ARTEN = [["quiz", "Quiz"], ["musik", "Jahrgang"], ["challenge", "Challenges"], ["glas", "Glas"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
+const ARTEN = [["quiz", "Quiz"], ["musik", "Jahrgang"], ["glas", "Glas"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
 function qrSvg() { const q = qrcode(0, "M"); q.addData(FM.app); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 function punkteNachArt() {
   const t = {}, add = (n, a, p) => { if (!FM.gaeste.includes(n)) return; t[n] = t[n] || { total: 0 }; t[n][a] = (t[n][a] || 0) + p; t[n].total += p; };
@@ -578,7 +578,7 @@ function challengeRunden() {
 function kacheln() {
   const z = zustand, P = FM.bierpong, nm = i => P[i].map(esc).join(" &amp; ");
   const tab = punkteNachArt(), gesamt = rangliste(Object.fromEntries(Object.entries(tab).map(([n, v]) => [n, v.total])));
-  const quizR = rangliste(summen("quiz")), runden = challengeRunden(), deckel = rangliste(z.deckel || {});
+  const quizR = rangliste(summen("quiz")), deckel = rangliste(z.deckel || {});
   const nr = z.ansicht === "quiz" ? (z.phase === "frage" ? z.nr - 1 : z.nr || 0) : z.nr || 0;
   const bpOffen = (z.bp || []).filter(x => x.s < 0).length;
   const zeileP = (e, wert) => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${wert ?? e.wert}</span></div>`;
@@ -586,7 +586,7 @@ function kacheln() {
   const prog = programmAb();
   return [
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
-      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Challenges, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
+      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Jahrgang, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
       `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
       </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz: Punkte nach Quiz-Platz (1. = 10, 2. = 8, 3. = 6 …).</p>`],
@@ -597,13 +597,9 @@ function kacheln() {
       quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
       `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Quiz-Platz.</p>
        <div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(QUIZ_PLATZ[e.platz - 1] ?? 1)}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`],
-    ["challenge", "Challenges", runden.length ? `${runden.length} gespielt` : "Kommen noch",
-      (runden.length ? runden.map(r => zl("✓ " + esc(r.titel))) : FM.challenges.slice(0, 4).map(c => zl(esc(c[0])))).slice(-4).join(""),
-      `<h2>Challenges</h2><div class="tabelle">${runden.map(r => {
-          const nachP = {}; r.liste.forEach(l => (nachP[l.punkte] = nachP[l.punkte] || []).push(l.name));
-          return `<div class="zeile" style="grid-template-columns:22vw 1fr"><span>${esc(r.titel)}</span><span class="klein" style="font-size:1.4vw">${Object.keys(nachP).sort((a, c) => c - a).map(p => `<b style="color:var(--gold)">+${p}</b> ${esc(nachP[p].join(", "))}`).join(" · ")}</span></div>`;
-        }).join("") || "<p>Noch keine Challenge gespielt.</p>"}</div>
-       <p class="hinweis" style="margin-top:1.4vw">Noch offen: ${FM.challenges.filter(c => !runden.some(r => r.titel === c[0])).map(c => esc(c[0])).join(", ") || "keine"}</p>`],
+    ["programm", "Programm", prog.length ? "Als Nächstes " + prog[0][0] : "Ablauf",
+      (prog.length ? prog : FM.programm).slice(0, 3).map(([t, x]) => zl(`<b>${esc(t)}</b> ${esc(x)}`)).join(""),
+      `<h2>Ablauf</h2><div class="tabelle">${FM.programm.map(([t, x]) => `<div class="zeile" style="grid-template-columns:9vw 1fr"><span style="color:var(--gold)">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}</div>`],
     ["bierpong", "Bierpong", !z.bp ? "Noch nicht ausgelost" : bpOffen ? `${bpOffen} von ${z.bp.length} offen` : "Alle gespielt",
       z.bp ? z.bp.map(x => zl(x.s < 0 ? `${nm(x.a)} gegen ${nm(x.b)}` : `Sieg: <b>${nm(x.s ? x.b : x.a)}</b>`)).join("") : P.slice(0, 3).map((_, i) => zl(nm(i))).join("") + zl("…"),
       `<h2>Bierpong</h2><p class="hinweis">Jedes Paar spielt eine Partie, die zählt. Sieg: +${FM.punkte.bierpong} pro Person.</p>

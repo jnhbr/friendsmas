@@ -23,7 +23,7 @@ window.FM = {
     ["21:30", "Dessert und Quiz über uns"],
     ["22:30", "Rangliste, Wanderpokal für den Champion"],
     ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst"],
-    ["nebenbei", "Challenges in neuen Teams, Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
+    ["nebenbei", "Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
   ],
   // Würfelregeln kurz für den TV (gleiche Reihenfolge wie wichteln)
   wichtelnKurz: ["Alle nach rechts", "Auspacken", "Tausch rechts", "Klauen", "Tausch links", "Auspacken"],

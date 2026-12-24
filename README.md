@@ -13,16 +13,16 @@ Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 1. Name antippen. Gibt es schon eine Antwort (auch aus einem anderen Browser), geht es direkt ins Menü.
 2. Umfrage: Wein (Farbe), Bier, Espresso Martini, **was man mitbringt** (Plätze in `config.js` → `mitbringen`, volle Plätze sind gesperrt, Caquelon freiwillig), zwei Quiz-Fragen über sich (Auswahl oder Schätzfrage).
 3. Menü: Programm, «Das bringst du mit» (Menge live aus allen Antworten, `fmMengen` in `config.js`; Apéro-Leute tragen ein, was genau sie bringen, Rachel ihre Vorspeise und ihr Dessert, alle sehen die Liste «Essen: wer bringt was», `fmEssen`), «Deine Spiele» (Bierpong-Partner, Gegner, Flipcup-Team), Chaos-Wichteln, Angaben ändern.
-4. Am Abend springt das Handy selbst ins Spiel (Quizfragen, Team der Challenge, Schätzglas-Tipp).
+4. Am Abend springt das Handy selbst ins Spiel (Jahrgang, Quizfragen, Schätzglas-Tipp).
 
 ## Spiel am Abend
 Nur der TV schreibt `spiel/zustand`. Die Spielleitung schickt Befehle in `spiel/zustand/befehle`, der TV führt sie aus.
-Ansichten: Start, Jahrgang (Musik), Quiz, Challenge (Teams, Timer, Plätze 4/3/2/1), Schätzglas (3/2/1),
+Ansichten: Start, Jahrgang (Musik), Quiz, Schätzglas (3/2/1),
 Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip in 3 Stufen: 1, 2, 3 Deckel übereinander, jede Person tippt 0–3 Punkte selbst an, zählt sofort), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal für den Champion, Würfel-Reihenfolge nach Rang, keine Joker), Pause.
-Startseite (Start/Pause): Kopf mit Datum und nächstem Programmpunkt, QR-Code immer oben rechts, darunter Kacheln (Gesamtwertung, Jahrgang, Quiz, Challenges, Bierpong, Flipcup, Bierdeckel, Schätzglas, Chaos-Wichteln mit Würfelregeln kurz).
+Startseite (Start/Pause): Kopf mit Datum und nächstem Programmpunkt, QR-Code immer oben rechts, darunter Kacheln (Gesamtwertung, Jahrgang, Quiz, Programm, Bierpong, Flipcup, Bierdeckel, Schätzglas, Chaos-Wichteln mit Würfelregeln kurz).
 Fernbedienung: Pfeiltasten springen von Kachel zu Kachel, OK öffnet sie gross (Gesamtwertung = Punkte pro Person und Spiel), Zurück schliesst. Sie ändert nie den Spielstand.
 In anderen Ansichten zeigt der TV unten «Steht noch an» (nächster Programmpunkt, offene Partien, Bierdeckel, Jahrgang, Quiz).
-Challenges laufen nebenbei, nicht als feste Programmpunkte.
+Challenges sind gestrichen (24.12.); der alte Code dafür ist noch drin, aber nicht mehr erreichbar.
 Quiz: richtig = 2 P., Schätzfrage 3/2/1 für die nächsten Tipps, Tempo zählt nicht. Das Quiz zählt über die Platzierung (10/8/6/5/4/3/2/1) in die Rangliste. Am Mac testen: `tv.html#code` im Browser, Pfeiltasten/Enter/Escape.
 
 ## Jahrgang (Musikspiel, eigenes Spiel)
