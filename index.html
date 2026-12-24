@@ -499,7 +499,8 @@ function mitbringZeigen() {
   }
   const m = fmMengen(alle), k = meinDoc.bringt, mit = m.wer(k).filter(n => n !== ich);
   let h = `<b>${esc(m.proPerson[k])}</b>`;
-  if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))} (ihr bringt beide gleich viel).`;
+  const essen = k === "vorspeise" || k === "dessert";
+  if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))}` + (essen ? ": Sprecht euch ab, damit es nicht zweimal das Gleiche gibt." : " (ihr bringt beide gleich viel).");
   else if (m.plaetze[k] > 1) h += `<br>Eine zweite Person kommt noch dazu.`;
   if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;
   $("mitbringText").innerHTML = h + caq;
