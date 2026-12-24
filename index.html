@@ -5,24 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#173a30">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Friendsmas 2026</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root {
-    --tanne: #173a30; --tanne-dunkel: #0f2921; --papier: #f7f2e8; --linie: #ddd3c1;
+    --tanne: #173a30; --papier: #f7f2e8; --linie: #ddd3c1;
     --tinte: #1e1b16; --grau: #6b6458; --rot: #b5302a; --gold: #c9a24a;
+    --a: #b5302a; --b: #2f5f8a; --c: #b8892c; --d: #3e7d5a;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; background: var(--tanne); color: var(--tinte);
     font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 0 0 env(safe-area-inset-bottom);
+    padding: 0 0 env(safe-area-inset-bottom); min-height: 100vh;
   }
-  header { color: var(--papier); padding: 44px 22px 28px; max-width: 620px; margin: 0 auto; }
+  header { color: var(--papier); padding: 40px 22px 24px; max-width: 620px; margin: 0 auto; }
+  header.klein { padding: 18px 22px 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  header.klein h1 { font-size: 26px; margin: 0; }
+  header.klein .datum, header.klein p.intro { display: none; }
   .datum { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 44px; line-height: 1.05; margin: 0 0 14px; }
   header p { margin: 0; color: #d9e2dc; max-width: 30em; }
+  .wer { color: #d9e2dc; font-size: 15px; white-space: nowrap; }
+  .wer button { all: unset; cursor: pointer; color: var(--gold); text-decoration: underline; margin-left: 6px; }
   main { max-width: 620px; margin: 0 auto; padding: 0 12px 40px; }
   section {
     background: var(--papier); border-radius: 14px; padding: 22px 18px; margin-bottom: 14px;
@@ -30,12 +37,11 @@
   h2 { font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 16px; }
   label.feld { display: block; font-weight: 600; margin: 18px 0 8px; }
-  label.feld:first-of-type { margin-top: 6px; }
   select, input[type=text], textarea {
     width: 100%; font: inherit; color: inherit; background: #fff;
     border: 1.5px solid var(--linie); border-radius: 10px; padding: 11px 12px;
   }
-  select:focus, input[type=text]:focus, textarea:focus { outline: none; border-color: var(--tanne); }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--tanne); }
   textarea { resize: vertical; min-height: 70px; }
   .wahl { display: flex; flex-wrap: wrap; gap: 8px; }
   .wahl input { position: absolute; opacity: 0; pointer-events: none; }
@@ -51,42 +57,119 @@
   .antwort { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
   .antwort input[type=radio] { width: 22px; height: 22px; accent-color: var(--tanne); flex: 0 0 auto; margin: 0; }
   .antwort input[type=text] { padding: 9px 11px; }
+  .zahl { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
   .klein { font-size: 13px; color: var(--grau); margin-top: 6px; }
   .zaehler { float: right; font-weight: 400; font-size: 13px; color: var(--grau); }
-  button {
+  button.haupt {
     width: 100%; font: inherit; font-weight: 600; font-size: 18px; color: #fff; background: var(--rot);
     border: 0; border-radius: 12px; padding: 15px; cursor: pointer;
   }
-  button:disabled { opacity: .6; cursor: wait; }
+  button.haupt:disabled { opacity: .6; cursor: wait; }
+  button.zweit {
+    font: inherit; font-weight: 600; color: var(--tanne); background: transparent;
+    border: 1.5px solid var(--tanne); border-radius: 10px; padding: 9px 14px; cursor: pointer;
+  }
   .fehler { color: var(--rot); font-weight: 600; margin: 12px 0 0; min-height: 1.5em; }
-  .danke { text-align: center; padding: 34px 18px; }
-  .danke h2 { font-size: 30px; margin-bottom: 8px; }
-  .danke button { background: transparent; color: var(--tanne); border: 1.5px solid var(--tanne); margin-top: 18px; }
-  .schon { background: #efe7d6; border-radius: 10px; padding: 10px 12px; font-size: 15px; margin-top: 12px; }
+  .infozeile { background: #efe7d6; border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 0 0 14px; }
+
+  /* Namen */
+  .namen { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .namen button {
+    font: inherit; font-size: 19px; padding: 16px 8px; border-radius: 12px; cursor: pointer;
+    background: #fff; border: 1.5px solid var(--linie); color: var(--tinte);
+  }
+  .namen button:active { background: var(--tanne); color: #fff; }
+
+  /* Menü */
+  .live {
+    background: var(--gold); color: var(--tinte); border-radius: 14px; padding: 18px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+  }
+  .live b { font-size: 19px; }
+  .live span.pfeil { font-size: 28px; line-height: 1; }
+  .programm { list-style: none; margin: 0; padding: 0; }
+  .programm li { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linie); }
+  .programm li:last-child { border-bottom: 0; }
+  .programm .zeit { font-variant-numeric: tabular-nums; color: var(--rot); font-weight: 600; }
+  .wuerfelliste { list-style: none; margin: 0; padding: 0; }
+  .wuerfelliste li { display: flex; gap: 12px; align-items: center; padding: 6px 0; }
+  .wuerfelliste .w {
+    flex: 0 0 34px; height: 34px; border: 2px solid var(--tinte); border-radius: 8px;
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .angaben { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 14px; }
+  .angaben dt { color: var(--grau); }
+  .angaben dd { margin: 0; font-weight: 600; }
+
+  /* Live-Spiel */
+  .spiel { text-align: center; }
+  .spiel .gross { font-family: Georgia, serif; font-size: 28px; line-height: 1.2; margin: 6px 0 10px; }
+  .spiel .von { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--rot); }
+  .knoepfe { display: grid; gap: 10px; margin-top: 16px; }
+  .knoepfe button {
+    font: inherit; font-size: 19px; font-weight: 600; color: #fff; border: 0; border-radius: 12px;
+    padding: 18px 14px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+  }
+  .knoepfe button .bst {
+    flex: 0 0 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.22);
+    display: grid; place-items: center; font-size: 17px;
+  }
+  .k0 { background: var(--a); } .k1 { background: var(--b); } .k2 { background: var(--c); } .k3 { background: var(--d); }
+  .schaetzen { display: flex; gap: 8px; margin-top: 16px; }
+  .schaetzen input { font-size: 24px; text-align: center; }
+  .schaetzen button { flex: 0 0 auto; width: auto; padding: 0 20px; }
+  .ergebnis { font-family: Georgia, serif; font-size: 40px; margin: 10px 0 4px; }
+  .team { display: inline-block; padding: 10px 22px; border-radius: 999px; color: #fff; font-size: 22px; font-weight: 600; margin: 8px 0; }
+  .zurueck { margin-top: 14px; text-align: center; }
+  .zurueck button { all: unset; cursor: pointer; color: #d9e2dc; text-decoration: underline; font-size: 15px; }
+  /* Spielleitung */
+  .leitung { background: #0f2921; color: var(--papier); }
+  .leitung h2 { color: var(--gold); }
+  .leitung .status { font-size: 14px; color: #9fb4aa; margin: 0 0 12px; }
+  .leitung .status b.ok { color: #9fe0b5; } .leitung .status b.nein { color: #ff9b91; }
+  .chipsl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chipsl button, .leitung .kn {
+    font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 999px; border: 1px solid #3a6153;
+    background: #173a30; color: var(--papier); cursor: pointer;
+  }
+  .chipsl button.an { background: var(--papier); color: var(--tinte); }
+  .leitung .gross-kn { width: 100%; font: inherit; font-size: 20px; font-weight: 700; padding: 16px; border-radius: 12px; border: 0; background: var(--rot); color: #fff; cursor: pointer; margin: 6px 0; }
+  .leitung .reihe { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+  .leitung input, .leitung select { font: inherit; padding: 9px 10px; border-radius: 10px; border: 1px solid #3a6153; background: #173a30; color: var(--papier); }
+  .leitung input { flex: 1; min-width: 0; }
+  .leitung .teamkn { flex: 1 1 45%; border: 0; color: #fff; border-radius: 10px; padding: 12px; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+  .leitung .namenl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .leitung .namenl button { font: inherit; font-size: 15px; padding: 10px 4px; border-radius: 10px; border: 1px solid #3a6153; background: #173a30; color: var(--papier); cursor: pointer; }
+  .leitung .klein { color: #9fb4aa; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header>
+<header id="kopf">
   <p class="datum" id="datum"></p>
   <h1>Friendsmas 2026</h1>
-  <p>Fondue, Chaos-Wichteln, kleine Challenges und ein Kahoot über uns. Damit wir genug zu trinken haben und das Quiz steht, brauchen wir ein paar Angaben von dir. Bitte bis <span id="frist"></span>.</p>
+  <p class="intro">Fondue, Chaos-Wichteln, kleine Challenges und ein Quiz über uns.</p>
+  <div class="wer" id="wer" hidden>Hallo <span id="werName"></span><button type="button" id="wechseln">Nicht du?</button></div>
 </header>
 
 <main>
-<form id="formular" novalidate>
+<!-- 1. Name -->
+<div id="vName" hidden>
   <section>
     <h2>Wer bist du?</h2>
-    <select id="name" required aria-label="Dein Name">
-      <option value="">Name wählen …</option>
-    </select>
-    <p class="schon" id="schon" hidden>Du hast schon geantwortet. Wenn du nochmals sendest, ersetzt das deine alten Angaben.</p>
+    <p class="hinweis">Tipp auf deinen Namen.</p>
+    <div class="namen" id="namen"></div>
   </section>
+</div>
 
+<!-- Laden -->
+<div id="vLaden" hidden><section><p>Einen Moment …</p></section></div>
+
+<!-- 2. Umfrage -->
+<form id="vUmfrage" novalidate hidden>
   <section>
-    <h2>Getränke</h2>
-    <p class="hinweis">Nur damit wir wissen, wie viel es braucht.</p>
-
+    <h2 id="umfrageTitel">Kurze Umfrage</h2>
+    <p class="hinweis">Damit wir genug zu trinken haben und das Quiz steht. Bitte bis <span id="frist"></span>.</p>
     <label class="feld">Wein</label>
     <div class="wahl" role="radiogroup" aria-label="Wein">
       <input type="radio" name="wein" id="w-rot" value="rot"><label for="w-rot">Rot</label>
@@ -94,13 +177,11 @@
       <input type="radio" name="wein" id="w-beides" value="beides"><label for="w-beides">Beides</label>
       <input type="radio" name="wein" id="w-kein" value="kein"><label for="w-kein">Kein Wein</label>
     </div>
-
     <label class="feld">Bier</label>
     <div class="wahl" role="radiogroup" aria-label="Bier">
       <input type="radio" name="bier" id="b-ja" value="ja"><label for="b-ja">Ja</label>
       <input type="radio" name="bier" id="b-nein" value="nein"><label for="b-nein">Nein</label>
     </div>
-
     <label class="feld">Espresso Martini</label>
     <div class="wahl" role="radiogroup" aria-label="Espresso Martini">
       <input type="radio" name="em" id="e-ja" value="ja"><label for="e-ja">Ja</label>
@@ -109,87 +190,203 @@
   </section>
 
   <section>
-    <h2>Zwei Kahoot-Fragen über dich</h2>
-    <p class="hinweis">Was wissen die anderen (noch nicht) über dich? Schätzfragen, Geheimnisse, Peinliches aus 2026. Schreib aus deiner Sicht («ich»), im Quiz steht dein Name davor. Gib 2–4 Antworten an und markiere die richtige. Vor dem Fest sieht niemand die Fragen, auch Jan und Rachel nicht.</p>
+    <h2>Zwei Quiz-Fragen über dich</h2>
+    <p class="hinweis">Was wissen die anderen (noch nicht) über dich? Geheimnisse, Peinliches, Zahlen aus deinem Leben. Schreib aus deiner Sicht («ich»), im Quiz steht dein Name dabei. Bei einer <b>Schätzfrage</b> gibst du nur die richtige Zahl an: Alle tippen frei, wer am nächsten liegt, gewinnt. Vor dem Fest sieht niemand die Fragen, auch Jan und Rachel nicht.</p>
+    <p class="infozeile" id="fragenSchon" hidden>Deine zwei Fragen sind gespeichert. Füll sie nur aus, wenn du sie ersetzen willst.</p>
     <div id="fragen"></div>
   </section>
 
-  <button type="submit" id="senden">Senden</button>
+  <button type="submit" class="haupt" id="senden">Senden</button>
   <p class="fehler" id="fehler" role="alert"></p>
+  <p class="zurueck" id="abbrechen" hidden><button type="button">Abbrechen, zurück zum Menü</button></p>
 </form>
 
-<section class="danke" id="danke" hidden>
-  <h2>Merci!</h2>
-  <p>Deine Angaben sind gespeichert. Bis am <span id="datum2"></span>.</p>
-  <button type="button" id="aendern">Angaben ändern</button>
-</section>
+<!-- 3. Menü -->
+<div id="vMenu" hidden>
+  <div class="live" id="liveBanner" hidden role="button" tabindex="0">
+    <div><b>Jetzt live: mitspielen</b><br><span id="liveText">Das Spiel läuft.</span></div><span class="pfeil">›</span>
+  </div>
+  <section id="leitungKarte" hidden>
+    <h2>Spielleitung</h2>
+    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Fondue, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
+    <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
+  </section>
+  <section>
+    <h2>So geht es weiter</h2>
+    <p class="hinweis" id="wann"></p>
+    <ul class="programm" id="programm"></ul>
+  </section>
+  <section>
+    <h2>Spiele am Abend</h2>
+    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges in Teams, die jede Runde neu gemischt werden, das Schätzglas, das Quiz über uns, und beim Fondue kostet verlorenes Brot einen Punkt. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
+  </section>
+  <section id="mitbringKarte" hidden>
+    <h2>Das bringst du mit</h2>
+    <p id="mitbringText" style="margin:0"></p>
+  </section>
+  <section>
+    <h2>Chaos-Wichteln</h2>
+    <p class="hinweis">Geschenk für 30 Fr., verpackt mitbringen, nichts verraten. Alle haben ein Geschenk vor sich, reihum würfeln, bis der Timer abläuft:</p>
+    <ul class="wuerfelliste" id="wichteln"></ul>
+  </section>
+  <section>
+    <h2>Deine Angaben</h2>
+    <dl class="angaben" id="angaben"></dl>
+    <button type="button" class="zweit" id="aendern">Angaben ändern</button>
+  </section>
+</div>
+
+<!-- 4. Live-Spiel -->
+<div id="vSpiel" hidden>
+  <section class="spiel" id="spielInhalt"></section>
+  <section id="glasKarte" hidden>
+    <h2>Schätzglas</h2>
+    <p class="hinweis" id="glasFrage">Wie viele sind im Glas?</p>
+    <div class="schaetzen" style="margin-top:0">
+      <input type="text" id="glasZahl" inputmode="numeric" placeholder="Dein Tipp">
+      <button type="button" class="haupt" id="glasSenden">Tippen</button>
+    </div>
+    <p class="klein" id="glasStand"></p>
+  </section>
+  <section class="leitung" id="leitung" hidden></section>
+  <p class="zurueck"><button type="button" id="zumMenu">Zum Menü</button></p>
+</div>
 </main>
 
 <script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const zahlLesen = roh => Number(String(roh).trim().replace(/['’\s]/g, "").replace(",", "."));
+const SPEICHER = "friendsmas2026";
+const PFAD = `friendsmas/${FM.jahr}`;
+let db = null, ich = null, meinDoc = null, zustand = null, spielOffen = false;
+
 $("datum").textContent = FM.datum;
-$("datum2").textContent = FM.datum.replace(/^\w+, /, "");
 $("frist").textContent = FM.frist;
 
-for (const g of FM.gaeste) {
-  const o = document.createElement("option"); o.value = g; o.textContent = g; $("name").appendChild(o);
+/* ---------- Ansichten ---------- */
+function zeige(v) {
+  for (const x of ["vName", "vLaden", "vUmfrage", "vMenu", "vSpiel"]) $(x).hidden = x !== v;
+  $("kopf").className = v !== "vName" ? "klein" : "";
+  $("wer").hidden = !ich || v === "vName";
+  window.scrollTo(0, 0);
 }
 
-const BEISPIEL = [
-  "z. B. Wie viele Fussballshirts habe ich?",
-  "z. B. Was habe ich als Kind gesammelt?"
-];
-const fragenBox = $("fragen");
+/* ---------- 1. Name ---------- */
+for (const g of FM.gaeste) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = g;
+  b.addEventListener("click", () => nameGewaehlt(g));
+  $("namen").appendChild(b);
+}
+$("wechseln").addEventListener("click", () => { ich = null; localStorage.removeItem(SPEICHER); zeige("vName"); });
+
+async function nameGewaehlt(name) {
+  ich = name; $("werName").textContent = name;
+  localStorage.setItem(SPEICHER, JSON.stringify({ name }));
+  zeige("vLaden");
+  try {
+    db = db || await fmFirebase();
+    const snap = await db.doc(`${PFAD}/antworten/${fmId(name)}`).get();
+    meinDoc = snap.exists ? snap.data() : null;
+  } catch (e) {
+    console.error(e);
+    $("vLaden").querySelector("p").textContent = "Keine Verbindung. Lade die Seite nochmals.";
+    return;
+  }
+  spielBeobachten();
+  if (meinDoc) menuZeigen(); else umfrageZeigen("neu");
+}
+
+/* ---------- 2. Umfrage ---------- */
+const BEISPIEL = ["z. B. Wie viele Fussballshirts habe ich?", "z. B. Was habe ich als Kind gesammelt?"];
 for (let i = 0; i < 2; i++) {
   const d = document.createElement("div");
   d.className = "frage";
   d.innerHTML = `
     <h3>Frage ${i + 1}</h3>
-    <label class="feld" for="f${i}">Frage <span class="zaehler" id="z${i}">0/105</span></label>
-    <textarea id="f${i}" maxlength="105" rows="2"></textarea>
-    <label class="feld">Antworten</label>
-    ${[0, 1, 2, 3].map(j => `
-      <div class="antwort">
-        <input type="radio" name="r${i}" value="${j}" aria-label="Antwort ${j + 1} ist richtig">
-        <input type="text" id="a${i}${j}" maxlength="75" placeholder="Antwort ${j + 1}${j > 1 ? " (freiwillig)" : ""}">
-      </div>`).join("")}
-    <p class="klein">Kreis antippen = richtige Antwort.</p>`;
-  fragenBox.appendChild(d);
-  d.querySelector("textarea").placeholder = BEISPIEL[i];
+    <label class="feld">Art</label>
+    <div class="wahl" role="radiogroup" aria-label="Art der Frage ${i + 1}">
+      <input type="radio" name="t${i}" id="t${i}a" value="auswahl"><label for="t${i}a">Auswahl</label>
+      <input type="radio" name="t${i}" id="t${i}s" value="schaetzen"><label for="t${i}s">Schätzfrage (Zahl)</label>
+    </div>
+    <label class="feld" for="f${i}">Frage <span class="zaehler" id="z${i}">0/140</span></label>
+    <textarea id="f${i}" maxlength="140" rows="2" placeholder="${BEISPIEL[i]}"></textarea>
+    <div id="ta${i}">
+      <label class="feld">Antworten</label>
+      ${[0, 1, 2, 3].map(j => `
+        <div class="antwort">
+          <input type="radio" name="r${i}" value="${j}" aria-label="Antwort ${j + 1} ist richtig">
+          <input type="text" id="a${i}${j}" maxlength="75" placeholder="Antwort ${j + 1}${j > 1 ? " (freiwillig)" : ""}">
+        </div>`).join("")}
+      <p class="klein">Kreis antippen = richtige Antwort. Die Reihenfolge wird im Quiz gemischt.</p>
+    </div>
+    <div id="ts${i}" hidden>
+      <label class="feld" for="n${i}">Richtige Zahl</label>
+      <div class="zahl">
+        <input type="text" id="n${i}" inputmode="decimal" placeholder="z. B. 14" maxlength="15">
+        <input type="text" id="e${i}" maxlength="20" placeholder="Einheit (freiwillig)">
+      </div>
+    </div>`;
+  $("fragen").appendChild(d);
   const ta = d.querySelector("textarea");
-  ta.addEventListener("input", () => $("z" + i).textContent = ta.value.length + "/105");
+  ta.addEventListener("input", () => $("z" + i).textContent = ta.value.length + "/140");
+  d.querySelectorAll(`input[name="t${i}"]`).forEach(el => el.addEventListener("change", () => artZeigen(i)));
 }
-
 const wert = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
 const setze = (n, v) => { const el = document.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; };
-
-// Getränke merken (nicht die Fragen), damit man später nur das ändern kann
-const gemerkt = JSON.parse(localStorage.getItem("friendsmas2026") || "null");
-if (gemerkt) {
-  $("name").value = gemerkt.name; setze("wein", gemerkt.wein); setze("bier", gemerkt.bier); setze("em", gemerkt.em);
-  $("schon").hidden = false;
+function artZeigen(i) {
+  const s = wert("t" + i) === "schaetzen";
+  $("ta" + i).hidden = s; $("ts" + i).hidden = !s;
 }
-$("name").addEventListener("change", () => { $("schon").hidden = !(gemerkt && gemerkt.name === $("name").value); });
+
+function umfrageZeigen(modus) {
+  $("vUmfrage").reset();
+  for (let i = 0; i < 2; i++) { artZeigen(i); $("z" + i).textContent = "0/140"; }
+  if (meinDoc) { setze("wein", meinDoc.wein); setze("bier", meinDoc.bier); setze("em", meinDoc.em); }
+  $("umfrageTitel").textContent = modus === "aendern" ? "Angaben ändern" : "Kurze Umfrage";
+  $("fragenSchon").hidden = !meinDoc;
+  $("abbrechen").hidden = modus !== "aendern";
+  $("fehler").textContent = "";
+  zeige("vUmfrage");
+}
+$("abbrechen").querySelector("button").addEventListener("click", menuZeigen);
+
+function fragenLeer() {
+  for (let i = 0; i < 2; i++) {
+    if (wert("t" + i) || $("f" + i).value.trim() || $("n" + i).value.trim()) return false;
+    for (let j = 0; j < 4; j++) if ($("a" + i + j).value.trim()) return false;
+  }
+  return true;
+}
 
 function lesen() {
-  const name = $("name").value;
-  if (!name) return "Bitte wähle deinen Namen.";
   for (const n of ["wein", "bier", "em"]) if (!wert(n)) return "Bitte beantworte alle Getränke-Fragen.";
+  const d = { wein: wert("wein"), bier: wert("bier"), em: wert("em") };
+  if (meinDoc && fragenLeer()) return d; // alte Fragen behalten
   const fragen = [];
   for (let i = 0; i < 2; i++) {
     const frage = $("f" + i).value.trim();
+    const typ = wert("t" + i);
+    if (!typ) return `Wähle bei Frage ${i + 1}: Auswahl oder Schätzfrage.`;
+    if (!frage) return `Bei Frage ${i + 1} fehlt die Frage.`;
+    if (typ === "schaetzen") {
+      const roh = $("n" + i).value.trim(), zahl = zahlLesen(roh);
+      if (!roh || !isFinite(zahl)) return `Gib bei Frage ${i + 1} die richtige Zahl an (nur Ziffern).`;
+      fragen.push({ typ, frage, zahl, einheit: $("e" + i).value.trim() });
+      continue;
+    }
     const antworten = [0, 1, 2, 3].map(j => $("a" + i + j).value.trim());
     const r = wert("r" + i);
-    if (!frage) return `Bei Frage ${i + 1} fehlt die Frage.`;
     if (!antworten[0] || !antworten[1]) return `Frage ${i + 1} braucht mindestens Antwort 1 und 2.`;
     if (r === "") return `Markiere bei Frage ${i + 1} die richtige Antwort.`;
     if (!antworten[+r]) return `Bei Frage ${i + 1} ist die markierte Antwort leer.`;
-    const liste = [], richtig = [];
-    antworten.forEach((a, j) => { if (a) { if (j === +r) richtig.push(liste.length); liste.push(a); } });
-    fragen.push({ frage, antworten: liste, richtig: richtig[0] });
+    const liste = []; let richtig = 0;
+    antworten.forEach((a, j) => { if (a) { if (j === +r) richtig = liste.length; liste.push(a); } });
+    fragen.push({ typ, frage, antworten: liste, richtig });
   }
-  return { name, wein: wert("wein"), bier: wert("bier"), em: wert("em"), fragen };
+  d.fragen = fragen;
+  return d;
 }
 
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -203,21 +400,21 @@ async function verschluesseln(obj) {
   return JSON.stringify({ k: b64(k), iv: b64(iv), c: b64(c) });
 }
 
-$("formular").addEventListener("submit", async e => {
+$("vUmfrage").addEventListener("submit", async e => {
   e.preventDefault();
   $("fehler").textContent = "";
   const d = lesen();
   if (typeof d === "string") { $("fehler").textContent = d; return; }
   $("senden").disabled = true; $("senden").textContent = "Wird gesendet …";
   try {
-    const db = await fmFirebase();
-    await db.doc(`friendsmas/${FM.jahr}/antworten/${fmId(d.name)}`).set({
-      name: d.name, wein: d.wein, bier: d.bier, em: d.em,
-      fragen: await verschluesseln(d.fragen),
+    const doc = {
+      name: ich, wein: d.wein, bier: d.bier, em: d.em,
+      fragen: d.fragen ? await verschluesseln(d.fragen) : meinDoc.fragen,
       zeit: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    localStorage.setItem("friendsmas2026", JSON.stringify({ name: d.name, wein: d.wein, bier: d.bier, em: d.em }));
-    $("formular").hidden = true; $("danke").hidden = false; window.scrollTo(0, 0);
+    };
+    await db.doc(`${PFAD}/antworten/${fmId(ich)}`).set(doc);
+    meinDoc = doc;
+    menuZeigen();
   } catch (err) {
     console.error(err);
     $("fehler").textContent = "Das hat nicht geklappt. Prüf die Verbindung und versuch es nochmals.";
@@ -226,9 +423,228 @@ $("formular").addEventListener("submit", async e => {
   }
 });
 
-$("aendern").addEventListener("click", () => {
-  $("danke").hidden = true; $("formular").hidden = false; $("schon").hidden = false;
+/* ---------- 3. Menü ---------- */
+$("wann").textContent = FM.datum + " bei Jan und Rachel";
+$("programm").innerHTML = FM.programm.map(([z, t]) => `<li><span class="zeit">${esc(z)}</span><span>${esc(t)}</span></li>`).join("");
+$("wichteln").innerHTML = FM.wichteln.map((t, i) => `<li><span class="w">${i + 1}</span><span>${esc(t)}</span></li>`).join("");
+$("aendern").addEventListener("click", () => umfrageZeigen("aendern"));
+const WEIN = { rot: "Rotwein", weiss: "Weisswein", beides: "Rot und Weiss", kein: "kein Wein" };
+
+function menuZeigen() {
+  const m = FM.mitbringen[ich];
+  $("mitbringKarte").hidden = !m;
+  if (m) $("mitbringText").textContent = m;
+  $("angaben").innerHTML = meinDoc ? `
+    <dt>Wein</dt><dd>${esc(WEIN[meinDoc.wein] || meinDoc.wein)}</dd>
+    <dt>Bier</dt><dd>${meinDoc.bier === "ja" ? "Ja" : "Nein"}</dd>
+    <dt>Espresso Martini</dt><dd>${meinDoc.em === "ja" ? "Ja" : "Nein"}</dd>
+    <dt>Quiz-Fragen</dt><dd>2 gespeichert</dd>` : "";
+  spielOffen = false;
+  $("leitungKarte").hidden = !istLeitung();
+  liveBannerAktualisieren();
+  zeige("vMenu");
+}
+$("liveBanner").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
+$("zumMenu").addEventListener("click", menuZeigen);
+
+/* ---------- 4. Live-Spiel ---------- */
+const LIVE = ["lobby", "frage", "aufloesung", "zwischenstand", "challenge", "rangliste"];
+let spielAbo = null, letztePhase = null, gewaehlt = {}, glasGesendet = null;
+
+function spielBeobachten() {
+  if (spielAbo) spielAbo();
+  spielAbo = db.doc(`${PFAD}/spiel/zustand`).onSnapshot(s => {
+    zustand = s.exists ? s.data() : null;
+    const live = zustand && LIVE.includes(zustand.phase);
+    const neu = zustand && zustand.phase !== letztePhase;
+    letztePhase = zustand && zustand.phase;
+    // Startet etwas Neues, springt die App vom Menü direkt ins Spiel (nicht aus der Umfrage)
+    if (live && neu && ["lobby", "frage", "challenge"].includes(zustand.phase) && !$("vMenu").hidden) spielOffen = true;
+    if (!$("vSpiel").hidden || (spielOffen && live)) spielZeigen();
+    liveBannerAktualisieren();
+  }, e => console.error(e));
+}
+
+function liveBannerAktualisieren() {
+  const live = zustand && LIVE.includes(zustand.phase);
+  const glas = zustand && zustand.glasOffen;
+  $("liveBanner").hidden = !(live || glas);
+  $("liveText").textContent = glas && !live ? "Schätzglas: gib deinen Tipp ab." :
+    ({ lobby: "Gleich geht es los.", frage: "Eine Quizfrage läuft.", aufloesung: "Auflösung am Fernseher.",
+      zwischenstand: "Zwischenstand am Fernseher.", challenge: "Challenge: schau, in welchem Team du bist.",
+      rangliste: "Die Rangliste läuft." }[zustand && zustand.phase] || "");
+}
+
+function spielZeigen() {
+  if (!ich) return;
+  if ($("vSpiel").hidden) {
+    zeige("vSpiel");
+    db.doc(`${PFAD}/spiel/zustand/dabei/${fmId(ich)}`).set({ name: ich, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(console.error);
+  }
+  const z = zustand || {};
+  const box = $("spielInhalt");
+  // Nicht neu zeichnen, während jemand eine Zahl tippt (gleiche Frage)
+  const fokus = document.activeElement;
+  const tippt = fokus && box.contains(fokus) && fokus.tagName === "INPUT" && z.phase === "frage" && box.dataset.nr == z.nr;
+  box.dataset.nr = z.phase === "frage" ? z.nr : "";
+  if (tippt) { leitungZeichnen(); $("glasKarte").hidden = !z.glasOffen; return; }
+  const fernseher = (titel, text) => `<p class="gross">${esc(titel)}</p><p style="margin:0">${esc(text)}</p>`;
+
+  if (z.phase === "frage" && z.frage) {
+    const f = z.frage;
+    const kopf = `<p class="von">Frage ${z.nr} von ${z.anzahl} · ${esc(f.von)}</p><p class="gross">${esc(f.text)}</p>`;
+    if (f.von === ich) {
+      box.innerHTML = kopf + `<p>Das ist deine Frage. Du setzt aus und schaust zu.</p>`;
+    } else if (gewaehlt[z.nr] !== undefined) {
+      const g = gewaehlt[z.nr];
+      box.innerHTML = kopf + `<p><b>Antwort gespeichert:</b> ${esc(f.typ === "schaetzen" ? g + (f.einheit ? " " + f.einheit : "") : f.antworten[g])}</p><p class="klein">Warte auf die Auflösung.</p>`;
+    } else if (f.typ === "schaetzen") {
+      box.innerHTML = kopf + `<div class="schaetzen"><input type="text" id="tipp" inputmode="decimal" placeholder="Deine Zahl${f.einheit ? " (" + esc(f.einheit) + ")" : ""}"><button type="button" class="haupt" id="tippSenden">OK</button></div>`;
+      $("tippSenden").addEventListener("click", () => {
+        const roh = $("tipp").value.trim(), zahl = zahlLesen(roh);
+        if (!roh || !isFinite(zahl)) { $("tipp").focus(); return; }
+        antworten(z.nr, { zahl }, zahl);
+      });
+      $("tipp").addEventListener("keydown", e => { if (e.key === "Enter") $("tippSenden").click(); });
+    } else {
+      box.innerHTML = kopf + `<div class="knoepfe">${f.antworten.map((a, i) =>
+        `<button type="button" class="k${i}" data-i="${i}"><span class="bst">${"ABCD"[i]}</span><span>${esc(a)}</span></button>`).join("")}</div>`;
+      box.querySelectorAll(".knoepfe button").forEach(b => b.addEventListener("click", () => antworten(z.nr, { wahl: +b.dataset.i }, +b.dataset.i)));
+    }
+  } else if (z.phase === "aufloesung" && z.frage) {
+    const e = (z.ergebnis || {})[fmId(ich)];
+    const f = z.frage;
+    let txt;
+    if (f.von === ich) txt = `<p>Deine Frage. Schau auf den Fernseher, wer richtig lag.</p>`;
+    else if (!e) txt = `<p class="ergebnis">–</p><p>Keine Antwort abgegeben.</p>`;
+    else if (f.typ === "schaetzen") txt = `<p class="ergebnis">+${e.punkte}</p><p>Dein Tipp: ${esc(e.tipp)} · richtig: ${esc(f.loesung)}${f.einheit ? " " + esc(f.einheit) : ""}</p>`;
+    else txt = e.punkte > 0 ? `<p class="ergebnis">+${e.punkte}</p><p>Richtig!</p>` : `<p class="ergebnis">0</p><p>Leider falsch.</p>`;
+    box.innerHTML = `<p class="von">Frage ${z.nr} von ${z.anzahl}</p>` + txt;
+  } else if (z.phase === "challenge" && z.teams) {
+    const t = z.teams.find(t => t.mitglieder.includes(ich));
+    box.innerHTML = `<p class="von">${esc(z.challenge || "Challenge")}</p>` + (t
+      ? `<p>Dein Team:</p><span class="team" style="background:${esc(t.farbe)}">${esc(t.name)}</span><p>mit ${esc(t.mitglieder.filter(n => n !== ich).join(", "))}</p>`
+      : `<p>Du bist in dieser Runde in keinem Team. Schau auf den Fernseher.</p>`);
+  } else if (z.phase === "lobby") {
+    box.innerHTML = fernseher("Du bist dabei!", "Schau auf den Fernseher. Fragen erscheinen hier von selbst.");
+  } else if (z.phase === "zwischenstand" || z.phase === "rangliste") {
+    box.innerHTML = fernseher(z.phase === "rangliste" ? "Rangliste" : "Zwischenstand", "Schau auf den Fernseher.");
+  } else {
+    box.innerHTML = fernseher("Gerade läuft nichts", "Sobald es losgeht, erscheint es hier.");
+  }
+
+  leitungZeichnen();
+  $("glasKarte").hidden = !z.glasOffen;
+  if (z.glasOffen) {
+    $("glasFrage").textContent = z.glasFrage || "Wie viele sind im Glas?";
+    $("glasStand").textContent = glasGesendet !== null ? `Dein Tipp: ${glasGesendet}. Du kannst ihn ändern, solange das Glas offen ist.` : "";
+  }
+}
+
+async function antworten(nr, daten, anzeige) {
+  gewaehlt[nr] = anzeige;
+  spielZeigen();
+  try {
+    await db.doc(`${PFAD}/spiel/zustand/antworten/${fmId(ich)}`).set({
+      name: ich, nr, ...daten, at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch (e) { console.error(e); delete gewaehlt[nr]; spielZeigen(); alert("Nicht gespeichert, bitte nochmals."); }
+}
+
+$("glasSenden").addEventListener("click", async () => {
+  const roh = $("glasZahl").value.trim(), zahl = zahlLesen(roh);
+  if (!roh || !isFinite(zahl)) { $("glasZahl").focus(); return; }
+  try {
+    await db.doc(`${PFAD}/spiel/zustand/tipps/${fmId(ich)}`).set({ name: ich, zahl, at: firebase.firestore.FieldValue.serverTimestamp() });
+    glasGesendet = zahl; $("glasZahl").value = ""; spielZeigen();
+  } catch (e) { console.error(e); alert("Nicht gespeichert, bitte nochmals."); }
 });
+
+/* ---------- Spielleitung (Jan, Rachel) ---------- */
+const istLeitung = () => FM.leitung.includes(ich);
+let lDabei = [], lTipps = 0, lFondue = {}, lAbo = false, lTvDa = 0;
+$("leitungOeffnen").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
+function leitungAbonnieren() {
+  if (lAbo || !istLeitung()) return; lAbo = true;
+  const Z = db.doc(`${PFAD}/spiel/zustand`);
+  Z.collection("dabei").onSnapshot(s => {
+    lDabei = s.docs.filter(d => d.id !== "_tv").map(d => d.data().name);
+    const tv = s.docs.find(d => d.id === "_tv"); lTvDa = tv ? tv.data().at : 0; leitungZeichnen();
+  });
+  Z.collection("tipps").onSnapshot(s => { lTipps = s.size; leitungZeichnen(); });
+  Z.collection("log").where("art", "==", "fondue").onSnapshot(s => {
+    lFondue = {}; s.docs.forEach(d => { const n = d.data().name; lFondue[n] = (lFondue[n] || 0) + 1; }); leitungZeichnen();
+  });
+  setInterval(leitungZeichnen, 15000);
+}
+function befehl(a, wert = null) {
+  return db.collection(`${PFAD}/spiel/zustand/befehle`).add({ a, wert, at: Date.now(), von: ich })
+    .catch(e => { console.error(e); alert("Befehl nicht gesendet."); });
+}
+function leitungZeichnen() {
+  const el = $("leitung");
+  if (!istLeitung() || $("vSpiel").hidden) { el.hidden = true; return; }
+  leitungAbonnieren();
+  el.hidden = false;
+  const z = zustand || {}, ans = z.ansicht || "lobby";
+  const tvOk = lTvDa && Date.now() - lTvDa < 60000;
+  const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
+  if (offen) return;  // nicht neu zeichnen, während getippt wird
+  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Glas & Fondue"], ["rangliste", "Rangliste"], ["pause", "Pause"]];
+  let h = `<h2>Spielleitung</h2>
+    <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
+    <div class="chipsl">${ansichten.map(([k, t]) => `<button type="button" data-ans="${k}" class="${ans === k ? "an" : ""}">${t}</button>`).join("")}</div>`;
+  if (ans === "lobby") h += `<p class="klein">Der TV zeigt den QR-Code. Wer gescannt und den Namen angetippt hat, ist dabei.</p>`;
+  if (ans === "quiz") {
+    const nr = z.nr || 0, n = z.anzahl || 0;
+    const label = !n ? "Quiz nicht geladen" : z.phase === "frage" ? "Auflösen" : z.phase === "aufloesung" ? "Zwischenstand" : nr >= n ? "Zur Rangliste" : `Frage ${nr + 1} starten`;
+    h += `<p class="klein">Frage ${nr} von ${n}${z.phase === "frage" ? " · läuft" : ""}</p>
+      <button type="button" class="gross-kn" data-b="weiter" ${n ? "" : "disabled"}>${label}</button>
+      <div class="reihe"><button type="button" class="kn" data-b="zurueck">Frage zurück</button><span class="klein">Pause zwischendurch: «Pause» oben, später mit «Quiz» weiter.</span></div>`;
+  }
+  if (ans === "challenge") {
+    const ti = z.chTitel || 0, sek = FM.challenges[ti][2];
+    h += `<div class="reihe"><select id="lCh" style="flex:1">${FM.challenges.map((c, i) => `<option value="${i}" ${i === ti ? "selected" : ""}>${esc(c[0])}</option>`).join("")}</select></div>
+      <div class="reihe"><button type="button" class="kn" data-b="teams">${z.teams ? "Neue Teams ziehen" : "Teams ziehen"}</button>
+      <button type="button" class="kn" data-b="${z.uhrEnde ? "uhrStop" : "uhr"}">${z.uhrEnde ? "Timer stoppen" : `Timer ${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")} starten`}</button></div>`;
+    if (z.teams) {
+      const pl = z.plaetze || [];
+      h += `<p class="klein">${z.chFertig ? "Punkte vergeben." : "Nach der Challenge die Teams in der Reihenfolge ihrer Plätze antippen:"}</p>
+        <div class="reihe">${z.teams.map((t, i) => `<button type="button" class="teamkn" data-platz="${i}" style="background:${esc(t.farbe)}">${pl.includes(i) ? pl.indexOf(i) + 1 + ". " : ""}${esc(t.name)}</button>`).join("")}</div>
+        <button type="button" class="gross-kn" data-b="werten" ${z.chFertig || pl.length < z.teams.length - 1 ? "disabled" : ""}>Punkte vergeben</button>`;
+    }
+  }
+  if (ans === "extras") {
+    h += `<p class="klein" style="margin-bottom:4px"><b>Schätzglas</b> · ${z.glasOffen ? "Tipps offen" : "geschlossen"} · ${lTipps} Tipps</p>
+      <div class="reihe"><input id="lGlasFrage" placeholder="Frage, z. B. Wie viele Schoggitaler?" value="${esc(z.glasFrage || "")}">
+      <button type="button" class="kn" data-b="${z.glasOffen ? "glasZu" : "glasAuf"}">${z.glasOffen ? "Schliessen" : "Öffnen"}</button></div>
+      <div class="reihe"><input id="lGlasLoesung" inputmode="decimal" placeholder="Richtige Zahl"><button type="button" class="kn" data-b="glasWerten">Auswerten</button></div>
+      <p class="klein" style="margin:14px 0 4px"><b>Fondue</b> · Brot verloren: Namen antippen (−1)</p>
+      <div class="namenl">${FM.gaeste.map(n => `<button type="button" data-fondue="${esc(n)}">${esc(n)}${lFondue[n] ? ` −${lFondue[n]}` : ""}</button>`).join("")}</div>
+      <div class="reihe"><button type="button" class="kn" data-b="fondueWeg">Letzten rückgängig</button></div>`;
+  }
+  if (ans === "rangliste") {
+    h += `<button type="button" class="gross-kn" data-b="aufdecken">Nächsten Platz aufdecken</button>
+      <div class="reihe"><button type="button" class="kn" data-b="allesZeigen">Alles zeigen</button></div>`;
+  }
+  if (ans === "pause") h += `<p class="klein">Die Handys sind im Menü. Oben eine Ansicht wählen, um weiterzumachen.</p>`;
+  el.innerHTML = h;
+  el.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => befehl("ansicht", b.dataset.ans)));
+  el.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => {
+    const a = b.dataset.b;
+    if (a === "glasAuf") return befehl(a, $("lGlasFrage").value.trim());
+    if (a === "glasWerten") { const v = zahlLesen($("lGlasLoesung").value); if (!$("lGlasLoesung").value.trim() || !isFinite(v)) return; return befehl(a, v); }
+    if (a === "teams" && z.teams && !z.chFertig && !confirm("Neue Teams ziehen? Die aktuellen Teams haben noch keine Punkte.")) return;
+    befehl(a);
+  }));
+  el.querySelectorAll("[data-platz]").forEach(b => b.addEventListener("click", () => befehl("platz", +b.dataset.platz)));
+  el.querySelectorAll("[data-fondue]").forEach(b => b.addEventListener("click", () => befehl("fondue", b.dataset.fondue)));
+  if ($("lCh")) $("lCh").addEventListener("change", e => befehl("chWahl", +e.target.value));
+}
+
+/* ---------- Start ---------- */
+const gemerkt = JSON.parse(localStorage.getItem(SPEICHER) || "null");
+if (gemerkt && FM.gaeste.includes(gemerkt.name)) nameGewaehlt(gemerkt.name); else zeige("vName");
 </script>
 </body>
 </html>
