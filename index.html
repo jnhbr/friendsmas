@@ -162,6 +162,7 @@
   .chipsl button.kachel b { font-family: Georgia, serif; font-weight: 400; font-size: 19px; }
   .chipsl button.kachel span { font-size: 13px; color: #9fb4aa; }
   .chipsl button.kachel.an span { color: var(--grau); }
+  .chipsl button.kachel:disabled { opacity: .35; cursor: not-allowed; }
   .chipsl button, .leitung .kn {
     font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 999px; border: 1px solid #3a6153;
     background: #173a30; color: var(--papier); cursor: pointer;
@@ -324,8 +325,8 @@
 </div>
 </main>
 
-<script src="config.js?v=54"></script>
-<script src="musik.js?v=54"></script>
+<script src="config.js?v=55"></script>
+<script src="musik.js?v=55"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -913,11 +914,13 @@ function leitungZeichnen() {
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
+  const gesperrt = ["frage", "musikFrage"].includes(z.phase);
   const ansichten = [["lobby", "Start", "QR-Code, Kacheln"], ["musik", "Musikquiz", "Songs über Spotify"], ["quiz", "Quiz über uns", "Fragen der Gäste"], ["extras", "Schätzglas", "Tipps, Auflösung"],
     ["turnier", "Nebenspiele", "Bierpong, Flipcup, Deckel"], ["rangliste", "Rangliste", "Gesamtwertung"], ["wichteln", "Wichteln", "Würfelreihenfolge"], ["pause", "Pause", "TV ruhig"]];
   $("leitungKurz").innerHTML = `${tvOk ? "TV verbunden" : '<b style="color:#ff9b91">TV getrennt</b>'} · ${esc((ansichten.find(a => a[0] === ans) || ["", ans])[1])}`;
   let h = `<p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
-    <div class="chipsl">${ansichten.map(([k, t, u]) => `<button type="button" data-ans="${k}" class="kachel ${ans === k ? "an" : ""}"><b>${t}</b><span>${ans === k ? "läuft am TV" : u}</span></button>`).join("")}</div>`;
+    <div class="chipsl">${ansichten.map(([k, t, u]) => `<button type="button" data-ans="${k}" class="kachel ${ans === k ? "an" : ""}" ${gesperrt && ans !== k ? "disabled" : ""}><b>${t}</b><span>${ans === k ? "läuft am TV" : u}</span></button>`).join("")}</div>
+    ${gesperrt ? `<p class="klein" style="margin:-6px 0 12px">${z.phase === "frage" ? "Eine Frage läuft" : "Ein Song läuft"}: Wechseln geht erst nach dem Auflösen.</p>` : ""}`;
   if (ans === "lobby") h += `<p class="klein">Der TV zeigt den QR-Code. Wer gescannt und den Namen angetippt hat, ist dabei.</p>`;
   if (ans === "quiz") {
     const nr = z.nr || 0, n = z.anzahl || 0;
