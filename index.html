@@ -297,14 +297,14 @@
     </div>
     <p class="klein" id="glasStand"></p>
   </section>
-  <section id="deckelSpiel" hidden></section>
+  <details class="auf" id="deckelSpiel" hidden></details>
   <section class="leitung" id="leitung" hidden></section>
   <p class="zurueck"><button type="button" id="zumMenu">Zum Menü</button></p>
 </div>
 </main>
 
-<script src="config.js?v=32"></script>
-<script src="musik.js?v=32"></script>
+<script src="config.js?v=33"></script>
+<script src="musik.js?v=33"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -589,16 +589,17 @@ function spieleZeigen() {
 /* Bierdeckel-Flip: eigenen besten Versuch eintragen (im Menü und im Spiel) */
 function deckelZeichnen() {
   const z = zustand || {}, mein = (z.deckel || {})[ich];
-  const html = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${mein !== undefined ? `: ${mein} ${mein === 1 ? "Punkt" : "Punkte"} eingetragen` : ""}</p>
-    <p class="klein" style="margin:0 0 8px">${esc(FM.bierdeckel)}</p>
+  const stand = mein !== undefined ? `${mein} ${mein === 1 ? "Punkt" : "Punkte"} eingetragen` : "";
+  const titel = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${stand ? ": " + stand : ""}</p>`;
+  const html = `<p class="klein" style="margin:0 0 8px">${esc(FM.bierdeckel)}</p>
     <p class="klein" style="margin:0 0 6px">Deine Punkte antippen:</p>
     <div class="wahl">${[0, 1, 2, 3].map(st => `<button type="button" class="zweit deckelStufe" data-st="${st}" style="flex:1;min-width:0;padding:12px 0;font-size:20px;font-weight:700;${mein === st ? "background:var(--tanne);color:#fff;border-color:var(--tanne)" : ""}">${st}</button>`).join("")}</div>`;
   for (const [id, sek] of [["deckelMenu", null], ["deckelSpiel", "sek"]]) {
     const el = $(id); if (!el) continue;
     if (sek) el.hidden = !ich;
-    if (el.dataset.html === html) continue;
-    el.dataset.html = html;
-    el.innerHTML = sek ? `<h2 style="margin-bottom:0">Nebenspiel</h2>` + html : html;
+    if (el.dataset.html === html + stand) continue;
+    el.dataset.html = html + stand;
+    el.innerHTML = sek ? `<summary><span class="t">Bierdeckel-Flip</span><span class="h">${stand || "Punkte eintragen"}</span></summary><div class="inhalt">${html}</div>` : titel + html;
     el.querySelectorAll(".deckelStufe").forEach(b => b.addEventListener("click", () => {
       const st = +b.dataset.st;
       if (mein !== undefined && st < mein && !confirm(`Du hast schon ${mein} Punkte. Wirklich auf ${st} ändern?`)) return;
