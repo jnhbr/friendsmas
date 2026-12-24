@@ -78,7 +78,7 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -497,6 +497,7 @@ setInterval(() => { if (zustand.phase !== "frage" && bereit) zeichnen(); }, 6000
 
 // Testen am Mac ohne Handy
 document.addEventListener("keydown", e => {
+  if (new URLSearchParams(location.search).has("app")) return;   // TV-App: Fernbedienung steuert nichts
   const k = { " ": "weiter", ArrowRight: "weiter", ArrowLeft: "zurueck", "1": "lobby", "2": "quiz", "3": "challenge", "4": "extras", "5": "rangliste", "6": "turnier", t: "teams", u: "uhr" }[e.key];
   if (!k) return; e.preventDefault();
   if (["lobby", "quiz", "challenge", "extras", "rangliste", "turnier"].includes(k)) ausfuehren("ansicht", k); else ausfuehren(k);
