@@ -126,7 +126,8 @@ function rangliste(werte) {
   return l;
 }
 function abendpunkte() {
-  const s = {}; FM.gaeste.forEach(g => s[g] = 0);
+  // Nur wer mitgespielt hat (dabei oder Punkte)
+  const s = {}; dabei.forEach(g => s[g] = 0); log.forEach(l => { if (FM.gaeste.includes(l.name)) s[l.name] = 0; });
   for (const l of log) if (l.art !== "quiz") s[l.name] = (s[l.name] || 0) + l.punkte;
   const quiz = summen("quiz");
   if (Object.keys(quiz).length) for (const e of rangliste(quiz)) s[e.name] += QUIZ_PLATZ[e.platz - 1] ?? 1;
@@ -164,8 +165,8 @@ async function ausfuehren(a, w) {
     case "glasWerten": return glasAuswerten(+w);
     case "fondue": return logSetzen(`fondue_${Date.now()}`, { art: "fondue", name: w, punkte: -1, titel: "Brot verloren" });
     case "fondueWeg": { const f = log.filter(l => l.art === "fondue").sort((a, b) => b.at - a.at)[0]; if (f) return Z.collection("log").doc(f.id).delete(); return; }
-    case "aufdecken": return setze({ enthuellt: Math.min((z.enthuellt || 0) + 1, FM.gaeste.length) });
-    case "allesZeigen": return setze({ enthuellt: FM.gaeste.length });
+    case "aufdecken": return setze({ enthuellt: Math.min((z.enthuellt || 0) + 1, 4) });
+    case "allesZeigen": return setze({ enthuellt: 4 });
   }
 }
 
@@ -366,13 +367,21 @@ function zeichnen() {
   }
 
   else if (ansicht === "rangliste") {
-    const l = rangliste(abendpunkte()), n = l.length, enth = z.enthuellt || 0, fertig = enth >= n;
-    b.innerHTML = kopf("Rangliste des Abends") + `<div class="mitte"><h2 style="margin-bottom:1vw">${fertig ? "Friendsmas-Champion 2026" : "Rangliste"}</h2>
-      <div class="tabelle zwei" style="display:grid">${l.map((e, i) => {
-        const sichtbar = i >= n - enth;
-        return `<div class="zeile ${sichtbar ? "" : "weg"} ${fertig && i === 0 ? "erst" : ""}"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`;
-      }).join("")}</div>
-      ${enth === 0 ? `<p class="hinweis">Gleich wird aufgedeckt, von hinten nach vorne.</p>` : ""}</div>`;
+    // Aufdecken in 4 Schritten: 1 = ab Platz 4, 2 = Platz 3, 3 = Platz 2, 4 = Sieger:in
+    const l = rangliste(abendpunkte()), s = z.enthuellt || 0;
+    const rest = l.filter(e => e.platz > 3), podest = [3, 2, 1].map(p => l.filter(e => e.platz === p));
+    const zeigt = p => s >= { 3: 2, 2: 3, 1: 4 }[p];
+    const zeile = (e, extra = "") => `<div class="zeile ${extra}"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`;
+    b.innerHTML = kopf("Rangliste des Abends") + `<div class="mitte">
+      <h2 style="margin-bottom:1.4vw">${s >= 4 ? "Friendsmas-Champion 2026" : "Rangliste"}</h2>
+      ${s >= 4 ? `<div class="tabelle">${podest[2].map(e => zeile(e, "erst")).join("")}</div>` : ""}
+      <div class="tabelle zwei" style="display:grid;margin-top:1vw">
+        ${[2, 3].map(p => podest[p - 1].map(e => zeile(e, zeigt(p) ? "" : "weg")).join("")).join("")}
+      </div>
+      <div class="tabelle" style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:1.4vw;margin-top:1vw;font-size:.8em">
+        ${s >= 1 ? rest.map(e => zeile(e)).join("") : ""}
+      </div>
+      ${s === 0 ? `<p class="hinweis">Gleich wird aufgedeckt, von hinten nach vorne.</p>` : ""}</div>`;
   }
 }
 

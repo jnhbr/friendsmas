@@ -23,7 +23,7 @@
   }
   header { color: var(--papier); padding: 40px 22px 24px; max-width: 620px; margin: 0 auto; }
   header.klein { padding: 18px 22px 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  header.klein h1 { font-size: 26px; margin: 0; }
+  header.klein h1 { font-size: 26px; margin: 0; color: var(--papier); }
   header.klein .datum, header.klein p.intro { display: none; }
   .datum { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 6px; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 44px; line-height: 1.05; margin: 0 0 14px; }
@@ -624,7 +624,8 @@ function leitungZeichnen() {
       <div class="reihe"><button type="button" class="kn" data-b="fondueWeg">Letzten rückgängig</button></div>`;
   }
   if (ans === "rangliste") {
-    h += `<button type="button" class="gross-kn" data-b="aufdecken">Nächsten Platz aufdecken</button>
+    const st = z.enthuellt || 0;
+    h += `<button type="button" class="gross-kn" data-b="aufdecken" ${st >= 4 ? "disabled" : ""}>${["Plätze ab 4 zeigen", "3. Platz zeigen", "2. Platz zeigen", "Sieger:in zeigen", "Alles aufgedeckt"][st]}</button>
       <div class="reihe"><button type="button" class="kn" data-b="allesZeigen">Alles zeigen</button></div>`;
   }
   if (ans === "pause") h += `<p class="klein">Die Handys sind im Menü. Oben eine Ansicht wählen, um weiterzumachen.</p>`;
