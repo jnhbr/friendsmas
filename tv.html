@@ -57,6 +57,21 @@
   .zeile.weg { visibility: hidden; }
   .zeile.erst { background: var(--gold); color: var(--tinte); font-size: 3vw; padding: 1.4vw 1.8vw; grid-column: 1 / -1; }
   .zeile.erst .p { color: var(--tinte); }
+  .zeile.erst.pokalzeile { grid-template-columns: 7vw 3.4vw 1fr auto; font-size: 3.6vw; }
+  .pokalzeile svg { height: 6.5vw; display: block; }
+  .auftritt { animation: auftritt .8s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes auftritt { from { transform: scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
+  .einflug { animation: einflug .45s ease-out both; }
+  @keyframes einflug { from { transform: translateY(2vw); opacity: 0; } to { transform: none; opacity: 1; } }
+  .spannung { height: 72%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .spannung .platzgross { font-family: Georgia, serif; font-size: 11vw; color: var(--gold); line-height: 1; animation: pochen .5s ease-in-out infinite alternate; }
+  .spannung .unter { font-size: 2.6vw; margin-top: 1.5vw; }
+  .spannung svg { height: 16vw; animation: wackeln .25s ease-in-out infinite alternate; }
+  @keyframes pochen { from { transform: scale(1); } to { transform: scale(1.06); } }
+  @keyframes wackeln { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+  .punkte3 span { animation: blinken 1s infinite; opacity: .2; } .punkte3 span:nth-child(2) { animation-delay: .2s; } .punkte3 span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blinken { 50% { opacity: 1; } }
+  #konfetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
   .zwei { grid-template-columns: 1fr 1fr; column-gap: 1.4vw; }
 
   .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(18vw, 1fr)); gap: 1.4vw; margin-top: 2vw; }
@@ -117,8 +132,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=56"></script>
-<script src="musik.js?v=56"></script>
+<script src="config.js?v=57"></script>
+<script src="musik.js?v=57"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -233,8 +248,9 @@ async function ausfuehren(a, w) {
       else await Z.collection("log").doc(`musik_${z.mnr}_${w.id}`).delete();
       return setze({ mErgebnis: { ...z.mErgebnis, [w.id]: neu } });
     }
-    case "aufdecken": return setze({ enthuellt: Math.min((z.enthuellt || 0) + 1, 4) });
-    case "allesZeigen": return setze({ enthuellt: 4 });
+    case "aufdecken": { const n = (z.rlSchritte || [0, 0, 0, 0]).length, e = Math.min((z.enthuellt || 0) + 1, n); return setze({ enthuellt: e, ...(e >= n ? { geheim: false } : {}) }); }
+    case "allesZeigen": return setze({ enthuellt: 9, geheim: false });
+    case "geheim": return setze({ geheim: !!w });
     case "bpLosen": {
       await logLoeschen("bp_");
       const o = FM.bierpong.map((_, i) => i).sort(() => Math.random() - .5), bp = [];
@@ -274,11 +290,13 @@ async function ausfuehren(a, w) {
 }
 
 /* ---------- Quiz ---------- */
+// Ab dem ersten Quizstart ist der Gesamtstand verdeckt, bis die Rangliste ganz aufgedeckt ist
+const z0geheim = () => zustand.geheim ?? true;
 function frageStarten(nr) {
   const f = fragen[nr - 1]; if (!f) return;
   const dauer = ZEIT[f.typ] || 30;
   setze({
-    ansicht: "quiz", phase: "frage", zu: false, nr, anzahl: fragen.length, start: Date.now(), dauer, ergebnis: {},
+    ansicht: "quiz", phase: "frage", zu: false, geheim: z0geheim(), nr, anzahl: fragen.length, start: Date.now(), dauer, ergebnis: {},
     frage: { text: f.frage, typ: f.typ, von: f.von, antworten: f.antworten || null, einheit: f.einheit || "" }
   });
   clearTimeout(frageTimer);
@@ -323,7 +341,7 @@ function weiter() {
   if (!fragen.length) return;
   if (z.ansicht !== "quiz") return setze({ ansicht: "quiz", phase: "lobby" });
   if (z.phase === "frage") return auswerten();
-  if (z.phase === "aufloesung") return setze({ phase: "zwischenstand" });
+  if (z.phase === "aufloesung" && !z.geheim) return setze({ phase: "zwischenstand" });
   if (nr < fragen.length) return frageStarten(nr + 1);
   return setze({ ansicht: "rangliste", phase: "rangliste", enthuellt: 0 });
 }
@@ -471,6 +489,8 @@ function zeichnen() {
           <div class="antworten">${f.antworten.map((a, i) => `<div class="ant a${i} ${i === f.richtig ? "richtig" : "falsch"}"><span class="bst">${"ABCD"[i]}</span><span>${esc(a)}</span><span class="zahl">${zahl(i)}</span></div>`).join("")}</div>
           <div class="stand">${richtige.length ? "Richtig: " + esc(richtige.join(", ")) : "Niemand lag richtig."}</div></div>`;
       }
+    } else if (z.phase === "zwischenstand" && z.geheim) {
+      b.innerHTML = kopf(`Quiz · nach Frage ${z.nr} von ${fragen.length}`) + `<div class="mitte"><h2>Stand geheim</h2><p class="hinweis" style="font-size:2.2vw">Wer vorne liegt, erfahrt ihr erst bei der Rangverkündigung.</p></div>`;
     } else if (z.phase === "zwischenstand") {
       const l = rangliste(summen("quiz")).slice(0, 8);
       b.innerHTML = kopf(`Quiz · nach Frage ${z.nr} von ${fragen.length}`) + `<div class="mitte"><h2>Zwischenstand Quiz</h2>
@@ -541,23 +561,8 @@ function zeichnen() {
 
       </div></div>`;
   }
-  else if (ansicht === "rangliste") {
-    // Aufdecken in 4 Schritten: 1 = ab Platz 4, 2 = Platz 3, 3 = Platz 2, 4 = Sieger:in
-    const l = rangliste(abendpunkte()), s = z.enthuellt || 0;
-    const rest = l.filter(e => e.platz > 3), auf = p => l.filter(e => e.platz === p);
-    const zeigt = p => s >= { 3: 2, 2: 3, 1: 4 }[p];
-    const zeile = (e, extra = "") => `<div class="zeile ${extra}"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`;
-    b.innerHTML = kopf("Rangliste des Abends") + `<div class="mitte">
-      <h2 style="margin-bottom:1.4vw">${s >= 4 ? "Friendsmas-Champion 2026 · Wanderpokal" : "Rangliste"}</h2>
-      ${s >= 4 ? `<div class="tabelle">${auf(1).map(e => zeile(e, "erst")).join("")}</div>` : ""}
-      <div class="tabelle zwei" style="display:grid;margin-top:1vw">
-        ${[2, 3].map(p => auf(p).map(e => zeile(e, zeigt(p) ? "" : "weg")).join("")).join("")}
-      </div>
-      <div class="tabelle" style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:1.4vw;margin-top:1vw;font-size:.8em">
-        ${s >= 1 ? rest.map(e => zeile(e)).join("") : ""}
-      </div>
-      ${s === 0 ? `<p class="hinweis">Gleich wird aufgedeckt, von hinten nach vorne.</p>` : ""}</div>`;
-  }
+  else if (ansicht === "rangliste") ranglisteZeichnen(b, z, kopf);
+
   // «Steht noch an» unten, ausser während Quizfragen und Rangliste
   const ruhig = ["lobby", "pause", "rangliste", "turnier"].includes(ansicht) || ansicht === "wichteln" || (ansicht === "quiz" && ["frage", "aufloesung"].includes(z.phase)) || (ansicht === "musik" && z.phase !== "lobby");
   const o = ruhig ? [] : offenListe();
@@ -667,6 +672,106 @@ function challengeRunden() {
   return Object.values(r).sort((a, c) => a.at - c.at);
 }
 // Jede Kachel: [Schlüssel, Titel, Status, Kurz-Zeilen (HTML), Detail (HTML)]
+/* ---------- Rangverkündigung ---------- */
+const POKAL = `<svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#f7dc86"/><stop offset=".55" stop-color="#d4a53c"/><stop offset="1" stop-color="#9c6f1a"/></linearGradient></defs>
+  <path d="M24 12H8c0 20 9 30 20 32M76 12h16c0 20-9 30-20 32" fill="none" stroke="url(#pg)" stroke-width="5"/>
+  <path d="M22 6h56v26c0 22-12 36-28 38C34 68 22 54 22 32z" fill="url(#pg)"/>
+  <path d="M50 18l4 8.5 9.3 1.2-6.8 6.4 1.8 9.2L50 38.8l-8.3 4.5 1.8-9.2-6.8-6.4 9.3-1.2z" fill="#fff4cf" opacity=".85"/>
+  <rect x="45" y="68" width="10" height="14" fill="url(#pg)"/><path d="M32 82h36l4 12H28z" fill="url(#pg)"/>
+  <rect x="22" y="94" width="56" height="12" rx="2" fill="#6b4c16"/><rect x="34" y="97" width="32" height="6" rx="1" fill="#d4a53c" opacity=".7"/></svg>`;
+const SPANNUNG = { 3: 2600, 2: 3200, 1: 5000 };   // Trommelwirbel in ms
+let rlGezeigt = -1, rlAm = 0, rlTimer = null, rlKonfetti = "";
+
+function rlSchritte(l) {
+  const rest = l.some(e => e.platz > 3), podest = [3, 2, 1].filter(p => l.some(e => e.platz === p));
+  return [...(rest ? ["rest"] : []), ...podest];
+}
+function ranglisteZeichnen(b, z, kopf) {
+  const l = rangliste(abendpunkte()), schritte = rlSchritte(l);
+  const labels = schritte.map(x => x === "rest" ? "Plätze ab 4 zeigen" : x === 1 ? "Sieger:in zeigen" : `${x}. Platz zeigen`);
+  if (Z && JSON.stringify(z.rlSchritte || []) !== JSON.stringify(labels)) setze({ rlSchritte: labels });
+  const s = Math.min(z.enthuellt || 0, schritte.length);
+  if (s !== rlGezeigt) {
+    const vorher = rlGezeigt; rlGezeigt = s;
+    rlAm = vorher >= 0 && s === vorher + 1 ? Date.now() : 0;   // nur beim Weiterklicken Spannung, nicht beim Neuladen
+    if (rlAm && typeof schritte[s - 1] === "number") { trommel(SPANNUNG[schritte[s - 1]]); setTimeout(() => tusch(schritte[s - 1] === 1), SPANNUNG[schritte[s - 1]]); }
+  }
+  const neu = schritte[s - 1], dauer = typeof neu === "number" ? SPANNUNG[neu] : 0, seit = Date.now() - rlAm;
+  const wartet = rlAm && seit < dauer;
+  if (wartet) {
+    clearTimeout(rlTimer); rlTimer = setTimeout(zeichnen, dauer - seit + 40);
+    const n = l.filter(e => e.platz === neu).length;
+    b.innerHTML = kopf("Rangverkündigung") + `<div class="spannung">
+      ${neu === 1 ? `${POKAL}<div class="unter">Der Wanderpokal geht an <span class="punkte3"><span>.</span><span>.</span><span>.</span></span></div>`
+        : `<div class="platzgross">Platz ${neu}</div><div class="unter">${n > 1 ? `geht gleich an ${n} Personen` : "geht an"} <span class="punkte3"><span>.</span><span>.</span><span>.</span></span></div>`}</div>`;
+    return;
+  }
+  const offen = x => schritte.indexOf(x) > -1 && schritte.indexOf(x) < s;
+  const frisch = x => rlAm && x === neu && seit < dauer + 1500;
+  const zeile = (e, extra = "") => `<div class="zeile ${extra}"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`;
+  const rest = l.filter(e => e.platz > 3), restFrisch = rlAm && neu === "rest" && seit < 6000;
+  if (offen(1) && rlKonfetti !== String(rlAm || "alt")) { rlKonfetti = String(rlAm || "alt"); if (rlAm) konfetti(); }
+  b.innerHTML = kopf("Rangliste des Abends") + `<div class="mitte">
+    <h2 style="margin-bottom:1.4vw">${offen(1) ? "Friendsmas-Champion 2026" : s === 0 ? "Wer holt den Wanderpokal?" : "Rangliste"}</h2>
+    ${offen(1) ? `<div class="tabelle">${l.filter(e => e.platz === 1).map(e => `<div class="zeile erst pokalzeile ${frisch(1) ? "auftritt" : ""}">${POKAL}<span>1.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`).join("")}</div>` : ""}
+    <div class="tabelle zwei" style="display:grid;margin-top:1vw">
+      ${[2, 3].map(p => l.filter(e => e.platz === p).map(e => zeile(e, offen(p) ? (frisch(p) ? "auftritt" : "") : "weg")).join("")).join("")}
+    </div>
+    <div class="tabelle" style="display:grid;grid-template-columns:repeat(3,1fr);column-gap:1.4vw;margin-top:1vw;font-size:.8em">
+      ${offen("rest") ? rest.slice().reverse().map((e, i) => zeile(e, restFrisch ? "einflug" : "").replace('class="zeile einflug"', `class="zeile einflug" style="animation-delay:${i * .35}s"`)).reverse().join("") : ""}
+    </div>
+    ${s === 0 ? `<div style="width:13vw;margin:1vw auto 0">${POKAL}</div><p class="hinweis" style="text-align:center">Gleich wird aufgedeckt, von hinten nach vorne.</p>` : ""}</div>`;
+}
+
+// Klang (ohne Dateien): Trommelwirbel und Tusch
+let ac = null;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; }
+function trommel(ms) {
+  const a = audio(); if (!a) return;
+  const len = Math.floor(a.sampleRate * .06), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * .22));
+  const t0 = a.currentTime + .05, n = ms / 1000;
+  for (let t = 0; t < n;) {
+    const q = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    q.buffer = buf; f.type = "bandpass"; f.frequency.value = 700; f.Q.value = .8; g.gain.value = .25 + .55 * (t / n);
+    q.connect(f).connect(g).connect(a.destination); q.start(t0 + t);
+    t += .085 - .045 * (t / n);
+  }
+}
+function tusch(gross) {
+  const a = audio(); if (!a) return;
+  const t0 = a.currentTime + .02, ton = (fr, start, laenge, laut) => {
+    const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+    o.type = "sawtooth"; o.frequency.value = fr; f.type = "lowpass"; f.frequency.value = 2400;
+    g.gain.setValueAtTime(0, t0 + start); g.gain.linearRampToValueAtTime(laut, t0 + start + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + start + laenge);
+    o.connect(f).connect(g).connect(a.destination); o.start(t0 + start); o.stop(t0 + start + laenge + .05);
+  };
+  const akkord = (start, laenge) => [523.25, 659.25, 783.99, 1046.5].forEach(fr => ton(fr, start, laenge, .07));
+  if (gross) { ton(523.25, 0, .18, .1); ton(659.25, .16, .18, .1); ton(783.99, .32, .18, .1); akkord(.5, 2.6); }
+  else akkord(0, 1.3);
+  // Becken
+  const len = a.sampleRate * 1.2, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * .25));
+  const q = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  q.buffer = buf; f.type = "highpass"; f.frequency.value = 5000; g.gain.value = .18;
+  q.connect(f).connect(g).connect(a.destination); q.start(t0 + (gross ? .5 : 0));
+}
+function konfetti() {
+  let c = $("konfetti"); if (!c) { c = document.createElement("canvas"); c.id = "konfetti"; document.body.appendChild(c); }
+  const w = c.width = innerWidth, h = c.height = innerHeight, x = c.getContext("2d");
+  const farben = ["#c9a24a", "#f7dc86", "#b5302a", "#f3ecdf", "#3e7d5a"];
+  const teile = Array.from({ length: 220 }, () => ({ x: Math.random() * w, y: -Math.random() * h * .8, vx: (Math.random() - .5) * 2.2, vy: 2 + Math.random() * 3.5, r: Math.random() * 6, dr: (Math.random() - .5) * .25, s: 6 + Math.random() * 8, f: farben[Math.random() * farben.length | 0] }));
+  const ende = Date.now() + 8000;
+  (function bild() {
+    x.clearRect(0, 0, w, h);
+    for (const t of teile) {
+      t.x += t.vx; t.y += t.vy; t.r += t.dr;
+      x.save(); x.translate(t.x, t.y); x.rotate(t.r); x.fillStyle = t.f; x.fillRect(-t.s / 2, -t.s / 4, t.s, t.s / 2); x.restore();
+    }
+    if (Date.now() < ende) requestAnimationFrame(bild); else x.clearRect(0, 0, w, h);
+  })();
+}
+
 function kacheln() {
   const z = zustand, P = FM.bierpong, nm = i => P[i].map(esc).join(" &amp; ");
   const tab = punkteNachArt(), gesamt = rangliste(Object.fromEntries(Object.entries(tab).map(([n, v]) => [n, v.total])));
@@ -677,6 +782,8 @@ function kacheln() {
   const partie = x => `<div class="partie">${[x.a, x.b].map((t, s) => `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`;
   const prog = programmAb();
   return [
+    z.geheim ? ["gesamt", "Gesamtwertung", "Geheim bis zur Rangverkündigung", zl("Ab dem Quiz ist der Stand verdeckt.") + zl("Am Schluss wird von hinten nach vorne aufgedeckt."),
+      `<h2>Gesamtwertung</h2><p class="hinweis" style="font-size:2.2vw">Der Stand ist geheim. Wer den Wanderpokal holt, erfahrt ihr bei der Rangverkündigung.</p><div style="width:14vw;margin-top:2vw">${POKAL}</div>`] :
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
       gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Musikquiz, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
       `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
@@ -686,9 +793,9 @@ function kacheln() {
       (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : zl("Song hören: Interpret, Titel, Jahr tippen") + zl("Jahr genau 2 · ±3 Jahre 1 · Interpret 1 · Titel 1"))(rangliste(summen("musik"))),
       `<h2>Musikquiz</h2><p class="hinweis">Song hören, am Handy Interpret, Titel und Jahr tippen. ${esc(fmMusikRegel)}<br>In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
     ["quiz", "Quiz über uns", !fragen.length ? "Noch nicht geladen" : nr >= fragen.length ? "Fertig gespielt" : nr ? `Frage ${nr} von ${fragen.length}` : `${fragen.length} Fragen, kommt noch`,
-      quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
+      z.geheim ? zl("Stand geheim bis zum Schluss") : quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
       `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p>
-       <div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(platzPunkte(e.platz))}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`],
+       ${z.geheim ? `<p style="font-size:2.2vw">Der Stand ist geheim bis zur Rangverkündigung.</p>` : `<div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(platzPunkte(e.platz))}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`}`],
     ["programm", "Programm", prog.length ? "Als Nächstes " + prog[0][0] : "Ablauf",
       (prog.length ? prog : FM.programm).slice(0, 3).map(([t, x]) => zl(`<b>${esc(t)}</b> ${esc(x)}`)).join(""),
       `<h2>Ablauf</h2><div class="tabelle">${FM.programm.map(([t, x]) => `<div class="zeile" style="grid-template-columns:9vw 1fr"><span style="color:var(--gold)">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}</div>`],

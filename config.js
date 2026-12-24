@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "56",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "57",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -104,7 +104,16 @@ window.fmMengen = function (liste) {
     bier: (n => `${n} Bier (z. B. ${Math.ceil(n / 6)} Sixpack${Math.ceil(n / 6) === 1 ? "" : "s"})`)(teilen(bier * 4, "bier")),
     em: `Zutaten für ${drinks} Espresso Martini: ${fl(Math.max(1, Math.ceil(drinks * 5 / 70)))} Vodka, ${fl(Math.max(1, Math.ceil(drinks * 3 / 70)))} Kaffeelikör (Kahlúa) und Zuckersirup`
   };
-  return { wer, gesamt, proPerson, plaetze, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name), bierdeckel: liste.filter(a => a.bierdeckel === "ja").map(a => a.name) };
+  const n = f => liste.filter(f).length, beides = n(a => a.wein === "beides");
+  const wollen = (x, was) => `${x} ${x === 1 ? "Person will" : "Personen wollen"} ${was}`;
+  const halb = beides ? `, dazu ${beides} mit «beides» (zählen halb)` : "";
+  const stimmen = {
+    rotwein: wollen(n(a => a.wein === "rot"), "Rotwein") + halb + ".",
+    weisswein: wollen(n(a => a.wein === "weiss"), "Weisswein") + halb + ".",
+    bier: wollen(bier, "Bier") + " (4 pro Person).",
+    em: wollen(em, "Espresso Martini") + " (2 pro Person)."
+  };
+  return { wer, gesamt, proPerson, plaetze, stimmen, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name), bierdeckel: liste.filter(a => a.bierdeckel === "ja").map(a => a.name) };
 };
 
 

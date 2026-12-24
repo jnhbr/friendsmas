@@ -33,6 +33,8 @@ Ein Song läuft höchstens 30 Sekunden (die Spielleitung pausiert ihn), alle tip
 
 Zeit um (Quiz: `zu`, Musikquiz: `mZu`): Die Antworten schliessen, aufgelöst wird erst, wenn die Spielleitung «Auflösen» drückt. Bei Störungen kann sie die Frage «nochmals öffnen (ohne Zeitlimit)» (`frageOeffnen`/`musikOeffnen`, `dauer: 0` bzw. `mOhneZeit`).
 
+Ab dem ersten Quizstart ist der Gesamtstand verdeckt (`geheim`): Kachel Gesamtwertung und Quiz-Stand zeigen nichts, der Quiz-Zwischenstand wird übersprungen, nach der letzten Frage geht es direkt zur Rangverkündigung. Diese deckt Schritt für Schritt auf (`rlSchritte`): Plätze ab 4, dann 3, 2 und 1, jeweils mit Trommelwirbel (WebAudio, ohne Dateien); beim Champion kommen Pokal, Tusch und Konfetti. Ganz aufgedeckt ist der Stand wieder sichtbar; die Spielleitung kann ihn auch von Hand verdecken oder zeigen.
+
 Gesamtwertung (`abendpunkte`, `punkteNachArt` in tv.html): Quiz und Musikquiz zählen nach Platz (`QUIZ_PLATZ` 5/4/4/3/3/2/2/1/1, danach 0), alles andere mit den Rohpunkten (Glas 3/2/1, Bierpong und Flipcup 3 pro Sieg, Bierdeckel 0–3).
 Songliste: `~/.friendsmas/songs.json` (30 Songs, 20 geplant, nicht im Repo) → `python3 musik_bauen.py` → `musik.js` (Titel/Jahre nur verschleiert).
 Spotify: Spielleitung verbindet sich per PKCE (ohne Secret) mit Jans Konto (Premium nötig). Client-ID in `config.js` → `spotifyId` oder einmal im Panel eintragen.

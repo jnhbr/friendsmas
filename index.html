@@ -325,8 +325,8 @@
 </div>
 </main>
 
-<script src="config.js?v=56"></script>
-<script src="musik.js?v=56"></script>
+<script src="config.js?v=57"></script>
+<script src="musik.js?v=57"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -601,7 +601,7 @@ function mitbringZeigen() {
   const essen = ["apero", "vorspeise", "salat", "dessert"].includes(k);
   if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))}` + (essen ? ": Sprecht euch ab, damit es nicht zweimal das Gleiche gibt." : " (ihr bringt beide gleich viel).");
   else if (m.plaetze[k] > 1) h += `<br>Eine zweite Person kommt noch dazu.`;
-  if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;
+  if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">${esc(m.stimmen[k])}${k.endsWith("wein") ? " Gerechnet mit ⅔ Flasche pro Person." : ""}<br>Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;
   if (essen) h += essenFeld("was", "Was genau bringst du?", { apero: "z. B. Gemüsesticks mit Hummus", vorspeise: "z. B. Kürbissuppe", salat: "z. B. Nüsslisalat mit Ei", dessert: "z. B. Schoggimousse" }[k]);
   $("mitbringText").innerHTML = h + caq + essenListe();
 }
@@ -924,7 +924,7 @@ function leitungZeichnen() {
   if (ans === "lobby") h += `<p class="klein">Der TV zeigt den QR-Code. Wer gescannt und den Namen angetippt hat, ist dabei.</p>`;
   if (ans === "quiz") {
     const nr = z.nr || 0, n = z.anzahl || 0;
-    const label = !n ? "Quiz nicht geladen" : z.phase === "frage" ? "Auflösen" : z.phase === "aufloesung" ? "Zwischenstand" : nr >= n ? "Zur Rangliste" : `Frage ${nr + 1} starten`;
+    const label = !n ? "Quiz nicht geladen" : z.phase === "frage" ? "Auflösen" : z.phase === "aufloesung" && !z.geheim ? "Zwischenstand" : nr >= n ? "Zur Rangverkündigung" : `Frage ${nr + 1} starten`;
     h += `<p class="klein">Frage ${nr} von ${n}${z.phase === "frage" ? (z.zu ? " · Zeit ist um, Antworten zu" : !z.dauer ? " · offen ohne Zeitlimit" : " · läuft") : ""}</p>
       <button type="button" class="gross-kn" data-b="weiter" ${n ? "" : "disabled"}>${label}</button>
       ${z.phase === "frage" && z.zu ? `<div class="reihe"><button type="button" class="kn" data-b="frageOeffnen">Nochmals öffnen (ohne Zeitlimit)</button><span class="klein">nur bei Störungen</span></div>` : ""}
@@ -966,10 +966,12 @@ function leitungZeichnen() {
       <div class="reihe"><select id="lDeckelName">${FM.gaeste.map(n => `<option>${esc(n)}</option>`).join("")}</select><select id="lDeckelZahl"><option value="">löschen</option>${[0, 1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">Stufe ${n}</option>`).join("")}</select><button type="button" class="kn" data-b="deckelKorr">Korrigieren</button></div>`;
   }
   if (ans === "musik") h += musikLeitung(z);
+  if (ans === "quiz" || ans === "rangliste") h += `<div class="reihe"><span class="klein" style="flex:1">Gesamtstand am TV: <b>${z.geheim ? "verdeckt" : "sichtbar"}</b>${z.geheim ? " (ab Quizstart, bis alles aufgedeckt ist)" : ""}</span><button type="button" class="kn" data-b="${z.geheim ? "geheimAus" : "geheimAn"}">${z.geheim ? "Zeigen" : "Verdecken"}</button></div>`;
   if (ans === "rangliste") {
-    const st = z.enthuellt || 0;
-    h += `<button type="button" class="gross-kn" data-b="aufdecken" ${st >= 4 ? "disabled" : ""}>${["Plätze ab 4 zeigen", "3. Platz zeigen", "2. Platz zeigen", "Sieger:in zeigen", "Alles aufgedeckt"][st]}</button>
-      <div class="reihe"><button type="button" class="kn" data-b="allesZeigen">Alles zeigen</button>${st >= 4 ? `<button type="button" class="kn" data-ans="wichteln">Weiter zum Chaos-Wichteln</button>` : ""}</div>`;
+    const lab = z.rlSchritte || ["Plätze ab 4 zeigen", "3. Platz zeigen", "2. Platz zeigen", "Sieger:in zeigen"], st = Math.min(z.enthuellt || 0, lab.length), fertig = st >= lab.length;
+    h += `<p class="klein">Jeder Klick deckt einen Schritt auf. Bei den Plätzen 3, 2 und 1 kommt erst ein Trommelwirbel.</p>
+      <button type="button" class="gross-kn" data-b="aufdecken" ${fertig ? "disabled" : ""}>${fertig ? "Alles aufgedeckt" : lab[st]}</button>
+      <div class="reihe"><button type="button" class="kn" data-b="allesZeigen">Alles zeigen</button>${fertig ? `<button type="button" class="kn" data-ans="wichteln">Weiter zum Chaos-Wichteln</button>` : ""}</div>`;
   }
   if (ans === "wichteln") h += `<p class="klein">Der TV zeigt Würfel-Reihenfolge, Wanderpokal und Würfelregeln, jedes Handy den eigenen Platz. Nochmals «Wichteln» antippen rechnet die Reihenfolge neu.</p>`;
   if (ans === "pause") h += `<p class="klein">Die Handys sind im Menü. Oben eine Ansicht wählen, um weiterzumachen.</p>`;
@@ -983,6 +985,7 @@ function leitungZeichnen() {
     const a = b.dataset.b;
     if (a === "glasAuf") return befehl(a, $("lGlasFrage").value.trim());
     if (a === "frageOeffnen") return befehl("frageOeffnen");
+    if (a === "geheimAn" || a === "geheimAus") return befehl("geheim", a === "geheimAn");
     if (a === "deckelKorr") { const roh = $("lDeckelZahl").value.trim(); return befehl("deckel", { name: $("lDeckelName").value, n: roh === "" ? -1 : zahlLesen(roh) }); }
     if (a === "glasWerten") { const v = zahlLesen($("lGlasLoesung").value); if (!$("lGlasLoesung").value.trim() || !isFinite(v)) return; return befehl(a, v); }
     if (a === "teams" && z.teams && !z.chFertig && !confirm("Neue Teams ziehen? Die aktuellen Teams haben noch keine Punkte.")) return;
