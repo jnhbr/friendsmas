@@ -108,8 +108,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=27"></script>
-<script src="musik.js?v=27"></script>
+<script src="config.js?v=28"></script>
+<script src="musik.js?v=28"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -124,7 +124,9 @@ const gueltig = c => /^[A-Za-z0-9]{20,}$/.test(c || "") ? c : "";
 const QUIZ_CODE = gueltig(location.hash.slice(1)) || gueltig(localStorage.getItem("fmQuizCode"));
 if (gueltig(location.hash.slice(1))) localStorage.setItem("fmQuizCode", location.hash.slice(1));
 const FARBEN = [["Team Rot", "#b5302a"], ["Team Blau", "#2f5f8a"], ["Team Gold", "#b8892c"], ["Team Grün", "#3e7d5a"]];
-const QUIZ_PLATZ = [10, 8, 6, 5, 4, 3, 2, 1];   // Abendpunkte nach Quiz-Platz (danach 1)
+const QUIZ_PLATZ = [5, 4, 4, 3, 3, 2, 2, 1, 1];   // Abendpunkte nach Platz in einem Quiz (danach 0)
+const NACH_PLATZ = ["quiz", "musik"];                  // diese beiden zählen nach Platz, nicht nach Rohpunkten
+const platzPunkte = platz => QUIZ_PLATZ[platz - 1] ?? 0;
 const ZEIT = { auswahl: 20, schaetzen: 30 };
 
 let db, Z, zustand = {}, fragen = [], dabei = [], antworten = {}, tipps = [], log = [];
@@ -169,9 +171,8 @@ function rangliste(werte) {
 function abendpunkte() {
   // Nur wer mitgespielt hat (dabei oder Punkte)
   const s = {}; dabei.forEach(g => s[g] = 0); log.forEach(l => { if (FM.gaeste.includes(l.name)) s[l.name] = 0; });
-  for (const l of log) if (l.art !== "quiz") s[l.name] = (s[l.name] || 0) + l.punkte;
-  const quiz = summen("quiz");
-  if (Object.keys(quiz).length) for (const e of rangliste(quiz)) s[e.name] += QUIZ_PLATZ[e.platz - 1] ?? 1;
+  for (const l of log) if (!NACH_PLATZ.includes(l.art)) s[l.name] = (s[l.name] || 0) + l.punkte;
+  for (const art of NACH_PLATZ) { const q = summen(art); if (Object.keys(q).length) for (const e of rangliste(q)) s[e.name] = (s[e.name] || 0) + platzPunkte(e.platz); }
   return s;
 }
 
@@ -580,9 +581,8 @@ function qrSvg() { const q = qrcode(0, "M"); q.addData(FM.app); q.make(); return
 function punkteNachArt() {
   const t = {}, add = (n, a, p) => { if (!FM.gaeste.includes(n)) return; t[n] = t[n] || { total: 0 }; t[n][a] = (t[n][a] || 0) + p; t[n].total += p; };
   dabei.forEach(n => t[n] = t[n] || { total: 0 });
-  for (const l of log) if (l.art !== "quiz") add(l.name, l.art, l.punkte);
-  const q = summen("quiz");
-  if (Object.keys(q).length) for (const e of rangliste(q)) add(e.name, "quiz", QUIZ_PLATZ[e.platz - 1] ?? 1);
+  for (const l of log) if (!NACH_PLATZ.includes(l.art)) add(l.name, l.art, l.punkte);
+  for (const art of NACH_PLATZ) { const q = summen(art); if (Object.keys(q).length) for (const e of rangliste(q)) add(e.name, art, platzPunkte(e.platz)); }
   return t;
 }
 const zl = (t, extra = "") => `<div class="z ${extra}">${t}</div>`;
@@ -613,14 +613,14 @@ function kacheln() {
       gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Musikquiz, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
       `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
-      </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz: Punkte nach Quiz-Platz (1. = 10, 2. = 8, 3. = 6 …).</p>`],
+      </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz und Musikquiz zählen nach Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1. Glas 3/2/1, Bierpong- und Flipcup-Sieg 3, Bierdeckel 0 bis 3.</p>`],
     ["musik", "Musikquiz", z.mnr ? `${Math.min(z.mnr, FM_MUSIK.geplant)} von ${FM_MUSIK.geplant} Songs` : "Kommt noch",
       (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : zl("Song hören: Interpret, Titel, Jahr tippen") + zl("Jahr genau 2 · ±3 Jahre 1 · Interpret 1 · Titel 1"))(rangliste(summen("musik"))),
-      `<h2>Musikquiz</h2><p class="hinweis">Song hören, am Handy Interpret, Titel und Jahr tippen. ${esc(fmMusikRegel)}</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
+      `<h2>Musikquiz</h2><p class="hinweis">Song hören, am Handy Interpret, Titel und Jahr tippen. ${esc(fmMusikRegel)}<br>In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
     ["quiz", "Quiz über uns", !fragen.length ? "Noch nicht geladen" : nr >= fragen.length ? "Fertig gespielt" : nr ? `Frage ${nr} von ${fragen.length}` : `${fragen.length} Fragen, kommt noch`,
       quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
-      `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Quiz-Platz.</p>
-       <div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(QUIZ_PLATZ[e.platz - 1] ?? 1)}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`],
+      `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p>
+       <div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(platzPunkte(e.platz))}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`],
     ["programm", "Programm", prog.length ? "Als Nächstes " + prog[0][0] : "Ablauf",
       (prog.length ? prog : FM.programm).slice(0, 3).map(([t, x]) => zl(`<b>${esc(t)}</b> ${esc(x)}`)).join(""),
       `<h2>Ablauf</h2><div class="tabelle">${FM.programm.map(([t, x]) => `<div class="zeile" style="grid-template-columns:9vw 1fr"><span style="color:var(--gold)">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}</div>`],
