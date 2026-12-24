@@ -278,8 +278,8 @@
 </div>
 </main>
 
-<script src="config.js?v=23"></script>
-<script src="musik.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="musik.js?v=24"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -941,8 +941,10 @@ function musikLeitung(z) {
       <div class="reihe"><button type="button" class="kn" data-sp="pause">Pause</button><button type="button" class="kn" data-sp="weiter">Weiterspielen</button><button type="button" class="kn" data-sp="nochmal">Von vorn</button></div>
       <div class="reihe"><button type="button" class="kn" data-sp="skip">Anderer Song (ohne Wertung)</button></div>`;
     else h += n >= M.songs.length ? `<p class="klein">Alle ${M.songs.length} Songs gespielt.</p>` :
-      `<button type="button" class="gross-kn" data-sp="start" ${spBusy ? "disabled" : ""}>${naechst > M.geplant ? "Bonus-Song " + naechst : `Song ${naechst} von ${M.geplant}`} abspielen</button>
-       <div class="reihe"><button type="button" class="kn" data-sp="pause">Musik stoppen</button><button type="button" class="kn" data-sp="test">Alle Songs prüfen</button></div>`;
+      (z.phase === "musikAuf" && n ? `<p class="klein">Aufgelöst. Der Song läuft weiter, so lange ihr wollt.</p>
+       <div class="reihe"><button type="button" class="kn" data-sp="pause">Pause</button><button type="button" class="kn" data-sp="weiter">Weiterspielen</button></div>` : "") +
+      `<button type="button" class="gross-kn" data-sp="start" ${spBusy ? "disabled" : ""}>${z.phase === "musikAuf" && n ? "Weiter zu " : ""}${naechst > M.geplant ? "Bonus-Song " + naechst : `Song ${naechst} von ${M.geplant}`}${z.phase === "musikAuf" && n ? "" : " abspielen"}</button>
+       <div class="reihe">${z.phase === "musikAuf" && n ? "" : `<button type="button" class="kn" data-sp="pause">Musik stoppen</button>`}<button type="button" class="kn" data-sp="test">Alle Songs prüfen</button></div>`;
     if (n === M.geplant && !laeuft) h += `<p class="klein">Die 20 geplanten Songs sind durch. Wenn es lustig ist: einfach weiter bis ${M.songs.length}.</p>`;
   }
   if (spMeldung) h += `<p class="klein" style="margin-top:6px">${esc(spMeldung)}</p>`;
