@@ -56,6 +56,8 @@ window.FM = {
   // Jan und Rachel machen Fondue, Vorspeise und Dessert. Sind alle Plätze vergeben, bringt man nichts («nichts»).
   mitbringen: [
     ["apero", "Apéro mit Dip", 2],
+    ["vorspeise", "Vorspeise", 1],
+    ["dessert", "Dessert", 1],
     ["rotwein", "Rotwein", 2],
     ["weisswein", "Weisswein", 2],
     ["bier", "Bier", 2],
@@ -94,6 +96,8 @@ window.fmMengen = function (liste) {
   };
   const proPerson = {
     apero: `Apéro mit Dip für ca. ${teilen(FM.gaeste.length, "apero")} Personen`,
+    vorspeise: `Eine Vorspeise für ${FM.gaeste.length} Personen (Rachel macht auch eine)`,
+    dessert: `Ein Dessert für ${FM.gaeste.length} Personen (Rachel macht auch eines)`,
     nichts: "Nichts, es ist schon alles verteilt. Komm einfach mit deinem Wichtelgeschenk.",
     rotwein: fl(teilen(Math.ceil(rot * 2 / 3), "rotwein")) + " Rotwein",
     weisswein: fl(teilen(Math.ceil(weiss * 2 / 3), "weisswein")) + " Weisswein",
@@ -108,7 +112,7 @@ window.fmMengen = function (liste) {
 window.fmEssen = function (liste) {
   const r = liste.find(a => a.name === "Rachel") || {};
   const z = [["Vorspeise", "Rachel", r.vorspeise || ""], ["Dessert", "Rachel", r.dessert || ""]];
-  for (const a of liste.filter(a => a.bringt === "apero")) z.push(["Apéro", a.name, a.was || ""]);
+  for (const [k, t] of [["vorspeise", "Vorspeise"], ["dessert", "Dessert"], ["apero", "Apéro"]]) for (const a of liste.filter(a => a.bringt === k)) z.push([t, a.name, a.was || ""]);
   return z;
 };
 
