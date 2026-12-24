@@ -42,7 +42,7 @@
   .ant.falsch { opacity: .28; }
   .ant.richtig { outline: .35vw solid var(--papier); outline-offset: .25vw; }
   .a0 { background: var(--a); } .a1 { background: var(--b); } .a2 { background: var(--c); } .a3 { background: var(--d); }
-  .zeit { position: absolute; right: 4vw; top: 3vw; width: 8vw; height: 8vw; border-radius: 50%; border: .4vw solid var(--gold); display: grid; place-items: center; font-size: 3.2vw; font-variant-numeric: tabular-nums; }
+  .zeit { position: absolute; right: 4vw; top: 6.5vw; width: 8vw; height: 8vw; border-radius: 50%; border: .4vw solid var(--gold); display: grid; place-items: center; font-size: 3.2vw; font-variant-numeric: tabular-nums; }
   .stand { margin-top: 2vw; color: #d9e2dc; font-size: 1.6vw; }
   .eq { display: flex; gap: .8vw; align-items: flex-end; height: 12vw; margin: 2vw 0; }
   .eq span { width: 2.2vw; background: var(--gold); border-radius: .4vw; animation: eq 1s ease-in-out infinite alternate; }
@@ -108,8 +108,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=30"></script>
-<script src="musik.js?v=30"></script>
+<script src="config.js?v=31"></script>
+<script src="musik.js?v=31"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -127,7 +127,7 @@ const FARBEN = [["Team Rot", "#b5302a"], ["Team Blau", "#2f5f8a"], ["Team Gold",
 const QUIZ_PLATZ = [5, 4, 4, 3, 3, 2, 2, 1, 1];   // Abendpunkte nach Platz in einem Quiz (danach 0)
 const NACH_PLATZ = ["quiz", "musik"];                  // diese beiden zählen nach Platz, nicht nach Rohpunkten
 const platzPunkte = platz => QUIZ_PLATZ[platz - 1] ?? 0;
-const ZEIT = { auswahl: 20, schaetzen: 30 };
+const ZEIT = { auswahl: 30, schaetzen: 30 };
 
 let db, Z, zustand = {}, fragen = [], dabei = [], antworten = {}, tipps = [], log = [];
 let ankunft = {}, frageTimer = null, tick = null, bereit = false;
@@ -263,7 +263,7 @@ async function ausfuehren(a, w) {
 /* ---------- Quiz ---------- */
 function frageStarten(nr) {
   const f = fragen[nr - 1]; if (!f) return;
-  const dauer = ZEIT[f.typ] || 20;
+  const dauer = ZEIT[f.typ] || 30;
   setze({
     ansicht: "quiz", phase: "frage", nr, anzahl: fragen.length, start: Date.now(), dauer, ergebnis: {},
     frage: { text: f.frage, typ: f.typ, von: f.von, antworten: f.antworten || null, einheit: f.einheit || "" }
