@@ -22,8 +22,8 @@ window.FM = {
     ["20:15", "Fondue (wer Brot im Caquelon verliert: −1 Punkt)"],
     ["21:30", "Challenge-Runde 2 (neue Teams)"],
     ["22:00", "Dessert und Quiz"],
-    ["22:45", "Rangliste und Sieger:in"],
-    ["danach", "Chaos-Wichteln"],
+    ["22:45", "Rangliste, Wanderpokal für den Champion"],
+    ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst, die Besten bekommen Joker"],
     ["nebenbei", "Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
   ],
   wichteln: [
@@ -33,6 +33,12 @@ window.FM = {
     "Ein Geschenk von einer beliebigen Person klauen.",
     "Geschenk mit der Person links tauschen.",
     "Das Geschenk vor dir auspacken."
+  ],
+  // Rangliste -> Chaos-Wichteln: Reihenfolge nach Rang, Joker
+  joker: [
+    ["Tresor", "Platz 1", "Am Schluss das eigene Geschenk schützen: Es darf nicht mehr geklaut werden."],
+    ["Extra-Wurf", "Platz 2 und 3", "Einmal zusätzlich würfeln, wann du willst."],
+    ["Klau-Joker", "Letzter Platz", "Einmal ein Geschenk klauen, ohne zu würfeln."]
   ],
   // Challenges für den TV (Titel, Kurzregel, Sekunden)
   challenges: [
@@ -93,6 +99,17 @@ window.fmMengen = function (liste) {
     em: `Zutaten für ${drinks} Espresso Martini: ${fl(Math.max(1, Math.ceil(drinks * 5 / 70)))} Vodka, ${fl(Math.max(1, Math.ceil(drinks * 3 / 70)))} Kaffeelikör (Kahlúa) und Zuckersirup`
   };
   return { wer, gesamt, proPerson, plaetze, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name) };
+};
+
+// Wer welchen Joker hat (aus der fertigen Rangliste [{name, platz}])
+window.fmJoker = function (liste) {
+  const letzter = liste.length ? liste[liste.length - 1].platz : 0, j = {};
+  for (const e of liste) {
+    if (e.platz === 1) j[e.name] = 0;
+    else if (e.platz <= 3) j[e.name] = 1;
+    else if (e.platz === letzter && liste.length > 3) j[e.name] = 2;
+  }
+  return j;
 };
 
 window.fmId = name => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
