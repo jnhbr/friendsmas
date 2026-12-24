@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "43",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "44",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -60,6 +60,7 @@ window.FM = {
     ["em", "Espresso-Martini-Zutaten", 1]
   ],
   caquelons: 2,   // zusätzlich, freiwillig
+  bierdeckelMit: 1,   // eine Person bringt 10 Bierdeckel
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
   bierpong: [["Rachel", "Jan"], ["Leonie", "Linus"], ["Vanessa", "Noel"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Patricia", "Marcel"]],
   punkte: { bierpong: 3, flipcup: 3 },
@@ -101,7 +102,7 @@ window.fmMengen = function (liste) {
     bier: (n => `${n} Bier (z. B. ${Math.ceil(n / 6)} Sixpack${Math.ceil(n / 6) === 1 ? "" : "s"})`)(teilen(bier * 4, "bier")),
     em: `Zutaten für ${drinks} Espresso Martini: ${fl(Math.max(1, Math.ceil(drinks * 5 / 70)))} Vodka, ${fl(Math.max(1, Math.ceil(drinks * 3 / 70)))} Kaffeelikör (Kahlúa) und Zuckersirup`
   };
-  return { wer, gesamt, proPerson, plaetze, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name) };
+  return { wer, gesamt, proPerson, plaetze, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name), bierdeckel: liste.filter(a => a.bierdeckel === "ja").map(a => a.name) };
 };
 
 

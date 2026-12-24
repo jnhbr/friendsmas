@@ -117,8 +117,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=43"></script>
-<script src="musik.js?v=43"></script>
+<script src="config.js?v=44"></script>
+<script src="musik.js?v=44"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -592,7 +592,7 @@ const ARTEN = [["quiz", "Quiz"], ["musik", "Musikquiz"], ["glas", "Glas"], ["bie
 // Lichterkette rundherum (wie der Winter-Look der Library): durchhängender Draht oben und unten, gerade an den Seiten
 function lichterBauen() {
   const alt = document.getElementById("lichter"); if (alt) alt.remove();
-  const W = innerWidth, H = innerHeight, u = W / 100, r = .95 * u, kern = .3 * u, abst = 4.2 * u, rand = .9 * u;
+  const W = innerWidth, H = innerHeight, u = W / 100, r = .75 * u, kern = .24 * u, abst = 4.2 * u, rand = .9 * u;
   const farben = ["#ffd27a", "#ffb4a0", "#fff1c9", "#b8e6c4"];
   let o = "", k = 0;
   const birne = (x, y) => { const f = farben[k % farben.length], d = ((k * 0.73) % 4).toFixed(2); k++;
@@ -705,7 +705,6 @@ function uebersichtZeichnen(b, pause) {
       <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
       <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
     <div class="qrzelle">${BAUM}<div class="qrblock"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div></div>
-    <div class="fbhinweis">Fernbedienung: Pfeile wählen · OK öffnet · Zurück zur Startseite</div>
     ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
   </div>`;
 }

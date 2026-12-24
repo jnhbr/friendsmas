@@ -228,6 +228,7 @@
     <p class="hinweis">Rachel und Jan machen Fondue, Vorspeise und Dessert und sorgen für Eis und Alkoholfreies. Wähl eins aus. Wie viel du bringen musst, rechnet die App aus allen Antworten aus und zeigt es dir danach im Menü.</p>
     <div class="bring" id="bringliste"></div>
     <label class="haken"><input type="checkbox" id="caquelon"><span>Ich kann zusätzlich ein Caquelon mit Rechaud mitbringen <span class="klein" id="caqFrei"></span></span></label>
+    <label class="haken"><input type="checkbox" id="bierdeckelMit"><span>Ich kann 10 Bierdeckel mitbringen <span class="klein" id="bdFrei"></span></span></label>
   </section>
 
   <section>
@@ -308,8 +309,8 @@
 </div>
 </main>
 
-<script src="config.js?v=43"></script>
-<script src="musik.js?v=43"></script>
+<script src="config.js?v=44"></script>
+<script src="musik.js?v=44"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -412,6 +413,7 @@ function umfrageZeigen(modus) {
   if (meinDoc) { setze("wein", meinDoc.wein); setze("bier", meinDoc.bier); setze("em", meinDoc.em); }
   $("bringSek").hidden = istLeitung();
   $("caquelon").checked = !!meinDoc && meinDoc.caquelon === "ja";
+  $("bierdeckelMit").checked = !!meinDoc && meinDoc.bierdeckel === "ja";
   bringlisteZeichnen();
   $("umfrageTitel").textContent = modus === "aendern" ? "Angaben ändern" : "Kurze Umfrage";
   $("fragenSchon").hidden = !meinDoc;
@@ -432,13 +434,13 @@ function fragenLeer() {
 function lesen() {
   for (const n of ["wein", "bier", "em"]) if (!wert(n)) return "Bitte beantworte alle Getränke-Fragen.";
   const d = { wein: wert("wein"), bier: wert("bier"), em: wert("em") };
-  if (istLeitung()) { d.bringt = "fondue"; d.caquelon = "nein"; }
+  if (istLeitung()) { d.bringt = "fondue"; d.caquelon = "nein"; d.bierdeckel = "nein"; }
   else {
     const br = wert("bringt");
     if (!br) return "Wähl aus, was du mitbringst.";
     const platz = br === "nichts" ? Infinity : FM.mitbringen.find(m => m[0] === br)[2];
     if (alle.filter(a => a.name !== ich && a.bringt === br).length >= platz) return "Das ist inzwischen vergeben. Wähl bitte etwas anderes.";
-    d.bringt = br; d.caquelon = $("caquelon").checked ? "ja" : "nein";
+    d.bringt = br; d.caquelon = $("caquelon").checked ? "ja" : "nein"; d.bierdeckel = $("bierdeckelMit").checked ? "ja" : "nein";
   }
   if (meinDoc && fragenLeer()) return d; // alte Fragen behalten
   const fragen = [];
@@ -485,7 +487,7 @@ $("vUmfrage").addEventListener("submit", async e => {
   $("senden").disabled = true; $("senden").textContent = "Wird gesendet …";
   try {
     const doc = {
-      name: ich, wein: d.wein, bier: d.bier, em: d.em, bringt: d.bringt, caquelon: d.caquelon,
+      name: ich, wein: d.wein, bier: d.bier, em: d.em, bringt: d.bringt, caquelon: d.caquelon, bierdeckel: d.bierdeckel,
       fragen: d.fragen ? await verschluesseln(d.fragen) : meinDoc.fragen,
       zeit: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -534,6 +536,9 @@ function bringlisteZeichnen() {
   const caq = andere.filter(a => a.caquelon === "ja").length, cb = $("caquelon");
   cb.disabled = caq >= FM.caquelons && !cb.checked;
   $("caqFrei").textContent = caq >= FM.caquelons ? "(schon genug, danke)" : `(${FM.caquelons - caq} gesucht)`;
+  const bd = andere.filter(a => a.bierdeckel === "ja").length, bb = $("bierdeckelMit");
+  bb.disabled = bd >= FM.bierdeckelMit && !bb.checked;
+  $("bdFrei").textContent = bd >= FM.bierdeckelMit ? "(schon dabei, danke)" : "(1 Person gesucht)";
 }
 
 function essenFeld(feld, titel, ph) {
@@ -561,7 +566,7 @@ function mitbringZeigen() {
   $("mitbringKarte").hidden = !meinDoc;
   if (!meinDoc) return;
   if ($("mitbringText").contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
-  const caq = meinDoc.caquelon === "ja" ? "<br>Dazu dein Caquelon mit Rechaud und Brennpaste." : "";
+  const caq = (meinDoc.caquelon === "ja" ? "<br>Dazu dein Caquelon mit Rechaud und Brennpaste." : "") + (meinDoc.bierdeckel === "ja" ? "<br>Dazu 10 Bierdeckel für den Bierdeckel-Flip." : "");
   if (istLeitung()) {
     $("mitbringText").innerHTML = "Ihr macht Fondue, Vorspeise (Rachel) und Dessert (Rachel) und sorgt für Eis und Alkoholfreies." +
       (ich === "Rachel" ? essenFeld("vorspeise", "Deine Vorspeise", "z. B. Nüsslisalat mit Ei") + essenFeld("dessert", "Dein Dessert", "z. B. Tiramisu") : "") + essenListe();
@@ -634,7 +639,7 @@ function menuZeigen() {
   mitbringZeigen();
   spieleZeigen();
   $("angaben").innerHTML = meinDoc ? `
-    <dt>Mitbringen</dt><dd>${esc(BRINGT[meinDoc.bringt] || "noch offen")}${meinDoc.caquelon === "ja" ? " + Caquelon" : ""}</dd>
+    <dt>Mitbringen</dt><dd>${esc(BRINGT[meinDoc.bringt] || "noch offen")}${meinDoc.caquelon === "ja" ? " + Caquelon" : ""}${meinDoc.bierdeckel === "ja" ? " + 10 Bierdeckel" : ""}</dd>
     <dt>Wein</dt><dd>${esc(WEIN[meinDoc.wein] || meinDoc.wein)}</dd>
     <dt>Bier</dt><dd>${meinDoc.bier === "ja" ? "Ja" : "Nein"}</dd>
     <dt>Espresso Martini</dt><dd>${meinDoc.em === "ja" ? "Ja" : "Nein"}</dd>

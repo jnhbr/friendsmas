@@ -79,7 +79,7 @@
     <p class="klein">Die Quiz-Fragen sind verschlüsselt und erscheinen hier nicht.</p>
   </section>
 </main>
-<script src="config.js?v=43"></script>
+<script src="config.js?v=44"></script>
 <script>
 const $ = id => document.getElementById(id);
 const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
@@ -123,6 +123,7 @@ function zeigen(liste) {
     zeile(tbb, [[t], [w.length ? w.join(", ") + (w.length < n ? ` (+${n - w.length} offen)` : "") : `${n} offen`, w.length ? "" : "fehlt"], [m.proPerson[k], "z"]]);
   }
   zeile(tbb, [["Caquelon"], [m.caquelons.join(", ") || "niemand", m.caquelons.length ? "" : "fehlt"], [`${FM.caquelons} gesucht`, "z"]]);
+  zeile(tbb, [["10 Bierdeckel"], [m.bierdeckel.join(", ") || "niemand", m.bierdeckel.length ? "" : "fehlt"], ["1 Person gesucht", "z"]]);
   const te = $("essen"); te.replaceChildren();
   for (const [k, n, w] of fmEssen([...da.values()])) zeile(te, [[k], [n], [w || "noch offen", w ? "" : "fehlt"]]);
   $("annahmen").textContent = "Angenommen: ⅔ Flasche Wein pro Person (wer «beides» will, zählt halb rot, halb weiss), 4 Bier, 2 Espresso Martini (5 cl Vodka, 3 cl Kahlúa). Weisswein fürs Fondue kommt dazu.";
@@ -130,7 +131,7 @@ function zeigen(liste) {
   const tp = $("personen"); tp.replaceChildren();
   for (const g of FM.gaeste) {
     const a = da.get(g);
-    if (a) zeile(tp, [[g], [WEIN[a.wein] || a.wein], [JN[a.bier] || a.bier], [JN[a.em] || a.em], [(BR[a.bringt] || "–") + (a.caquelon === "ja" ? ", Caquelon" : "")]]);
+    if (a) zeile(tp, [[g], [WEIN[a.wein] || a.wein], [JN[a.bier] || a.bier], [JN[a.em] || a.em], [(BR[a.bringt] || "–") + (a.caquelon === "ja" ? ", Caquelon" : "") + (a.bierdeckel === "ja" ? ", 10 Bierdeckel" : "")]]);
     else zeile(tp, [[g, "fehlt"], ["fehlt noch", "fehlt"], [""], [""], [""]]);
   }
 }
