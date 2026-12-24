@@ -18,7 +18,7 @@ Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 ## Spiel am Abend
 Nur der TV schreibt `spiel/zustand`. Die Spielleitung schickt Befehle in `spiel/zustand/befehle`, der TV führt sie aus.
 Ansichten: Start, Jahrgang (Musik), Quiz, Challenge (Teams, Timer, Plätze 4/3/2/1), Schätzglas (3/2/1),
-Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip in 3 Stufen: 1, 2, 3 Deckel übereinander, jede Person tippt 0–3 Punkte selbst an, zählt sofort), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal, Würfel-Reihenfolge nach Rang, Joker `FM.joker`), Pause.
+Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip in 3 Stufen: 1, 2, 3 Deckel übereinander, jede Person tippt 0–3 Punkte selbst an, zählt sofort), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal für den Champion, Würfel-Reihenfolge nach Rang, keine Joker), Pause.
 Startseite (Start/Pause): Kopf mit Datum und nächstem Programmpunkt, QR-Code immer oben rechts, darunter Kacheln (Gesamtwertung, Jahrgang, Quiz, Challenges, Bierpong, Flipcup, Bierdeckel, Schätzglas, Chaos-Wichteln mit Würfelregeln kurz).
 Fernbedienung: Pfeiltasten springen von Kachel zu Kachel, OK öffnet sie gross (Gesamtwertung = Punkte pro Person und Spiel), Zurück schliesst. Sie ändert nie den Spielstand.
 In anderen Ansichten zeigt der TV unten «Steht noch an» (nächster Programmpunkt, offene Partien, Bierdeckel, Jahrgang, Quiz).

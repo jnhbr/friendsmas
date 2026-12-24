@@ -250,7 +250,7 @@
   </section>
   <section>
     <h2>Chaos-Wichteln</h2>
-    <p class="hinweis">Geschenk für 30 Fr., verpackt mitbringen, nichts verraten. Die Rangliste des Abends bestimmt, wer zuerst würfelt; Platz 1 bekommt einen Tresor, Platz 2 und 3 einen Extra-Wurf, der letzte Platz einen Klau-Joker. Alle haben ein Geschenk vor sich, reihum würfeln, bis der Timer abläuft:</p>
+    <p class="hinweis">Geschenk für 30 Fr., verpackt mitbringen, nichts verraten. Die Rangliste des Abends bestimmt, wer zuerst würfelt, der Champion bekommt den Wanderpokal. Alle haben ein Geschenk vor sich, reihum würfeln, bis der Timer abläuft:</p>
     <ul class="wuerfelliste" id="wichteln"></ul>
   </section>
   <section>
@@ -278,8 +278,8 @@
 </div>
 </main>
 
-<script src="config.js?v=20"></script>
-<script src="musik.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="musik.js?v=21"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -625,7 +625,7 @@ function liveBannerAktualisieren() {
   $("liveText").textContent = glas && !live ? "Schätzglas: gib deinen Tipp ab." :
     ({ lobby: "Gleich geht es los.", frage: "Eine Quizfrage läuft.", aufloesung: "Auflösung am Fernseher.",
       zwischenstand: "Zwischenstand am Fernseher.", challenge: "Challenge: schau, in welchem Team du bist.",
-      rangliste: "Die Rangliste läuft.", wichteln: "Chaos-Wichteln: dein Platz und Joker.", musikFrage: "Jahrgang: Welches Jahr? Tipp abgeben.", musikAuf: "Jahrgang: Auflösung am Fernseher." }[zustand && zustand.phase] || "");
+      rangliste: "Die Rangliste läuft.", wichteln: "Chaos-Wichteln: dein Platz in der Reihenfolge.", musikFrage: "Jahrgang: Welches Jahr? Tipp abgeben.", musikAuf: "Jahrgang: Auflösung am Fernseher." }[zustand && zustand.phase] || "");
 }
 
 function spielZeigen() {
@@ -700,10 +700,10 @@ function spielZeigen() {
       ? `<p>Dein Team:</p><span class="team" style="background:${esc(t.farbe)}">${esc(t.name)}</span><p>mit ${esc(t.mitglieder.filter(n => n !== ich).join(", "))}</p>`
       : `<p>Du bist in dieser Runde in keinem Team. Schau auf den Fernseher.</p>`);
   } else if (z.phase === "wichteln" && z.wichteln) {
-    const l = z.wichteln, i = l.findIndex(e => e.name === ich), j = fmJoker(l)[ich];
+    const l = z.wichteln, i = l.findIndex(e => e.name === ich);
     box.innerHTML = `<p class="von">Chaos-Wichteln</p>` + (i < 0 ? `<p>Schau auf den Fernseher.</p>` :
       `<p class="gross">Du würfelst als ${i + 1}.</p><p style="margin:0">Rang ${l[i].platz} mit ${l[i].wert} ${l[i].wert === 1 ? "Punkt" : "Punkten"}.</p>` +
-      (j !== undefined ? `<p style="margin-top:12px"><b>Dein Joker: ${esc(FM.joker[j][0])}</b><br>${esc(FM.joker[j][2])}</p>` : `<p class="klein" style="margin-top:12px">Kein Joker, dafür Glück beim Würfeln.</p>`));
+      (l[i].platz === 1 ? `<p style="margin-top:12px"><b>Du bist Champion und bekommst den Wanderpokal!</b></p>` : ""));
   } else if (z.phase === "lobby") {
     box.innerHTML = fernseher("Du bist dabei!", "Schau auf den Fernseher. Fragen erscheinen hier von selbst.");
   } else if (z.phase === "zwischenstand" || z.phase === "rangliste") {
@@ -820,7 +820,7 @@ function leitungZeichnen() {
     h += `<button type="button" class="gross-kn" data-b="aufdecken" ${st >= 4 ? "disabled" : ""}>${["Plätze ab 4 zeigen", "3. Platz zeigen", "2. Platz zeigen", "Sieger:in zeigen", "Alles aufgedeckt"][st]}</button>
       <div class="reihe"><button type="button" class="kn" data-b="allesZeigen">Alles zeigen</button>${st >= 4 ? `<button type="button" class="kn" data-ans="wichteln">Weiter zum Chaos-Wichteln</button>` : ""}</div>`;
   }
-  if (ans === "wichteln") h += `<p class="klein">Der TV zeigt Würfel-Reihenfolge, Wanderpokal und Joker, jedes Handy den eigenen Platz und Joker. Nochmals «Wichteln» antippen rechnet die Reihenfolge neu.</p>`;
+  if (ans === "wichteln") h += `<p class="klein">Der TV zeigt Würfel-Reihenfolge, Wanderpokal und Würfelregeln, jedes Handy den eigenen Platz. Nochmals «Wichteln» antippen rechnet die Reihenfolge neu.</p>`;
   if (ans === "pause") h += `<p class="klein">Die Handys sind im Menü. Oben eine Ansicht wählen, um weiterzumachen.</p>`;
   el.innerHTML = h;
   el.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => befehl("ansicht", b.dataset.ans)));

@@ -22,7 +22,7 @@ window.FM = {
     ["21:00", "Jahrgang: Song hören, Jahr tippen"],
     ["21:30", "Dessert und Quiz über uns"],
     ["22:30", "Rangliste, Wanderpokal für den Champion"],
-    ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst, die Besten bekommen Joker"],
+    ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst"],
     ["nebenbei", "Challenges in neuen Teams, Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
   ],
   // Würfelregeln kurz für den TV (gleiche Reihenfolge wie wichteln)
@@ -34,12 +34,6 @@ window.FM = {
     "Ein Geschenk von einer beliebigen Person klauen.",
     "Geschenk mit der Person links tauschen.",
     "Das Geschenk vor dir auspacken."
-  ],
-  // Rangliste -> Chaos-Wichteln: Reihenfolge nach Rang, Joker
-  joker: [
-    ["Tresor", "Platz 1", "Am Schluss das eigene Geschenk schützen: Es darf nicht mehr geklaut werden."],
-    ["Extra-Wurf", "Platz 2 und 3", "Einmal zusätzlich würfeln, wann du willst."],
-    ["Klau-Joker", "Letzter Platz", "Einmal ein Geschenk klauen, ohne zu würfeln."]
   ],
   // Challenges für den TV (Titel, Kurzregel, Sekunden)
   challenges: [
@@ -107,24 +101,13 @@ window.fmMengen = function (liste) {
   return { wer, gesamt, proPerson, plaetze, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name) };
 };
 
-// Wer welchen Joker hat (aus der fertigen Rangliste [{name, platz}])
-// Essen: wer bringt was genau (Rachel: Vorspeise und Dessert, dazu die Apéro-Leute)
+
+// Essen: wer bringt was genau (Rachel: Vorspeise und Dessert, dazu die Gäste mit Essen)
 window.fmEssen = function (liste) {
   const r = liste.find(a => a.name === "Rachel") || {};
   const z = [["Vorspeise", "Rachel", r.vorspeise || ""], ["Dessert", "Rachel", r.dessert || ""]];
   for (const [k, t] of [["vorspeise", "Vorspeise"], ["dessert", "Dessert"], ["apero", "Apéro"]]) for (const a of liste.filter(a => a.bringt === k)) z.push([t, a.name, a.was || ""]);
   return z;
-};
-
-window.fmJoker = function (liste) {
-  // Klau-Joker nur für die letzte Person der Würfel-Reihenfolge (bei Gleichstand: alphabetisch die letzte)
-  const j = {}, letzte = liste[liste.length - 1];
-  for (const e of liste) {
-    if (e.platz === 1) j[e.name] = 0;
-    else if (e.platz <= 3) j[e.name] = 1;
-  }
-  if (letzte && letzte.platz > 3) j[letzte.name] = 2;
-  return j;
 };
 
 window.fmId = name => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
