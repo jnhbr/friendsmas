@@ -103,12 +103,13 @@ window.fmMengen = function (liste) {
 
 // Wer welchen Joker hat (aus der fertigen Rangliste [{name, platz}])
 window.fmJoker = function (liste) {
-  const letzter = liste.length ? liste[liste.length - 1].platz : 0, j = {};
+  // Klau-Joker nur für die letzte Person der Würfel-Reihenfolge (bei Gleichstand: alphabetisch die letzte)
+  const j = {}, letzte = liste[liste.length - 1];
   for (const e of liste) {
     if (e.platz === 1) j[e.name] = 0;
     else if (e.platz <= 3) j[e.name] = 1;
-    else if (e.platz === letzter && liste.length > 3) j[e.name] = 2;
   }
+  if (letzte && letzte.platz > 3) j[letzte.name] = 2;
   return j;
 };
 
