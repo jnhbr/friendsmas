@@ -36,6 +36,18 @@
   section {
     background: var(--papier); border-radius: 14px; padding: 22px 18px; margin-bottom: 14px;
   }
+  section.kurz { padding: 16px 18px; }
+  .naechst { margin: 0; color: var(--grau); font-size: 14px; }
+  .naechst-gross { margin: 2px 0 0; font-family: Georgia, serif; font-size: 21px; line-height: 1.25; }
+  details.auf { background: var(--papier); border-radius: 14px; margin-bottom: 8px; }
+  details.auf > summary { list-style: none; cursor: pointer; padding: 15px 18px; display: flex; align-items: center; gap: 10px; }
+  details.auf > summary::-webkit-details-marker { display: none; }
+  details.auf > summary .t { font-family: Georgia, serif; font-size: 20px; flex: 1; }
+  details.auf > summary .h { color: var(--grau); font-size: 14px; text-align: right; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.auf > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--grau); border-bottom: 2px solid var(--grau); transform: rotate(45deg); margin: -4px 4px 0 2px; transition: transform .15s; flex: 0 0 auto; }
+  details.auf[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.auf > .inhalt { padding: 0 18px 18px; }
+  details.auf.leitung { background: #e9e1cf; margin-top: 18px; }
   h2 { font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 16px; }
   label.feld { display: block; font-weight: 600; margin: 18px 0 8px; }
@@ -225,39 +237,46 @@
   <div class="live" id="liveBanner" hidden role="button" tabindex="0">
     <div><b>Jetzt live: mitspielen</b><br><span id="liveText">Das Spiel läuft.</span></div><span class="pfeil">›</span>
   </div>
-  <section id="leitungKarte" hidden>
-    <h2>Spielleitung</h2>
-    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Bierpong, Flipcup, Bierdeckel, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
-    <p class="hinweis"><a href="uebersicht.html">Übersicht: wer kommt, was trinkt, wer was bringt</a></p>
-    <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
+  <section class="kurz">
+    <p class="naechst" id="wann"></p>
+    <p class="naechst-gross" id="naechst"></p>
   </section>
-  <section>
-    <h2>So geht es weiter</h2>
-    <p class="hinweis" id="wann"></p>
-    <ul class="programm" id="programm"></ul>
-  </section>
-  <section>
-    <h2>Spiele am Abend</h2>
-    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: im Musikspiel Musikquiz, beim Schätzglas, im Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt), eine Runde Flipcup Team gegen Team und der Bierdeckel-Flip. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
-  </section>
-  <section id="spieleKarte" hidden>
-    <h2>Deine Spiele</h2>
-    <div id="spieleText"></div>
-  </section>
-  <section id="mitbringKarte" hidden>
-    <h2>Das bringst du mit</h2>
-    <div id="mitbringText"></div>
-  </section>
-  <section>
-    <h2>Chaos-Wichteln</h2>
-    <p class="hinweis">Geschenk für 30 Fr., verpackt mitbringen, nichts verraten. Die Rangliste des Abends bestimmt, wer zuerst würfelt, der Champion bekommt den Wanderpokal. Alle haben ein Geschenk vor sich, reihum würfeln, bis der Timer abläuft:</p>
-    <ul class="wuerfelliste" id="wichteln"></ul>
-  </section>
-  <section>
-    <h2>Deine Angaben</h2>
-    <dl class="angaben" id="angaben"></dl>
-    <button type="button" class="zweit" id="aendern">Angaben ändern</button>
-  </section>
+  <details class="auf" id="mitbringKarte" data-k="mitbringen" hidden>
+    <summary><span class="t">Das bringst du mit</span><span class="h" id="hMitbring"></span></summary>
+    <div class="inhalt" id="mitbringText"></div>
+  </details>
+  <details class="auf" id="spieleKarte" data-k="spiele" hidden>
+    <summary><span class="t">Deine Spiele</span><span class="h">Bierpong, Flipcup, Bierdeckel</span></summary>
+    <div class="inhalt">
+      <p class="klein" style="margin:0 0 10px">Den ganzen Abend gibt es Punkte. Am Schluss gewinnt die Rangliste. Lass diese Seite offen, wenn es losgeht.</p>
+      <div id="spieleText"></div>
+    </div>
+  </details>
+  <details class="auf" data-k="programm">
+    <summary><span class="t">Programm</span><span class="h">ab 18:30</span></summary>
+    <div class="inhalt"><ul class="programm" id="programm"></ul></div>
+  </details>
+  <details class="auf" data-k="wichteln">
+    <summary><span class="t">Chaos-Wichteln</span><span class="h">Geschenk 30 Fr.</span></summary>
+    <div class="inhalt">
+      <p class="klein" style="margin:0 0 8px">Verpackt mitbringen, nichts verraten. Wer in der Rangliste vorne liegt, würfelt zuerst, der Champion bekommt den Wanderpokal.</p>
+      <ul class="wuerfelliste" id="wichteln"></ul>
+    </div>
+  </details>
+  <details class="auf" data-k="angaben">
+    <summary><span class="t">Deine Angaben</span><span class="h">ändern</span></summary>
+    <div class="inhalt">
+      <dl class="angaben" id="angaben"></dl>
+      <button type="button" class="zweit" id="aendern">Angaben ändern</button>
+    </div>
+  </details>
+  <details class="auf leitung" id="leitungKarte" data-k="leitung" hidden>
+    <summary><span class="t">Spielleitung</span><span class="h">Jan und Rachel</span></summary>
+    <div class="inhalt">
+      <p class="klein" style="margin:0 0 10px">Hier steuert ihr am Abend den Fernseher. Fragen und Songs seht ihr erst, wenn sie am TV laufen. <a href="uebersicht.html">Übersicht: wer kommt, wer was bringt</a></p>
+      <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
+    </div>
+  </details>
 </div>
 
 <!-- 4. Live-Spiel -->
@@ -278,8 +297,8 @@
 </div>
 </main>
 
-<script src="config.js?v=26"></script>
-<script src="musik.js?v=26"></script>
+<script src="config.js?v=27"></script>
+<script src="musik.js?v=27"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -591,12 +610,23 @@ function menuZeigen() {
     <dt>Bier</dt><dd>${meinDoc.bier === "ja" ? "Ja" : "Nein"}</dd>
     <dt>Espresso Martini</dt><dd>${meinDoc.em === "ja" ? "Ja" : "Nein"}</dd>
     <dt>Quiz-Fragen</dt><dd>2 gespeichert</dd>` : "";
+  $("hMitbring").textContent = meinDoc ? (BRINGT[meinDoc.bringt] || "noch offen") + (meinDoc.was ? ": " + meinDoc.was : "") : "";
+  const jetzt = new Date(), heute = jetzt.toLocaleDateString("sv-SE") === FM.isoDatum;
+  const hm = jetzt.getHours() * 60 + jetzt.getMinutes(), min = z => { const m = String(z).match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : 9999; };
+  const nx = heute ? FM.programm.find(([z]) => min(z) > hm) : FM.programm[0];
+  $("naechst").textContent = nx ? (heute ? "Als Nächstes " : "Los geht es ") + nx[0] + ": " + nx[1] : "Danach: Chaos-Wichteln und feiern";
   spielOffen = false;
   $("leitungKarte").hidden = !istLeitung();
   liveBannerAktualisieren();
   zeige("vMenu");
 }
 $("liveBanner").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
+// Pulldowns im Menü: Offen/Zu merken. Ohne gespeicherten Stand ist nur «Das bringst du mit» offen.
+const offenGemerkt = JSON.parse(localStorage.getItem("fmOffen") || '{"mitbringen":true}');
+document.querySelectorAll("details.auf").forEach(d => {
+  d.open = !!offenGemerkt[d.dataset.k];
+  d.addEventListener("toggle", () => { offenGemerkt[d.dataset.k] = d.open; localStorage.setItem("fmOffen", JSON.stringify(offenGemerkt)); });
+});
 $("zumMenu").addEventListener("click", menuZeigen);
 
 /* ---------- 4. Live-Spiel ---------- */
