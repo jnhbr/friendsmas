@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "38",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "39",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -47,9 +47,9 @@ window.FM = {
   app: "https://jnhbr.github.io/friendsmas/",
   // Spotify-App (developer.spotify.com, Personal): Client-ID ist öffentlich, kein Secret nötig (PKCE)
   spotifyId: "119cfde280c644daa19276385c2a1177",
-  leitung: ["Jan", "Rachel"],   // sehen im Handy die Spielleitung
+  leitung: ["Rachel", "Jan"],   // sehen im Handy die Spielleitung
   // Mitbringen: wählen die Gäste in der Umfrage (Schlüssel, Text, Plätze).
-  // Jan und Rachel machen Fondue, Vorspeise und Dessert. Sind alle Plätze vergeben, bringt man nichts («nichts»).
+  // Rachel und Jan machen Fondue, Vorspeise und Dessert. Sind alle Plätze vergeben, bringt man nichts («nichts»).
   mitbringen: [
     ["apero", "Apéro mit Dip", 2],
     ["vorspeise", "Vorspeise", 1],
@@ -61,7 +61,7 @@ window.FM = {
   ],
   caquelons: 2,   // zusätzlich, freiwillig
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
-  bierpong: [["Jan", "Rachel"], ["Linus", "Leonie"], ["Noel", "Vanessa"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Marcel", "Patricia"]],
+  bierpong: [["Rachel", "Jan"], ["Leonie", "Linus"], ["Vanessa", "Noel"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Patricia", "Marcel"]],
   punkte: { bierpong: 3, flipcup: 3 },
   // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 3 Leben: jede Person trägt die höchste geschaffte Stufe ein
   bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Stufe 1: ein Deckel, Stufe 2: zwei übereinander … Stufe 6: sechs. Du hast insgesamt 3 Leben. Ab Stufe 2: 1 Punkt, ab Stufe 4: 2 Punkte, Stufe 6: 3 Punkte.",

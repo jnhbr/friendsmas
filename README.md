@@ -1,11 +1,11 @@
 # Friendsmas
 
-App für Friendsmas 2026 (Di 29.12.2026 bei Jan und Rachel): Umfrage vorab, Menü, Live-Spiel am Abend, TV-Anzeige.
+App für Friendsmas 2026 (Di 29.12.2026 bei Rachel und Jan): Umfrage vorab, Menü, Live-Spiel am Abend, TV-Anzeige.
 Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 
 | Seite | Für wen |
 |---|---|
-| https://jnhbr.github.io/friendsmas/ | Gäste (Handy): Name antippen, Umfrage, Menü, mitspielen. Jan und Rachel sehen zusätzlich die **Spielleitung** |
+| https://jnhbr.github.io/friendsmas/ | Gäste (Handy): Name antippen, Umfrage, Menü, mitspielen. Rachel und Jan sehen zusätzlich die **Spielleitung** |
 | `tv.html#<quiz-code>` | Fernseher (TV-App «Friendsmas»): Anzeige und Spiel-Logik |
 | https://jnhbr.github.io/friendsmas/uebersicht.html | Jan/Rachel: wer hat geantwortet, Einkauf, wer bringt was |
 

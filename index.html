@@ -221,14 +221,14 @@
 
   <section id="bringSek">
     <h2>Was bringst du mit?</h2>
-    <p class="hinweis">Jan und Rachel machen Fondue, Vorspeise und Dessert und sorgen für Eis und Alkoholfreies. Wähl eins aus. Wie viel du bringen musst, rechnet die App aus allen Antworten aus und zeigt es dir danach im Menü.</p>
+    <p class="hinweis">Rachel und Jan machen Fondue, Vorspeise und Dessert und sorgen für Eis und Alkoholfreies. Wähl eins aus. Wie viel du bringen musst, rechnet die App aus allen Antworten aus und zeigt es dir danach im Menü.</p>
     <div class="bring" id="bringliste"></div>
     <label class="haken"><input type="checkbox" id="caquelon"><span>Ich kann zusätzlich ein Caquelon mit Rechaud mitbringen <span class="klein" id="caqFrei"></span></span></label>
   </section>
 
   <section>
     <h2>Zwei Quiz-Fragen über dich</h2>
-    <p class="hinweis">Was wissen die anderen (noch nicht) über dich? Geheimnisse, Peinliches, Zahlen aus deinem Leben. Schreib aus deiner Sicht («ich»), im Quiz steht dein Name dabei. Bei einer <b>Schätzfrage</b> gibst du nur die richtige Zahl an: Alle tippen frei, wer am nächsten liegt, gewinnt. Vor dem Fest sieht niemand die Fragen, auch Jan und Rachel nicht.</p>
+    <p class="hinweis">Was wissen die anderen (noch nicht) über dich? Geheimnisse, Peinliches, Zahlen aus deinem Leben. Schreib aus deiner Sicht («ich»), im Quiz steht dein Name dabei. Bei einer <b>Schätzfrage</b> gibst du nur die richtige Zahl an: Alle tippen frei, wer am nächsten liegt, gewinnt. Vor dem Fest sieht niemand die Fragen, auch Rachel und Jan nicht.</p>
     <p class="infozeile" id="fragenSchon" hidden>Deine zwei Fragen sind gespeichert. Füll sie nur aus, wenn du sie ersetzen willst.</p>
     <div id="fragen"></div>
   </section>
@@ -278,7 +278,7 @@
     </div>
   </details>
   <details class="auf sl" id="leitungKarte" data-k="leitung" hidden>
-    <summary><span class="t">Spielleitung</span><span class="h">Jan und Rachel</span></summary>
+    <summary><span class="t">Spielleitung</span><span class="h">Rachel und Jan</span></summary>
     <div class="inhalt">
       <p class="klein" style="margin:0 0 10px">Hier steuert ihr am Abend den Fernseher. Fragen und Songs seht ihr erst, wenn sie am TV laufen. <a href="uebersicht.html">Übersicht: wer kommt, wer was bringt</a></p>
       <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
@@ -304,8 +304,8 @@
 </div>
 </main>
 
-<script src="config.js?v=38"></script>
-<script src="musik.js?v=38"></script>
+<script src="config.js?v=39"></script>
+<script src="musik.js?v=39"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -499,7 +499,7 @@ $("vUmfrage").addEventListener("submit", async e => {
 });
 
 /* ---------- 3. Menü ---------- */
-$("wann").textContent = FM.datum + " bei Jan und Rachel";
+$("wann").textContent = FM.datum + " bei Rachel und Jan";
 $("programm").innerHTML = FM.programm.map(([z, t]) => `<li><span class="zeit">${esc(z)}</span><span>${esc(t)}</span></li>`).join("");
 $("wichteln").innerHTML = FM.wichteln.map((t, i) => `<li><span class="w">${i + 1}</span><span>${esc(t)}</span></li>`).join("");
 $("aendern").addEventListener("click", () => umfrageZeigen("aendern"));
@@ -813,7 +813,7 @@ $("glasSenden").addEventListener("click", async () => {
   } catch (e) { console.error(e); alert("Nicht gespeichert, bitte nochmals."); }
 });
 
-/* ---------- Spielleitung (Jan, Rachel) ---------- */
+/* ---------- Spielleitung (Rachel, Jan) ---------- */
 const istLeitung = () => FM.leitung.includes(ich);
 let lDabei = [], lTipps = 0, lAbo = false, lTvDa = 0;
 $("leitungOeffnen").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
