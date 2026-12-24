@@ -80,7 +80,9 @@
   .kachel { background: var(--tanne2); border-radius: 1vw; padding: 1vw 1.2vw; border: .25vw solid transparent; overflow: hidden; transition: transform .15s, background .15s; min-width: 0; }
   .kachel h3 { margin: 0 0 .5vw; font-family: Georgia, serif; font-weight: 400; font-size: 1.8vw; }
   .kachel .status { font-size: .95vw; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: .3vw; }
-  .kachel .z { font-size: 1.2vw; color: #d9e2dc; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kachel .z { font-size: 1.2vw; color: #d9e2dc; line-height: 1.35; margin-bottom: .35vw; }
+  .kachel.gross { grid-row: span 2; }
+  .kachel.gross .z { font-size: 1.45vw; margin-bottom: .45vw; }
   .kachel .z b { color: var(--gold); }
   .kachel.fokus { border-color: var(--gold); background: #2b5b4b; transform: scale(1.05); box-shadow: 0 .6vw 1.6vw rgba(0,0,0,.35); }
   .eckqr { position: absolute; right: 4vw; top: 2.4vw; }
@@ -538,12 +540,12 @@ function kacheln() {
   const prog = programmAb();
   return [
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
-      gesamt.filter(e => e.wert).slice(0, 4).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join(""),
+      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Challenges, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
       `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
       </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz: Punkte nach Quiz-Platz (1. = 10, 2. = 8, 3. = 6 …).</p>`],
     ["programm", "Programm", prog.length ? "Als Nächstes " + prog[0][0] : "Ablauf",
-      (prog.length ? prog : FM.programm).slice(0, 4).map(([t, x]) => zl(`<b>${esc(t)}</b> ${esc(x)}`)).join(""),
+      (prog.length ? prog : FM.programm).slice(0, 3).map(([t, x]) => zl(`<b>${esc(t)}</b> ${esc(x)}`)).join(""),
       `<h2>Ablauf</h2><div class="tabelle">${FM.programm.map(([t, x]) => `<div class="zeile" style="grid-template-columns:9vw 1fr"><span style="color:var(--gold)">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}</div>`],
     ["quiz", "Quiz über uns", !fragen.length ? "Noch nicht geladen" : nr >= fragen.length ? "Fertig gespielt" : nr ? `Frage ${nr} von ${fragen.length}` : `${fragen.length} Fragen, kommt noch`,
       quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
@@ -557,7 +559,7 @@ function kacheln() {
         }).join("") || "<p>Noch keine Challenge gespielt.</p>"}</div>
        <p class="hinweis" style="margin-top:1.4vw">Noch offen: ${FM.challenges.filter(c => !runden.some(r => r.titel === c[0])).map(c => esc(c[0])).join(", ") || "keine"}</p>`],
     ["bierpong", "Bierpong", !z.bp ? "Noch nicht ausgelost" : bpOffen ? `${bpOffen} von ${z.bp.length} offen` : "Alle gespielt",
-      z.bp ? z.bp.map(x => zl(x.s < 0 ? `${nm(x.a)} – ${nm(x.b)}` : `<b>${nm(x.s ? x.b : x.a)}</b> gewann`)).join("") : P.slice(0, 3).map((_, i) => zl(nm(i))).join("") + zl("…"),
+      z.bp ? z.bp.map(x => zl(x.s < 0 ? `${nm(x.a)} gegen ${nm(x.b)}` : `Sieg: <b>${nm(x.s ? x.b : x.a)}</b>`)).join("") : P.slice(0, 3).map((_, i) => zl(nm(i))).join("") + zl("…"),
       `<h2>Bierpong</h2><p class="hinweis">Jedes Paar spielt eine Partie, die zählt. Sieg: +${FM.punkte.bierpong} pro Person.</p>
        ${z.bp ? `<div class="tabelle">${z.bp.map(partie).join("")}</div>` : `<div class="fondue">${P.map((_, i) => `<span>${nm(i)}</span>`).join("")}</div><p class="hinweis">Gegner werden ausgelost.</p>`}`],
     ["flipcup", "Flipcup", !z.fc ? "Noch nicht ausgelost" : z.fc.s < 0 ? "Rot gegen Blau, offen" : `Team ${["Rot", "Blau"][z.fc.s]} gewann`,
@@ -573,7 +575,7 @@ function kacheln() {
        ${z.glasErgebnis ? `<div class="loesung" style="font-size:5vw">${esc(z.glasErgebnis.loesung.toLocaleString("de-CH"))}</div><div class="tabelle">${z.glasErgebnis.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
          : `<p style="font-size:2.2vw">${z.glasOffen ? `Tipps am Handy abgeben · ${tipps.length} getippt` : "Wird noch geöffnet."}</p>`}`],
     ["wichteln", "Chaos-Wichteln", "Nach der Rangliste",
-      zl("Wanderpokal für den Champion") + zl("Rang = Würfel-Reihenfolge") + zl("Joker: Tresor, Extra-Wurf, Klau"),
+      zl("Wanderpokal für den Champion") + zl("Rang bestimmt, wer zuerst würfelt") + zl("Joker für die Top 3 und den letzten Platz"),
       `<h2>Chaos-Wichteln</h2><p class="hinweis">Der Champion bekommt den Wanderpokal. Wer in der Rangliste vorne liegt, würfelt zuerst.</p>
        <div class="tabelle">${FM.joker.map(([t, wer, regel]) => `<div class="zeile" style="grid-template-columns:1fr"><span><b>${esc(t)}</b> · ${esc(wer)}<br><span class="klein">${esc(regel)}</span></span></div>`).join("")}</div>
        <div class="fondue" style="margin-top:1.4vw">${FM.wichteln.map((t, i) => `<span style="font-size:1.4vw"><b style="color:var(--gold);margin:0 .5vw 0 0">${i + 1}</b>${esc(t)}</span>`).join("")}</div>`]
@@ -587,7 +589,7 @@ function uebersichtZeichnen(b, pause) {
       <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
       <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
     <div class="qrzelle"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div>
-    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
+    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
   </div>`;
 }
 function detailZeichnen(b, kopf) {
