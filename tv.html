@@ -138,8 +138,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=58"></script>
-<script src="musik.js?v=58"></script>
+<script src="config.js?v=59"></script>
+<script src="musik.js?v=59"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -844,7 +844,7 @@ function uebersichtZeichnen(b, pause) {
   fokus = Math.min(fokus, k.length - 1);
   b.innerHTML = `<div class="dash">
     <div class="kopfzelle"><div class="oben" style="justify-content:flex-start;gap:2vw"><span>${esc(FM.datum)}</span><span>${dabei.length} von ${FM.gaeste.length} dabei</span></div>
-      <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
+      <h1 style="font-size:3.9vw;margin-top:.6vw;white-space:nowrap">${pause ? "Pause" : "Friendsmas 2026"}</h1>
       <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
     <div class="qrzelle">${BAUM}<div class="qrblock"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div></div>
     ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${key === "spotify" ? "spkachel" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
