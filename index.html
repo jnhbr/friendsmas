@@ -321,8 +321,8 @@
 </div>
 </main>
 
-<script src="config.js?v=48"></script>
-<script src="musik.js?v=48"></script>
+<script src="config.js?v=49"></script>
+<script src="musik.js?v=49"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -695,10 +695,25 @@ $("zumMenu").addEventListener("click", menuZeigen);
 const LIVE = ["lobby", "frage", "aufloesung", "zwischenstand", "challenge", "rangliste", "wichteln", "musikFrage", "musikAuf"];
 let spielAbo = null, letztePhase = null, gewaehlt = {}, glasGesendet = null;
 
+let zustandJson = "";
 function spielBeobachten() {
   if (spielAbo) spielAbo();
-  spielAbo = db.doc(`${PFAD}/spiel/zustand`).onSnapshot(s => {
+  spielAbo = db.doc(`${PFAD}/spiel/zustand`).onSnapshot(zustandNeu, e => console.error(e));
+}
+// Verbindung wach halten: iOS lässt die Live-Verbindung im Hintergrund manchmal einschlafen.
+// Beim Zurückkommen neu verbinden und alle 15 s beim Server nachfragen, ob sich etwas geändert hat.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && db && ich) { spielBeobachten(); zustandAbgleichen(); } });
+async function zustandAbgleichen() {
+  if (!db || document.hidden) return;
+  try { const s = await db.doc(`${PFAD}/spiel/zustand`).get({ source: "server" }); if (JSON.stringify(s.data() || null) !== zustandJson) zustandNeu(s); } catch (e) { /* offline */ }
+}
+setInterval(zustandAbgleichen, 15000);
+function zustandNeu(s) {
+  {
     zustand = s.exists ? s.data() : null;
+    zustandJson = JSON.stringify(zustand);
+    // Spielleitung: nach dem Auflösen läuft der pausierte Song weiter
+    if (zustand && zustand.phase === "musikAuf" && spPausiertNr && zustand.mnr === spPausiertNr) { spPausiertNr = null; spApi("PUT", "/me/player/play" + spGeraetParam()).catch(console.error); }
     const live = zustand && LIVE.includes(zustand.phase);
     const neu = zustand && zustand.phase !== letztePhase;
     letztePhase = zustand && zustand.phase;
@@ -707,7 +722,7 @@ function spielBeobachten() {
     if (!$("vSpiel").hidden || (spielOffen && live)) spielZeigen();
     if (!$("vMenu").hidden) spieleZeigen();
     liveBannerAktualisieren();
-  }, e => console.error(e));
+  }
 }
 
 function liveBannerAktualisieren() {
@@ -1028,7 +1043,7 @@ function spAutoGeraet() {
   const g = spGeraete.find(g => g.is_active) || spGeraete.find(g => /tv/i.test(g.type) || /tv|google/i.test(g.name)) || spGeraete[0];
   return g ? g.id : "";
 }
-let spDevJetzt = "", spStopp = null;
+let spDevJetzt = "", spStopp = null, spPausiertNr = null;
 const spGeraetParam = () => (spDevJetzt || localStorage.getItem("fmSpDev")) ? "?device_id=" + encodeURIComponent(spDevJetzt || localStorage.getItem("fmSpDev")) : "";
 function musikLeitung(z) {
   const test = spTest(), L = musikListe(), M = { geplant: test ? L.length : FM_MUSIK.geplant, songs: L };
@@ -1044,7 +1059,7 @@ function musikLeitung(z) {
     const dev = localStorage.getItem("fmSpDev") || "";
     if (!spGesucht) { spGesucht = true; spGeraeteLaden().then(() => leitungZeichnen()).catch(e => { spMeldung = e.message; leitungZeichnen(); }); }
     h += `<div class="reihe"><select id="lSpGeraet" style="flex:1"><option value="">Automatisch (TV-Box, wenn Spotify dort läuft)</option>${spGeraete.map(g => `<option value="${esc(g.id)}" ${g.id === dev ? "selected" : ""}>${esc(g.name)} (${esc(g.type)})</option>`).join("")}</select><button type="button" class="kn" data-sp="geraete">Geräte suchen</button></div>`;
-    if (laeuft) h += `<p class="klein">Die Musik stoppt nach 30 Sekunden von selbst (Handy dafür nicht sperren).</p><button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
+    if (laeuft) h += `<p class="klein">Nach 30 Sekunden stoppt die Musik, nach weiteren 30 Sekunden löst der TV selbst auf und der Song läuft weiter (Handy dafür nicht sperren).</p><button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
       <div class="reihe"><button type="button" class="kn" data-sp="pause">Pause</button><button type="button" class="kn" data-sp="weiter">Weiterspielen</button><button type="button" class="kn" data-sp="nochmal">Von vorn</button></div>
       <div class="reihe"><button type="button" class="kn" data-sp="skip">Anderer Song (ohne Wertung)</button></div>`;
     else h += n >= M.songs.length ? `<p class="klein">Alle ${M.songs.length} Songs gespielt.</p>` :
@@ -1090,7 +1105,8 @@ async function musikKnopf(a, z) {
     if (a !== "nochmal") await befehl("musikStart", { nr: n, cover: s.cover, test: spTest() }); else befehl("musikUhr");
     // Nach 30 Sekunden stoppt die Musik (solange die Frage noch läuft)
     clearTimeout(spStopp);
-    spStopp = setTimeout(() => { if (zustand && zustand.phase === "musikFrage" && zustand.mnr === n) spApi("PUT", "/me/player/pause" + spGeraetParam()).catch(console.error); }, 30000);
+    spPausiertNr = null;
+    spStopp = setTimeout(() => { if (zustand && zustand.phase === "musikFrage" && zustand.mnr === n) { spPausiertNr = n; spApi("PUT", "/me/player/pause" + spGeraetParam()).catch(console.error); } }, 30000);
     spBusy = false; melde("");
   } catch (e) { console.error(e); spBusy = false; melde(e.message); }
 }
