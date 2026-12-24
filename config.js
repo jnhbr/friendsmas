@@ -19,6 +19,7 @@ window.FM = {
     ["18:30", "Ankommen, Apéro, Tipp fürs Schätzglas"],
     ["19:00", "Vorspeise"],
     ["20:00", "Fondue"],
+    ["21:00", "Jahrgang: Song hören, Jahr tippen"],
     ["21:30", "Dessert und Quiz über uns"],
     ["22:30", "Rangliste, Wanderpokal für den Champion"],
     ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst, die Besten bekommen Joker"],
@@ -49,6 +50,8 @@ window.FM = {
     ["Pingpong-Pusten", "Ball über eine Becherreihe pusten, jeder Becher einmal. Stafette.", 60]
   ],
   app: "https://jnhbr.github.io/friendsmas/",
+  // Spotify-App (developer.spotify.com, Personal): Client-ID ist öffentlich, kein Secret nötig (PKCE)
+  spotifyId: "",
   leitung: ["Jan", "Rachel"],   // sehen im Handy die Spielleitung
   // Mitbringen: wählen die Gäste in der Umfrage (Schlüssel, Text, Plätze).
   // Jan und Rachel machen Fondue, Vorspeise und Dessert. Sind alle Plätze vergeben, bringt man nichts («nichts»).
