@@ -88,6 +88,7 @@
   .kachel .z { font-size: 1.2vw; color: #d9e2dc; line-height: 1.35; margin-bottom: .35vw; }
   .kachel .z.eng { margin-bottom: 0; line-height: 1.32; }
   .kachel.gross { grid-row: span 2; }
+  .fbhinweis { position: fixed; left: 4vw; bottom: .8vw; font-size: .95vw; color: rgba(255,255,255,.45); }
   .kachel.gross .z { font-size: 1.45vw; margin-bottom: .45vw; }
   .kachel .z b { color: var(--gold); }
   .kachel.fokus { border-color: var(--gold); background: #2b5b4b; transform: scale(1.05); box-shadow: 0 .6vw 1.6vw rgba(0,0,0,.35); }
@@ -107,8 +108,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=24"></script>
-<script src="musik.js?v=24"></script>
+<script src="config.js?v=26"></script>
+<script src="musik.js?v=26"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -207,9 +208,17 @@ async function ausfuehren(a, w) {
     case "glasWerten": return glasAuswerten(+w);
     case "musikStart": {
       const n = Math.round(+(w && w.nr)), test = !!(w && w.test); if (!(test ? FM_MUSIK.test : FM_MUSIK.songs)[n - 1]) return;
-      return setze({ ansicht: "musik", phase: "musikFrage", mnr: n, mTest: test, mCover: (w && w.cover) || "", mSong: null, mErgebnis: null });
+      return setze({ ansicht: "musik", phase: "musikFrage", mnr: n, mTest: test, mStart: Date.now(), mCover: (w && w.cover) || "", mSong: null, mErgebnis: null });
     }
     case "musikAuf": return musikAuswerten();
+    case "musikUhr": return z.phase === "musikFrage" && setze({ mStart: Date.now() });
+    case "musikKorr": {
+      const e = (z.mErgebnis || {})[w && w.id]; if (z.phase !== "musikAuf" || !e) return;
+      const neu = { ...e, [w.feld]: !e[w.feld] }; neu.punkte = neu.jP + (neu.iOk ? 1 : 0) + (neu.tOk ? 1 : 0);
+      if (neu.punkte) await logSetzen(`musik_${z.mnr}_${w.id}`, { art: "musik", name: e.name, punkte: neu.punkte, titel: "Musikquiz " + z.mnr });
+      else await Z.collection("log").doc(`musik_${z.mnr}_${w.id}`).delete();
+      return setze({ mErgebnis: { ...z.mErgebnis, [w.id]: neu } });
+    }
     case "aufdecken": return setze({ enthuellt: Math.min((z.enthuellt || 0) + 1, 4) });
     case "allesZeigen": return setze({ enthuellt: 4 });
     case "bpLosen": {
@@ -352,33 +361,39 @@ async function glasAuswerten(loesung) {
   return setze({ glasOffen: false, glasErgebnis: { loesung, liste: l.slice(0, 6) }, ansicht: "extras" });
 }
 
-/* ---------- Jahrgang (Musik) ---------- */
-const musikPunkte = d => d === 0 ? 3 : d <= 2 ? 2 : d <= 5 ? 1 : 0;
+/* ---------- Musikquiz (Musik) ---------- */
 async function musikAuswerten() {
   const z = zustand; if (z.phase !== "musikFrage") return;
   const n = z.mnr, s = (z.mTest ? FM_MUSIK.test : FM_MUSIK.songs)[n - 1], erg = {};
-  for (const [id, a] of antwortenZu("m" + n)) erg[id] = { name: a.name, tipp: a.zahl, punkte: musikPunkte(Math.abs(a.zahl - s.j)) };
+  for (const [id, a] of antwortenZu("m" + n)) {
+    const jP = Number.isFinite(a.zahl) ? fmJahrPunkte(Math.abs(a.zahl - s.j)) : 0;
+    const iOk = fmTextOk(a.interpret, s.k, s.ka || []), tOk = fmTextOk(a.titel, s.t, s.ta || []);
+    erg[id] = { name: a.name, tipp: Number.isFinite(a.zahl) ? a.zahl : null, interpret: a.interpret || "", titel: a.titel || "", jP, iOk, tOk, punkte: jP + (iOk ? 1 : 0) + (tOk ? 1 : 0) };
+  }
   await logLoeschen(`musik_${n}_`);
-  await Promise.all(Object.entries(erg).filter(([, e]) => e.punkte).map(([id, e]) => logSetzen(`musik_${n}_${id}`, { art: "musik", name: e.name, punkte: e.punkte, titel: "Jahrgang " + n })));
+  await Promise.all(Object.entries(erg).filter(([, e]) => e.punkte).map(([id, e]) => logSetzen(`musik_${n}_${id}`, { art: "musik", name: e.name, punkte: e.punkte, titel: "Musikquiz " + n })));
   return setze({ phase: "musikAuf", mSong: s, mErgebnis: erg });
 }
 function musikZeichnen(b, kopf) {
   const z = zustand, M = FM_MUSIK, n = z.mnr || 0, nach = z.mTest ? `Testsong ${n} von ${M.test.length}` : n > M.geplant ? `Bonus-Song ${n}` : `Song ${n} von ${M.geplant}`;
   if (z.phase === "musikFrage") {
     const ist = antwortenZu("m" + n).length, soll = (dabei.length || FM.gaeste.length);
-    b.innerHTML = kopf("Jahrgang · " + nach) + `<div class="mitte"><div class="eq">${Array.from({ length: 14 }, (_, i) => `<span style="animation-delay:-${(i * .37) % 1.3}s"></span>`).join("")}</div>
-      <div class="fragetext">Aus welchem Jahr ist dieser Song?</div><p class="hinweis" style="font-size:2vw">Jahr am Handy tippen. Genau: 3 Punkte · bis 2 Jahre daneben: 2 · bis 5 Jahre: 1</p>
+    const rest = () => Math.max(0, Math.ceil(((z.mStart || Date.now()) + 30000 - Date.now()) / 1000));
+    b.innerHTML = kopf("Musikquiz · " + nach) + `<div class="zeit" id="zeitkreis">${rest() || "aus"}</div><div class="mitte"><div class="eq" id="eq">${Array.from({ length: 14 }, (_, i) => `<span style="animation-delay:-${(i * .37) % 1.3}s"></span>`).join("")}</div>
+      <div class="fragetext">Wer singt das? Wie heisst der Song? Aus welchem Jahr?</div><p class="hinweis" style="font-size:1.9vw">Am Handy eintragen. ${esc(fmMusikRegel)}</p>
       <div class="stand">${ist} von ${soll} haben getippt</div></div>`;
+    tick = setInterval(() => { const el = $("zeitkreis"), r = rest(); if (el) el.textContent = r || "aus"; if (!r && $("eq")) $("eq").style.opacity = ".25"; }, 250);
   } else if (z.phase === "musikAuf" && z.mSong) {
-    const s = z.mSong, l = Object.values(z.mErgebnis || {}).sort((a, c) => Math.abs(a.tipp - s.j) - Math.abs(c.tipp - s.j));
-    b.innerHTML = kopf("Jahrgang · " + nach) + `<div style="display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:center;margin-top:2vw">
+    const s = z.mSong, l = Object.values(z.mErgebnis || {}).sort((a, c) => c.punkte - a.punkte || a.name.localeCompare(c.name));
+    const ok = x => x ? '<b style="color:#8fd19e">✓</b>' : '<span style="opacity:.35">✗</span>';
+    b.innerHTML = kopf("Musikquiz · " + nach) + `<div style="display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:center;margin-top:2vw">
       ${z.mCover ? `<img class="cover" src="${esc(z.mCover)}" alt="">` : ""}<div><div class="loesung" style="margin:0">${s.j}</div>
       <div class="fragetext" style="font-size:3vw;text-align:left">${esc(s.t)}</div><p class="hinweis" style="font-size:2.2vw;margin:.4vw 0 0">${esc(s.k)}</p></div></div>
-      <div class="tabelle zwei" style="display:grid;grid-template-columns:1fr 1fr;column-gap:1.2vw;margin-top:2vw">${l.map(e => `<div class="zeile" style="font-size:1.6vw;padding:.5vw 1.1vw"><span>${esc(String(e.tipp))}</span><span>${esc(e.name)}</span><span class="p">${e.punkte ? "+" + e.punkte : ""}</span></div>`).join("") || `<p class="hinweis">Niemand hat getippt.</p>`}</div>`;
+      <div class="tabelle zwei" style="display:grid;grid-template-columns:1fr 1fr;column-gap:1.2vw;margin-top:1.6vw">${l.map(e => `<div class="zeile" style="grid-template-columns:1fr 5vw 4.5vw 4vw 3.5vw;font-size:1.45vw;padding:.45vw 1.1vw"><span>${esc(e.name)}</span><span>${e.tipp ?? "–"}</span><span>Int. ${ok(e.iOk)}</span><span>Titel ${ok(e.tOk)}</span><span class="p">${e.punkte > 0 ? "+" : ""}${e.punkte}</span></div>`).join("") || `<p class="hinweis">Niemand hat getippt.</p>`}</div>`;
   } else {
     const r = rangliste(summen("musik")).slice(0, 6);
-    b.innerHTML = kopf("Jahrgang") + `<div class="mitte"><h1 style="font-size:5.5vw">Jahrgang</h1>
-      <p class="hinweis" style="font-size:2.2vw;margin-top:1.2vw">Ein Song läuft. Aus welchem Jahr ist er? Tippt das Jahr am Handy.<br>Genau: 3 Punkte · bis 2 Jahre daneben: 2 · bis 5 Jahre: 1</p>
+    b.innerHTML = kopf("Musikquiz") + `<div class="mitte"><h1 style="font-size:5.5vw">Musikquiz</h1>
+      <p class="hinweis" style="font-size:2.1vw;margin-top:1.2vw">Ein Song läuft höchstens 30 Sekunden. Tippt am Handy Interpret, Titel und Jahr.<br>${esc(fmMusikRegel)}</p>
       ${r.length ? `<h2 style="margin-top:2vw">Zwischenstand nach ${n} ${n === 1 ? "Song" : "Songs"}</h2><div class="tabelle">${r.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`).join("")}</div>` : ""}</div>`;
   }
 }
@@ -533,7 +548,7 @@ function offenListe() {
   else if (z.fc.s < 0) o.push("Flipcup: Rot gegen Blau");
   const dOffen = FM.gaeste.filter(n => (z.deckel || {})[n] === undefined).length;
   if (dOffen) o.push(`Bierdeckel-Flip: ${dOffen} noch ohne Eintrag`);
-  if ((z.mnr || 0) < FM_MUSIK.geplant) o.push(`Jahrgang: ${FM_MUSIK.geplant - (z.mnr || 0)} Songs`);
+  if ((z.mnr || 0) < FM_MUSIK.geplant) o.push(`Musikquiz: ${FM_MUSIK.geplant - (z.mnr || 0)} Songs`);
   if (fragen.length && (z.nr || 0) < fragen.length) o.push(`Quiz über uns: ${fragen.length - (z.nr || 0)} Fragen`);
   return o;
 }
@@ -560,7 +575,7 @@ function deckelStufen(gr) {
 
 /* ---------- Startseite: Kacheln, Steuerung mit der Fernbedienung ---------- */
 let fokus = 0, detail = null, letzteAnsicht = null;
-const ARTEN = [["quiz", "Quiz"], ["musik", "Jahrgang"], ["glas", "Glas"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
+const ARTEN = [["quiz", "Quiz"], ["musik", "Musikquiz"], ["glas", "Glas"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
 function qrSvg() { const q = qrcode(0, "M"); q.addData(FM.app); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 function punkteNachArt() {
   const t = {}, add = (n, a, p) => { if (!FM.gaeste.includes(n)) return; t[n] = t[n] || { total: 0 }; t[n][a] = (t[n][a] || 0) + p; t[n].total += p; };
@@ -595,13 +610,13 @@ function kacheln() {
   const prog = programmAb();
   return [
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
-      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Jahrgang, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
+      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Musikquiz, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
       `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
       </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz: Punkte nach Quiz-Platz (1. = 10, 2. = 8, 3. = 6 …).</p>`],
-    ["musik", "Jahrgang", z.mnr ? `${Math.min(z.mnr, FM_MUSIK.geplant)} von ${FM_MUSIK.geplant} Songs` : "Kommt noch",
-      (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : zl("Song hören, Jahr am Handy tippen") + zl("Genau 3 P. · ±2 Jahre 2 · ±5 Jahre 1"))(rangliste(summen("musik"))),
-      `<h2>Jahrgang</h2><p class="hinweis">Song hören, Erscheinungsjahr am Handy tippen. Genau: 3 Punkte, bis 2 Jahre daneben: 2, bis 5 Jahre: 1.</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
+    ["musik", "Musikquiz", z.mnr ? `${Math.min(z.mnr, FM_MUSIK.geplant)} von ${FM_MUSIK.geplant} Songs` : "Kommt noch",
+      (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : zl("Song hören: Interpret, Titel, Jahr tippen") + zl("Jahr genau 2 · ±3 Jahre 1 · Interpret 1 · Titel 1"))(rangliste(summen("musik"))),
+      `<h2>Musikquiz</h2><p class="hinweis">Song hören, am Handy Interpret, Titel und Jahr tippen. ${esc(fmMusikRegel)}</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
     ["quiz", "Quiz über uns", !fragen.length ? "Noch nicht geladen" : nr >= fragen.length ? "Fertig gespielt" : nr ? `Frage ${nr} von ${fragen.length}` : `${fragen.length} Fragen, kommt noch`,
       quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
       `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Quiz-Platz.</p>
@@ -639,6 +654,7 @@ function uebersichtZeichnen(b, pause) {
       <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
       <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
     <div class="qrzelle"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div>
+    <div class="fbhinweis">Fernbedienung: Pfeile wählen · OK öffnet · Zurück zur Startseite</div>
     ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
   </div>`;
 }
@@ -649,14 +665,30 @@ function detailZeichnen(b, kopf) {
     <p class="zurueckhinweis">Zurück-Taste: zur Übersicht</p>`;
 }
 function markieren() { document.querySelectorAll(".kachel").forEach((el, i) => el.classList.toggle("fokus", i === fokus)); }
-window.fmZurueck = () => { if (detail) { detail = null; zeichnen(); return true; } return false; };
+// Fernbedienung: Kachel + OK öffnet das Spiel (Ansicht), Zurück führt zur Startseite. Nie mitten in einer Frage.
+const KACHEL_ANSICHT = { musik: "musik", quiz: "quiz", glas: "extras", bierpong: "turnier", flipcup: "turnier", deckel: "turnier", wichteln: "wichteln" };
+const laeuftGerade = () => ["frage", "musikFrage"].includes(zustand.phase);
+window.fmZurueck = () => {
+  if (detail) { detail = null; zeichnen(); return true; }
+  const ans = zustand.ansicht || "lobby";
+  if (ans !== "lobby") { if (!laeuftGerade()) ausfuehren("ansicht", "lobby"); return true; }
+  return false;
+};
 document.addEventListener("keydown", e => {
   const ans = zustand.ansicht || "lobby";
-  if (ans !== "lobby" && ans !== "pause") return;
+  if (ans !== "lobby" && ans !== "pause") {
+    if (["Escape", "Backspace", "GoBack", "BrowserBack"].includes(e.key)) { e.preventDefault(); fmZurueck(); }
+    return;
+  }
   if (detail) { if (["Escape", "Backspace", "Enter", "GoBack", "BrowserBack"].includes(e.key)) { e.preventDefault(); fmZurueck(); } return; }
   const k = [...document.querySelectorAll(".kachel")];
   if (!k.length) return;
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); detail = k[fokus].dataset.k; zeichnen(); return; }
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    const key = k[fokus].dataset.k;
+    if (KACHEL_ANSICHT[key]) ausfuehren("ansicht", KACHEL_ANSICHT[key]); else { detail = key; zeichnen(); }
+    return;
+  }
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (!dir) return;
   e.preventDefault();

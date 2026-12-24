@@ -238,7 +238,7 @@
   </section>
   <section>
     <h2>Spiele am Abend</h2>
-    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: im Musikspiel Jahrgang, beim Schätzglas, im Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt), eine Runde Flipcup Team gegen Team und der Bierdeckel-Flip. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
+    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: im Musikspiel Musikquiz, beim Schätzglas, im Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt), eine Runde Flipcup Team gegen Team und der Bierdeckel-Flip. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
   </section>
   <section id="spieleKarte" hidden>
     <h2>Deine Spiele</h2>
@@ -278,8 +278,8 @@
 </div>
 </main>
 
-<script src="config.js?v=24"></script>
-<script src="musik.js?v=24"></script>
+<script src="config.js?v=26"></script>
+<script src="musik.js?v=26"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -625,7 +625,7 @@ function liveBannerAktualisieren() {
   $("liveText").textContent = glas && !live ? "Schätzglas: gib deinen Tipp ab." :
     ({ lobby: "Gleich geht es los.", frage: "Eine Quizfrage läuft.", aufloesung: "Auflösung am Fernseher.",
       zwischenstand: "Zwischenstand am Fernseher.", challenge: "Challenge: schau, in welchem Team du bist.",
-      rangliste: "Die Rangliste läuft.", wichteln: "Chaos-Wichteln: dein Platz in der Reihenfolge.", musikFrage: "Jahrgang: Welches Jahr? Tipp abgeben.", musikAuf: "Jahrgang: Auflösung am Fernseher." }[zustand && zustand.phase] || "");
+      rangliste: "Die Rangliste läuft.", wichteln: "Chaos-Wichteln: dein Platz in der Reihenfolge.", musikFrage: "Musikquiz: Welches Jahr? Tipp abgeben.", musikAuf: "Musikquiz: Auflösung am Fernseher." }[zustand && zustand.phase] || "");
 }
 
 function spielZeigen() {
@@ -676,24 +676,37 @@ function spielZeigen() {
     box.innerHTML = `<p class="von">Frage ${z.nr} von ${z.anzahl}</p>` + txt;
   } else if (z.phase === "musikFrage" && z.mnr) {
     const k = "m" + z.mnr, M = FM_MUSIK;
-    const kopf = `<p class="von">Jahrgang · ${z.mTest ? `Testsong ${z.mnr} von ${M.test.length}` : z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Aus welchem Jahr ist dieser Song?</p>`;
-    if (gewaehlt[k] !== undefined) {
-      box.innerHTML = kopf + `<p><b>Dein Tipp:</b> ${esc(gewaehlt[k])}</p><button type="button" class="zweit" id="jahrNeu">Ändern</button><p class="klein">Warte auf die Auflösung.</p>`;
-      $("jahrNeu").addEventListener("click", () => { delete gewaehlt[k]; spielZeigen(); $("jahr") && $("jahr").focus(); });
+    const kopf = `<p class="von">Musikquiz · ${z.mTest ? `Testsong ${z.mnr} von ${M.test.length}` : z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Wer? Welcher Song? Welches Jahr?</p>`;
+    const g = gewaehlt[k];
+    if (g !== undefined) {
+      box.innerHTML = kopf + `<p style="margin:0 0 4px"><b>Interpret:</b> ${esc(g.interpret || "–")}</p><p style="margin:0 0 4px"><b>Titel:</b> ${esc(g.titel || "–")}</p><p style="margin:0 0 10px"><b>Jahr:</b> ${esc(g.zahl ?? "–")}</p>
+        <button type="button" class="zweit" id="musikNeu">Ändern</button><p class="klein">Warte auf die Auflösung.</p>`;
+      $("musikNeu").addEventListener("click", () => { box.dataset.alt = JSON.stringify(g); delete gewaehlt[k]; spielZeigen(); });
     } else {
-      box.innerHTML = kopf + `<div class="schaetzen"><input type="text" id="jahr" inputmode="numeric" maxlength="4" placeholder="z. B. 1994"><button type="button" class="haupt" id="jahrSenden">OK</button></div>
-        <p class="klein">Genau: 3 Punkte · bis 2 Jahre daneben: 2 · bis 5 Jahre: 1</p>`;
-      $("jahrSenden").addEventListener("click", () => {
-        const j = Math.round(zahlLesen($("jahr").value));
-        if (!(j >= 1900 && j <= 2026)) { $("jahr").focus(); return; }
-        $("jahr").blur(); antworten(k, { zahl: j }, j);
+      const alt = JSON.parse(box.dataset.alt || "{}");
+      box.innerHTML = kopf + `<div class="musikfelder" style="display:grid;gap:8px">
+          <input type="text" id="mInterpret" maxlength="80" placeholder="Interpret / Band" autocomplete="off" value="${esc(alt.interpret || "")}">
+          <input type="text" id="mTitel" maxlength="80" placeholder="Titel des Songs" autocomplete="off" value="${esc(alt.titel || "")}">
+          <input type="text" id="mJahr" inputmode="numeric" maxlength="4" placeholder="Jahr, z. B. 1994" value="${esc(alt.zahl ?? "")}">
+          <button type="button" class="haupt" id="musikSenden">Abgeben</button></div>
+        <p class="klein">${esc(fmMusikRegel)}</p>`;
+      box.dataset.alt = "";
+      box.querySelectorAll(".musikfelder input").forEach(f => f.addEventListener("keydown", e => { if (e.key === "Enter") $("musikSenden").click(); }));
+      $("musikSenden").addEventListener("click", () => {
+        const roh = $("mJahr").value.trim(), j = Math.round(zahlLesen(roh)), interpret = $("mInterpret").value.trim(), titel = $("mTitel").value.trim();
+        if (roh && !(j >= 1900 && j <= 2026)) { $("mJahr").focus(); return; }
+        if (!roh && !interpret && !titel) { $("mInterpret").focus(); return; }
+        document.activeElement.blur();
+        const d = { interpret, titel, ...(roh ? { zahl: j } : {}) };
+        antworten(k, d, { interpret, titel, zahl: roh ? j : null });
       });
-      $("jahr").addEventListener("keydown", e => { if (e.key === "Enter") $("jahrSenden").click(); });
     }
   } else if (z.phase === "musikAuf" && z.mSong) {
-    const e = (z.mErgebnis || {})[fmId(ich)], s = z.mSong;
-    box.innerHTML = `<p class="von">Jahrgang · Song ${z.mnr}</p>` + (e ? `<p class="ergebnis">${e.punkte ? "+" + e.punkte : "0"}</p><p>Dein Tipp: ${esc(e.tipp)} · richtig: <b>${s.j}</b></p>` : `<p class="ergebnis">–</p><p>Kein Tipp abgegeben. Richtig: <b>${s.j}</b></p>`) +
-      `<p class="klein">${esc(s.t)} · ${esc(s.k)}</p>`;
+    const e = (z.mErgebnis || {})[fmId(ich)], s = z.mSong, ok = x => x ? "✓ +1" : "✗";
+    box.innerHTML = `<p class="von">Musikquiz · Song ${z.mnr}</p>` + (e ? `<p class="ergebnis">${e.punkte > 0 ? "+" : ""}${e.punkte}</p>
+      <p style="margin:0 0 4px">Interpret: ${esc(e.interpret || "–")} ${ok(e.iOk)}</p><p style="margin:0 0 4px">Titel: ${esc(e.titel || "–")} ${ok(e.tOk)}</p>
+      <p style="margin:0 0 8px">Jahr: ${esc(e.tipp ?? "–")} (${e.jP > 0 ? "+" : ""}${e.jP})</p>` : `<p class="ergebnis">–</p><p>Nichts abgegeben.</p>`) +
+      `<p class="klein"><b>${esc(s.t)}</b> · ${esc(s.k)} · ${s.j}</p>`;
   } else if (z.phase === "challenge" && z.teams) {
     const t = z.teams.find(t => t.mitglieder.includes(ich));
     box.innerHTML = `<p class="von">${esc(z.challenge || "Challenge")}</p>` + (t
@@ -767,7 +780,7 @@ function leitungZeichnen() {
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
-  const ansichten = [["lobby", "Start"], ["musik", "Jahrgang"], ["quiz", "Quiz"], ["extras", "Schätzglas"], ["turnier", "Nebenspiele"], ["rangliste", "Rangliste"], ["wichteln", "Wichteln"], ["pause", "Pause"]];
+  const ansichten = [["lobby", "Start"], ["musik", "Musikquiz"], ["quiz", "Quiz"], ["extras", "Schätzglas"], ["turnier", "Nebenspiele"], ["rangliste", "Rangliste"], ["wichteln", "Wichteln"], ["pause", "Pause"]];
   let h = `<h2>Spielleitung</h2>
     <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
     <div class="chipsl">${ansichten.map(([k, t]) => `<button type="button" data-ans="${k}" class="${ans === k ? "an" : ""}">${t}</button>`).join("")}</div>`;
@@ -824,6 +837,7 @@ function leitungZeichnen() {
   if (ans === "pause") h += `<p class="klein">Die Handys sind im Menü. Oben eine Ansicht wählen, um weiterzumachen.</p>`;
   el.innerHTML = h;
   el.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => befehl("ansicht", b.dataset.ans)));
+  el.querySelectorAll("[data-mk]").forEach(b => b.addEventListener("click", () => { const [id, feld] = b.dataset.mk.split(":"); befehl("musikKorr", { id, feld }); }));
   el.querySelectorAll("[data-sp]").forEach(b => b.addEventListener("click", () => musikKnopf(b.dataset.sp, z)));
   if ($("lSpTest")) $("lSpTest").addEventListener("change", e => { localStorage.setItem("fmSpTest", e.target.checked ? "1" : "0"); leitungZeichnen(); });
   if ($("lSpGeraet")) $("lSpGeraet").addEventListener("change", e => { localStorage.setItem("fmSpDev", e.target.value); });
@@ -921,12 +935,12 @@ function spAutoGeraet() {
   const g = spGeraete.find(g => g.is_active) || spGeraete.find(g => /tv/i.test(g.type) || /tv|google/i.test(g.name)) || spGeraete[0];
   return g ? g.id : "";
 }
-let spDevJetzt = "";
+let spDevJetzt = "", spStopp = null;
 const spGeraetParam = () => (spDevJetzt || localStorage.getItem("fmSpDev")) ? "?device_id=" + encodeURIComponent(spDevJetzt || localStorage.getItem("fmSpDev")) : "";
 function musikLeitung(z) {
   const test = spTest(), L = musikListe(), M = { geplant: test ? L.length : FM_MUSIK.geplant, songs: L };
   const n = !!z.mTest === test ? z.mnr || 0 : 0, naechst = Math.min(n + 1, M.songs.length), laeuft = z.phase === "musikFrage";
-  let h = `<p class="klein" style="margin-bottom:4px"><b>Jahrgang${test ? " · TESTMODUS (5 andere Songs)" : ""}</b> · ${n ? `Song ${n} gespielt` : "noch kein Song"} · geplant ${M.geplant}, vorhanden ${M.songs.length}</p>
+  let h = `<p class="klein" style="margin-bottom:4px"><b>Musikquiz${test ? " · TESTMODUS (5 andere Songs)" : ""}</b> · ${n ? `Song ${n} gespielt` : "noch kein Song"} · geplant ${M.geplant}, vorhanden ${M.songs.length}</p>
     <label class="klein" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="lSpTest" ${test ? "checked" : ""}> Testdurchgang mit 5 anderen Songs (nicht die vom Fest)</label>`;
   const ohne = !spId() || !spTok();
   if (!spId()) h += `<p class="klein">Spotify-Client-ID (von developer.spotify.com) einfügen:</p><div class="reihe"><input id="lSpId" placeholder="Client-ID" style="flex:1"><button type="button" class="kn" data-sp="id">Speichern</button></div>`;
@@ -937,7 +951,7 @@ function musikLeitung(z) {
     const dev = localStorage.getItem("fmSpDev") || "";
     if (!spGesucht) { spGesucht = true; spGeraeteLaden().then(() => leitungZeichnen()).catch(e => { spMeldung = e.message; leitungZeichnen(); }); }
     h += `<div class="reihe"><select id="lSpGeraet" style="flex:1"><option value="">Automatisch (TV-Box, wenn Spotify dort läuft)</option>${spGeraete.map(g => `<option value="${esc(g.id)}" ${g.id === dev ? "selected" : ""}>${esc(g.name)} (${esc(g.type)})</option>`).join("")}</select><button type="button" class="kn" data-sp="geraete">Geräte suchen</button></div>`;
-    if (laeuft) h += `<button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
+    if (laeuft) h += `<p class="klein">Die Musik stoppt nach 30 Sekunden von selbst (Handy dafür nicht sperren).</p><button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
       <div class="reihe"><button type="button" class="kn" data-sp="pause">Pause</button><button type="button" class="kn" data-sp="weiter">Weiterspielen</button><button type="button" class="kn" data-sp="nochmal">Von vorn</button></div>
       <div class="reihe"><button type="button" class="kn" data-sp="skip">Anderer Song (ohne Wertung)</button></div>`;
     else h += n >= M.songs.length ? `<p class="klein">Alle ${M.songs.length} Songs gespielt.</p>` :
@@ -948,6 +962,13 @@ function musikLeitung(z) {
     if (n === M.geplant && !laeuft) h += `<p class="klein">Die 20 geplanten Songs sind durch. Wenn es lustig ist: einfach weiter bis ${M.songs.length}.</p>`;
   }
   if (spMeldung) h += `<p class="klein" style="margin-top:6px">${esc(spMeldung)}</p>`;
+  if (z.phase === "musikAuf" && z.mErgebnis) {
+    const l = Object.entries(z.mErgebnis).filter(([, e]) => e.interpret || e.titel).sort((a, c) => a[1].name.localeCompare(c[1].name));
+    if (l.length) h += `<p class="klein" style="margin:14px 0 4px"><b>Korrigieren</b> · antippen schaltet ✓/✗ um</p>` + l.map(([id, e]) =>
+      `<div class="reihe" style="align-items:center"><span class="klein" style="min-width:64px">${esc(e.name)}</span>
+        <button type="button" class="kn" data-mk="${id}:iOk" style="${e.iOk ? "background:#2f7a4a" : ""}">${e.iOk ? "✓" : "✗"} ${esc(e.interpret || "–")}</button>
+        <button type="button" class="kn" data-mk="${id}:tOk" style="${e.tOk ? "background:#2f7a4a" : ""}">${e.tOk ? "✓" : "✗"} ${esc(e.titel || "–")}</button></div>`).join("");
+  }
   return h;
 }
 async function musikKnopf(a, z) {
@@ -973,7 +994,10 @@ async function musikKnopf(a, z) {
     const s = await spSong(n);
     if (!localStorage.getItem("fmSpDev")) { await spGeraeteLaden(); spDevJetzt = spAutoGeraet(); if (!spDevJetzt) throw new Error("Kein Spotify-Gerät gefunden. Spotify auf der TV-Box einmal öffnen, dann nochmals."); }
     await spApi("PUT", "/me/player/play" + spGeraetParam(), { uris: [s.uri], position_ms: 0 });
-    if (a !== "nochmal") await befehl("musikStart", { nr: n, cover: s.cover, test: spTest() });
+    if (a !== "nochmal") await befehl("musikStart", { nr: n, cover: s.cover, test: spTest() }); else befehl("musikUhr");
+    // Nach 30 Sekunden stoppt die Musik (solange die Frage noch läuft)
+    clearTimeout(spStopp);
+    spStopp = setTimeout(() => { if (zustand && zustand.phase === "musikFrage" && zustand.mnr === n) spApi("PUT", "/me/player/pause" + spGeraetParam()).catch(console.error); }, 30000);
     spBusy = false; melde("");
   } catch (e) { console.error(e); spBusy = false; melde(e.message); }
 }

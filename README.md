@@ -13,20 +13,21 @@ Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 1. Name antippen. Gibt es schon eine Antwort (auch aus einem anderen Browser), geht es direkt ins Menü.
 2. Umfrage: Wein (Farbe), Bier, Espresso Martini, **was man mitbringt** (Plätze in `config.js` → `mitbringen`, volle Plätze sind gesperrt, Caquelon freiwillig), zwei Quiz-Fragen über sich (Auswahl oder Schätzfrage).
 3. Menü: Programm, «Das bringst du mit» (Menge live aus allen Antworten, `fmMengen` in `config.js`; Apéro-Leute tragen ein, was genau sie bringen, Rachel ihre Vorspeise und ihr Dessert, alle sehen die Liste «Essen: wer bringt was», `fmEssen`), «Deine Spiele» (Bierpong-Partner, Gegner, Flipcup-Team), Chaos-Wichteln, Angaben ändern.
-4. Am Abend springt das Handy selbst ins Spiel (Jahrgang, Quizfragen, Schätzglas-Tipp).
+4. Am Abend springt das Handy selbst ins Spiel (Musikquiz, Quizfragen, Schätzglas-Tipp).
 
 ## Spiel am Abend
 Nur der TV schreibt `spiel/zustand`. Die Spielleitung schickt Befehle in `spiel/zustand/befehle`, der TV führt sie aus.
-Ansichten: Start, Jahrgang (Musik), Quiz, Schätzglas (3/2/1),
+Ansichten: Start, Musikquiz (Musik), Quiz, Schätzglas (3/2/1),
 Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip in 3 Stufen: 1, 2, 3 Deckel übereinander, jede Person tippt 0–3 Punkte selbst an, zählt sofort), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal für den Champion, Würfel-Reihenfolge nach Rang, keine Joker), Pause.
-Startseite (Start/Pause): Kopf mit Datum und nächstem Programmpunkt, QR-Code immer oben rechts, darunter Kacheln (Gesamtwertung, Jahrgang, Quiz, Programm, Bierpong, Flipcup, Bierdeckel, Schätzglas, Chaos-Wichteln mit Würfelregeln kurz).
-Fernbedienung: Pfeiltasten springen von Kachel zu Kachel, OK öffnet sie gross (Gesamtwertung = Punkte pro Person und Spiel), Zurück schliesst. Sie ändert nie den Spielstand.
-In anderen Ansichten zeigt der TV unten «Steht noch an» (nächster Programmpunkt, offene Partien, Bierdeckel, Jahrgang, Quiz).
+Startseite (Start/Pause): Kopf mit Datum und nächstem Programmpunkt, QR-Code immer oben rechts, darunter Kacheln (Gesamtwertung, Musikquiz, Quiz, Programm, Bierpong, Flipcup, Bierdeckel, Schätzglas, Chaos-Wichteln mit Würfelregeln kurz).
+Fernbedienung: Pfeiltasten springen von Kachel zu Kachel. OK öffnet das Spiel der Kachel (Ansicht wechseln), bei Gesamtwertung und Programm die grosse Übersicht. Zurück führt zur Startseite, aber nie während einer laufenden Frage oder eines Songs. Fragen und Songs startet weiter die Spielleitung am Handy.
+Der TV lädt neue Versionen selbst (prüft jede Minute `FM.version` in `config.js`, bei Änderungen hochzählen).
+In anderen Ansichten zeigt der TV unten «Steht noch an» (nächster Programmpunkt, offene Partien, Bierdeckel, Musikquiz, Quiz).
 Challenges sind gestrichen (24.12.); der alte Code dafür ist noch drin, aber nicht mehr erreichbar.
 Quiz: richtig = 2 P., Schätzfrage 3/2/1 für die nächsten Tipps, Tempo zählt nicht. Das Quiz zählt über die Platzierung (10/8/6/5/4/3/2/1) in die Rangliste. Am Mac testen: `tv.html#code` im Browser, Pfeiltasten/Enter/Escape.
 
-## Jahrgang (Musikspiel, eigenes Spiel)
-Ein Song läuft, alle tippen das Erscheinungsjahr am Handy: genau 3 P., bis 2 Jahre daneben 2, bis 5 Jahre 1 (Log `musik_<nr>_<id>`).
+## Musikquiz (Musikspiel, eigenes Spiel)
+Ein Song läuft höchstens 30 Sekunden (die Spielleitung pausiert ihn), alle tippen am Handy Interpret, Titel und Jahr: Jahr genau 2 P., bis 3 Jahre 1, über 20 Jahre daneben −1, Interpret 1, Titel 1 (`fmJahrPunkte`, `fmTextOk` grosszügig: Gross/Klein, Akzente, «The», Klammern, kleine Tippfehler, Alternativen `ka`/`ta` in der Songliste). Nach dem Auflösen kann die Spielleitung ✓/✗ pro Person umschalten, der Song läuft weiter (Pause/Weiterspielen/Weiter zu Song …). Testmodus mit 5 eigenen Songs (`test` in der Songliste). Log `musik_<nr>_<id>`.
 Songliste: `~/.friendsmas/songs.json` (30 Songs, 20 geplant, nicht im Repo) → `python3 musik_bauen.py` → `musik.js` (Titel/Jahre nur verschleiert).
 Spotify: Spielleitung verbindet sich per PKCE (ohne Secret) mit Jans Konto (Premium nötig). Client-ID in `config.js` → `spotifyId` oder einmal im Panel eintragen.
 Redirect-URI in der Spotify-App genau `https://jnhbr.github.io/friendsmas/`. Abspielen auf dem gewählten Spotify-Connect-Gerät (am besten Lautsprecher, nicht die TV-Box: Spotify würde sich dort in den Vordergrund schieben).

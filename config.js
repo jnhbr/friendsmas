@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "24",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "26",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   frist: "Sonntag, 27. Dezember",
@@ -20,7 +20,7 @@ window.FM = {
     ["18:30", "Ankommen, Apéro, Tipp fürs Schätzglas"],
     ["19:00", "Vorspeise"],
     ["20:00", "Fondue"],
-    ["21:00", "Jahrgang: Song hören, Jahr tippen"],
+    ["21:00", "Musikquiz: Song hören, Jahr tippen"],
     ["21:30", "Dessert und Quiz über uns"],
     ["22:30", "Rangliste, Wanderpokal für den Champion"],
     ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst"],
@@ -110,6 +110,26 @@ window.fmEssen = function (liste) {
   for (const [k, t] of [["vorspeise", "Vorspeise"], ["dessert", "Dessert"], ["apero", "Apéro"]]) for (const a of liste.filter(a => a.bringt === k)) z.push([t, a.name, a.was || ""]);
   return z;
 };
+
+// Musikquiz: Interpret/Titel grosszügig vergleichen (Gross/Klein, Akzente, «The», Klammern, kleine Tippfehler)
+window.fmNorm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/\(.*?\)|\[.*?\]/g, " ").replace(/\b(feat|ft|featuring)\b.*$/, "").replace(/&/g, " ")
+  .replace(/[^a-z0-9 ]/g, " ").replace(/\b(the|and|und|die|der|das)\b/g, " ").replace(/\s+/g, " ").trim();
+window.fmTextOk = function (tipp, richtig, alternativen = []) {
+  const g = fmNorm(tipp).replace(/ /g, ""); if (g.length < 2) return false;
+  const lev = (a, b) => { let v = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const w = [i]; for (let j = 1; j <= b.length; j++) w[j] = Math.min(v[j] + 1, w[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = w; } return v[b.length]; };
+  return [richtig, ...alternativen].some(r => {
+    const n = fmNorm(r).replace(/ /g, ""); if (!n) return false;
+    if (g === n) return true;
+    if (n.includes(g) && g.length >= Math.max(4, n.length * 0.6)) return true;
+    if (g.includes(n) && n.length >= 4) return true;
+    return lev(g, n) <= Math.max(1, Math.floor(n.length * 0.2));
+  });
+};
+// Jahr: genau 2, bis 3 Jahre daneben 1, mehr als 20 Jahre daneben −1
+window.fmJahrPunkte = d => d === 0 ? 2 : d <= 3 ? 1 : d > 20 ? -1 : 0;
+window.fmMusikRegel = "Jahr genau: 2 P. · bis 3 Jahre daneben: 1 · über 20 Jahre daneben: −1 · Interpret: 1 · Titel: 1";
 
 window.fmId = name => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 
