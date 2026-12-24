@@ -496,7 +496,7 @@ function bringlisteZeichnen() {
 
 function essenFeld(feld, titel, ph) {
   return `<label class="klein" style="display:block;margin:10px 0 4px"><b>${titel}</b></label>
-    <div class="schaetzen" style="margin-top:0"><input type="text" maxlength="140" data-feld="${feld}" value="${esc(meinDoc[feld] || "")}" placeholder="${ph}"><button type="button" class="haupt" onclick="essenSpeichern(this)">Speichern</button></div>`;
+    <div class="schaetzen" style="margin-top:0"><input type="text" maxlength="140" data-feld="${feld}" value="${esc(meinDoc[feld] || "")}" placeholder="${ph}" style="text-align:left;font-size:17px;min-width:0;flex:1"><button type="button" class="haupt" style="flex:0 0 auto;padding-left:14px;padding-right:14px" onclick="essenSpeichern(this)">Speichern</button></div>`;
 }
 function essenListe() {
   const z = fmEssen(alle);
