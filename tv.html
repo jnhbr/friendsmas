@@ -477,7 +477,7 @@ function zeichnen() {
       ${s === 0 ? `<p class="hinweis">Gleich wird aufgedeckt, von hinten nach vorne.</p>` : ""}</div>`;
   }
   // «Steht noch an» unten, ausser während Quizfragen und Rangliste
-  const ruhig = ansicht === "lobby" || ansicht === "pause" || ansicht === "rangliste" || ansicht === "wichteln" || (ansicht === "quiz" && ["frage", "aufloesung"].includes(z.phase));
+  const ruhig = ["lobby", "pause", "rangliste", "turnier"].includes(ansicht) || ansicht === "wichteln" || (ansicht === "quiz" && ["frage", "aufloesung"].includes(z.phase));
   const o = ruhig ? [] : offenListe();
   if (o.length) b.insertAdjacentHTML("beforeend", `<div class="offen"><b>Steht noch an</b>${o.map(t => `<span>${esc(t)}</span>`).join("")}</div>`);
 }
