@@ -43,7 +43,6 @@ window.FM = {
   ],
   // Challenges für den TV (Titel, Kurzregel, Sekunden)
   challenges: [
-    ["Becher-Pyramide", "10 Becher stapeln, nur mit Gummiband und Schnüren. Keine Hände an den Bechern!", 180],
     ["Ofenhandschuh-Einpacken", "Ein Geschenk einpacken, eine Person trägt Ofenhandschuhe und macht alles.", 120],
     ["Guetzli-Gesicht", "Guetzli auf die Stirn, nur mit dem Gesicht in den Mund. Stafette: alle nacheinander.", 60],
     ["Spaghetti-Turm", "Höchster Turm aus Spaghetti und Marshmallows. Muss 5 Sekunden stehen.", 180],
