@@ -444,12 +444,12 @@ function zeichnen() {
     const l = z.wichteln || wichtelListe(), j = fmJoker(l), champ = l.filter(e => e.platz === 1).map(e => e.name);
     b.innerHTML = kopf("Chaos-Wichteln") + `<div style="display:grid;grid-template-columns:1fr 1.15fr;gap:4vw;margin-top:1.4vw">
       <div><h2>Würfel-Reihenfolge</h2><p class="hinweis">Wer vorne liegt, würfelt zuerst und sucht sich den Platz im Kreis aus.</p>
-        <div class="tabelle" style="grid-template-columns:1fr 1fr;column-gap:1.2vw">${l.map((e, i) => `<div class="zeile" style="font-size:1.6vw;padding:.6vw 1.1vw"><span>${i + 1}.</span><span>${esc(e.name)}</span><span class="p">${j[e.name] !== undefined ? esc(FM.joker[j[e.name]][0]) : ""}</span></div>`).join("")}</div>
+        <div class="tabelle" style="grid-template-columns:1fr 1fr;column-gap:1.2vw">${l.map((e, i) => `<div class="zeile" style="font-size:1.6vw;padding:.6vw 1.1vw"><span>${i + 1}.</span><span>${esc(e.name)}</span><span class="p" style="white-space:nowrap;font-size:1.3vw">${j[e.name] !== undefined ? esc(FM.joker[j[e.name]][0]) : ""}</span></div>`).join("")}</div>
       </div>
       <div>${champ.length ? `<p class="von" style="margin:0 0 .4vw">Wanderpokal 2026</p><h1 style="font-size:4.4vw;color:var(--gold)">${champ.map(esc).join(" & ")}</h1>` : ""}
         <h2 style="margin-top:2vw;font-size:2.6vw">Joker</h2>
         <div class="tabelle">${FM.joker.map(([t, wer, regel], k) => `<div class="zeile" style="grid-template-columns:1fr;font-size:1.6vw"><span><b>${esc(t)}</b> · ${esc(wer)}: ${esc(Object.keys(j).filter(n => j[n] === k).join(", ") || "–")}<br><span class="klein">${esc(regel)}</span></span></div>`).join("")}</div>
-        <div class="fondue" style="margin-top:1.6vw">${FM.wichteln.map((t, i) => `<span style="font-size:1.4vw"><b style="color:var(--gold);margin:0 .5vw 0 0">${i + 1}</b>${esc(t)}</span>`).join("")}</div>
+        <p class="hinweis" style="margin-top:1.4vw">Würfelregeln: siehe Tischkarte.</p>
       </div></div>`;
   }
   else if (ansicht === "rangliste") {

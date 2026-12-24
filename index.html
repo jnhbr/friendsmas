@@ -652,7 +652,7 @@ function spielZeigen() {
   } else if (z.phase === "wichteln" && z.wichteln) {
     const l = z.wichteln, i = l.findIndex(e => e.name === ich), j = fmJoker(l)[ich];
     box.innerHTML = `<p class="von">Chaos-Wichteln</p>` + (i < 0 ? `<p>Schau auf den Fernseher.</p>` :
-      `<p class="gross">Du würfelst als ${i + 1}.</p><p style="margin:0">Rang ${l[i].platz} mit ${l[i].wert} Punkten.</p>` +
+      `<p class="gross">Du würfelst als ${i + 1}.</p><p style="margin:0">Rang ${l[i].platz} mit ${l[i].wert} ${l[i].wert === 1 ? "Punkt" : "Punkten"}.</p>` +
       (j !== undefined ? `<p style="margin-top:12px"><b>Dein Joker: ${esc(FM.joker[j][0])}</b><br>${esc(FM.joker[j][2])}</p>` : `<p class="klein" style="margin-top:12px">Kein Joker, dafür Glück beim Würfeln.</p>`));
   } else if (z.phase === "lobby") {
     box.innerHTML = fernseher("Du bist dabei!", "Schau auf den Fernseher. Fragen erscheinen hier von selbst.");
