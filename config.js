@@ -13,7 +13,7 @@ window.FM = {
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   frist: "Sonntag, 27. Dezember",
-  gaeste: ["Jan", "Jannic", "Leonie", "Linus", "Mers", "Michelle", "Noel", "Patricia", "Rachel", "Samuel", "Sven", "Toni", "Vanessa"],
+  gaeste: ["Jan", "Jannic", "Leonie", "Linus", "Marcel", "Michelle", "Noel", "Patricia", "Rachel", "Samuel", "Sven", "Toni", "Vanessa"],
   // Menü «So geht es weiter»
   programm: [
     ["18:30", "Ankommen, Apéro, Tipp fürs Schätzglas"],
@@ -23,7 +23,8 @@ window.FM = {
     ["21:30", "Challenge-Runde 2 (neue Teams)"],
     ["22:00", "Dessert und Quiz"],
     ["22:45", "Rangliste und Sieger:in"],
-    ["danach", "Chaos-Wichteln"]
+    ["danach", "Chaos-Wichteln"],
+    ["nebenbei", "Bierpong (jedes Paar eine Partie) und einmal Flipcup"]
   ],
   wichteln: [
     "Alle geben ihr Geschenk eine Person nach rechts weiter.",
@@ -43,10 +44,53 @@ window.FM = {
   ],
   app: "https://jnhbr.github.io/friendsmas/",
   leitung: ["Jan", "Rachel"],   // sehen im Handy die Spielleitung
-  // Wer bringt was (leer = «folgt»). Schlüssel = Name aus gaeste.
-  mitbringen: {},
+  // Mitbringen: wählen die Gäste in der Umfrage (Schlüssel, Text, Plätze). Jan und Rachel machen das Fondue.
+  mitbringen: [
+    ["vorspeise", "Vorspeise", 2],
+    ["dessert", "Dessert", 2],
+    ["rotwein", "Rotwein", 2],
+    ["weisswein", "Weisswein", 2],
+    ["bier", "Bier", 2],
+    ["em", "Espresso-Martini-Zutaten", 1]
+  ],
+  caquelons: 2,   // zusätzlich, freiwillig
+  // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
+  bierpong: [["Jan", "Rachel"], ["Linus", "Leonie"], ["Noel", "Vanessa"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Marcel", "Patricia"]],
+  punkte: { bierpong: 3, flipcup: 3 },
   // Öffentlicher Schlüssel (RSA-OAEP, SHA-256). Der private liegt nur in ~/.friendsmas/privat.pem.
   schluessel: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQH1uEUU2tWdDfUdCYUia+bQ3kF4nl5SAJzOdt+jtnDKiBIRIgzgFVlrOzOKEQjl65ajreM2kyfoWxSJrZHCjNGT9aeJOX1q7MFH6j9Nf5YLEMKWjYHgEdbGPYz0vIkkP7470XigD47eOXqCUlVhaKla07XFWFkgfpdb/8DbxNh8RnHB5upneoUbJZIH7lkI8qSuCVRpiK8Z8b3TBOkCUJhUbmmQ0PVhrmNXM5tmhy/uay+4M20dUlqxRw5oyA21mWg7O4YPeUOW/lVpwXGdzY7RfiDI8Aet1tSFuTof7h3S0rLTm5DZ4n3/heW9G1Swds/v/aAbYdlT97UPH6bgWwIDAQAB"
+};
+
+// Mengen fürs Mitbringen aus allen Umfrage-Antworten (Annahmen: ⅔ Flasche Wein, 4 Bier, 2 Espresso Martini pro Person)
+window.fmMengen = function (liste) {
+  let rot = 0, weiss = 0, bier = 0, em = 0;
+  for (const a of liste) {
+    if (a.wein === "rot") rot += 1;
+    if (a.wein === "weiss") weiss += 1;
+    if (a.wein === "beides") { rot += .5; weiss += .5; }
+    if (a.bier === "ja") bier++;
+    if (a.em === "ja") em++;
+  }
+  const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
+  const wer = k => liste.filter(a => a.bringt === k).map(a => a.name);
+  const plaetze = Object.fromEntries(FM.mitbringen.map(([k, , n]) => [k, n]));
+  const teilen = (total, k) => Math.ceil(total / plaetze[k]);   // immer durch die Anzahl Plätze
+  const drinks = em * 2;
+  const gesamt = {
+    rotwein: fl(Math.ceil(rot * 2 / 3)) + " Rotwein",
+    weisswein: fl(Math.ceil(weiss * 2 / 3)) + " Weisswein",
+    bier: bier * 4 + " Bier",
+    em: drinks + " Espresso Martini"
+  };
+  const proPerson = {
+    vorspeise: `Vorspeise für ca. ${teilen(FM.gaeste.length, "vorspeise")} Personen`,
+    dessert: `Dessert für ca. ${teilen(FM.gaeste.length, "dessert")} Personen`,
+    rotwein: fl(teilen(Math.ceil(rot * 2 / 3), "rotwein")) + " Rotwein",
+    weisswein: fl(teilen(Math.ceil(weiss * 2 / 3), "weisswein")) + " Weisswein",
+    bier: (n => `${n} Bier (z. B. ${Math.ceil(n / 6)} Sixpack${Math.ceil(n / 6) === 1 ? "" : "s"})`)(teilen(bier * 4, "bier")),
+    em: `Zutaten für ${drinks} Espresso Martini: ${fl(Math.max(1, Math.ceil(drinks * 5 / 70)))} Vodka, ${fl(Math.max(1, Math.ceil(drinks * 3 / 70)))} Kaffeelikör (Kahlúa) und Zuckersirup`
+  };
+  return { wer, gesamt, proPerson, plaetze, caquelons: liste.filter(a => a.caquelon === "ja").map(a => a.name) };
 };
 
 window.fmId = name => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");

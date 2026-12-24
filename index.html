@@ -141,6 +141,16 @@
   .leitung .namenl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .leitung .namenl button { font: inherit; font-size: 15px; padding: 10px 4px; border-radius: 10px; border: 1px solid #3a6153; background: #173a30; color: var(--papier); cursor: pointer; }
   .leitung .klein { color: #9fb4aa; }
+  .bring { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bring input { position: absolute; opacity: 0; pointer-events: none; }
+  .bring label { display: block; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--linie); background: #fff; cursor: pointer; user-select: none; font-weight: 600; }
+  .bring label small { display: block; color: var(--grau); font-size: 13px; font-weight: 400; }
+  .bring input:checked + label { background: var(--tanne); border-color: var(--tanne); color: #fff; }
+  .bring input:checked + label small { color: #cfe0d7; }
+  .bring input:disabled + label { opacity: .45; cursor: default; }
+  .bring input:focus-visible + label { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .haken { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; cursor: pointer; }
+  .haken input { width: 22px; height: 22px; accent-color: var(--tanne); margin: 1px 0 0; flex: 0 0 auto; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -169,7 +179,7 @@
 <form id="vUmfrage" novalidate hidden>
   <section>
     <h2 id="umfrageTitel">Kurze Umfrage</h2>
-    <p class="hinweis">Damit wir genug zu trinken haben und das Quiz steht. Bitte bis <span id="frist"></span>.</p>
+    <p class="hinweis">Damit wir genug zu essen und zu trinken haben und das Quiz steht. Bitte bis <span id="frist"></span>.</p>
     <label class="feld">Wein</label>
     <div class="wahl" role="radiogroup" aria-label="Wein">
       <input type="radio" name="wein" id="w-rot" value="rot"><label for="w-rot">Rot</label>
@@ -187,6 +197,13 @@
       <input type="radio" name="em" id="e-ja" value="ja"><label for="e-ja">Ja</label>
       <input type="radio" name="em" id="e-nein" value="nein"><label for="e-nein">Nein</label>
     </div>
+  </section>
+
+  <section id="bringSek">
+    <h2>Was bringst du mit?</h2>
+    <p class="hinweis">Jan und Rachel machen das Fondue und sorgen für Eis, Alkoholfreies und Knabberzeug. Wähl eins aus. Wie viel du bringen musst, rechnet die App aus allen Antworten aus und zeigt es dir danach im Menü.</p>
+    <div class="bring" id="bringliste"></div>
+    <label class="haken"><input type="checkbox" id="caquelon"><span>Ich kann zusätzlich ein Caquelon mit Rechaud mitbringen <span class="klein" id="caqFrei"></span></span></label>
   </section>
 
   <section>
@@ -208,7 +225,8 @@
   </div>
   <section id="leitungKarte" hidden>
     <h2>Spielleitung</h2>
-    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Fondue, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
+    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Fondue, Bierpong, Flipcup, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
+    <p class="hinweis"><a href="uebersicht.html">Übersicht: wer kommt, was trinkt, wer was bringt</a></p>
     <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
   </section>
   <section>
@@ -218,7 +236,11 @@
   </section>
   <section>
     <h2>Spiele am Abend</h2>
-    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges in Teams, die jede Runde neu gemischt werden, das Schätzglas, das Quiz über uns, und beim Fondue kostet verlorenes Brot einen Punkt. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
+    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges in Teams, die jede Runde neu gemischt werden, das Schätzglas, das Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt) und eine Runde Flipcup Team gegen Team. Beim Fondue kostet verlorenes Brot einen Punkt. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
+  </section>
+  <section id="spieleKarte" hidden>
+    <h2>Deine Spiele</h2>
+    <div id="spieleText"></div>
   </section>
   <section id="mitbringKarte" hidden>
     <h2>Das bringst du mit</h2>
@@ -295,6 +317,7 @@ async function nameGewaehlt(name) {
     return;
   }
   spielBeobachten();
+  alleBeobachten();
   if (meinDoc) menuZeigen(); else umfrageZeigen("neu");
 }
 
@@ -344,6 +367,9 @@ function umfrageZeigen(modus) {
   $("vUmfrage").reset();
   for (let i = 0; i < 2; i++) { artZeigen(i); $("z" + i).textContent = "0/140"; }
   if (meinDoc) { setze("wein", meinDoc.wein); setze("bier", meinDoc.bier); setze("em", meinDoc.em); }
+  $("bringSek").hidden = istLeitung();
+  $("caquelon").checked = !!meinDoc && meinDoc.caquelon === "ja";
+  bringlisteZeichnen();
   $("umfrageTitel").textContent = modus === "aendern" ? "Angaben ändern" : "Kurze Umfrage";
   $("fragenSchon").hidden = !meinDoc;
   $("abbrechen").hidden = modus !== "aendern";
@@ -363,6 +389,14 @@ function fragenLeer() {
 function lesen() {
   for (const n of ["wein", "bier", "em"]) if (!wert(n)) return "Bitte beantworte alle Getränke-Fragen.";
   const d = { wein: wert("wein"), bier: wert("bier"), em: wert("em") };
+  if (istLeitung()) { d.bringt = "fondue"; d.caquelon = "nein"; }
+  else {
+    const br = wert("bringt");
+    if (!br) return "Wähl aus, was du mitbringst.";
+    const platz = FM.mitbringen.find(m => m[0] === br)[2];
+    if (alle.filter(a => a.name !== ich && a.bringt === br).length >= platz) return "Das ist inzwischen vergeben. Wähl bitte etwas anderes.";
+    d.bringt = br; d.caquelon = $("caquelon").checked ? "ja" : "nein";
+  }
   if (meinDoc && fragenLeer()) return d; // alte Fragen behalten
   const fragen = [];
   for (let i = 0; i < 2; i++) {
@@ -408,7 +442,7 @@ $("vUmfrage").addEventListener("submit", async e => {
   $("senden").disabled = true; $("senden").textContent = "Wird gesendet …";
   try {
     const doc = {
-      name: ich, wein: d.wein, bier: d.bier, em: d.em,
+      name: ich, wein: d.wein, bier: d.bier, em: d.em, bringt: d.bringt, caquelon: d.caquelon,
       fragen: d.fragen ? await verschluesseln(d.fragen) : meinDoc.fragen,
       zeit: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -429,12 +463,70 @@ $("programm").innerHTML = FM.programm.map(([z, t]) => `<li><span class="zeit">${
 $("wichteln").innerHTML = FM.wichteln.map((t, i) => `<li><span class="w">${i + 1}</span><span>${esc(t)}</span></li>`).join("");
 $("aendern").addEventListener("click", () => umfrageZeigen("aendern"));
 const WEIN = { rot: "Rotwein", weiss: "Weisswein", beides: "Rot und Weiss", kein: "kein Wein" };
+const BRINGT = Object.fromEntries(FM.mitbringen.map(([k, t]) => [k, t]).concat([["fondue", "Fondue"]]));
+let alle = [], alleAbo = null;   // alle Umfrage-Antworten, live
+
+function alleBeobachten() {
+  if (alleAbo) return;
+  alleAbo = db.collection(`${PFAD}/antworten`).onSnapshot(s => {
+    alle = s.docs.map(d => d.data());
+    if (!$("vUmfrage").hidden) bringlisteZeichnen();
+    if (!$("vMenu").hidden) mitbringZeigen();
+  }, e => console.error(e));
+}
+
+function bringlisteZeichnen() {
+  const gew = wert("bringt") || (meinDoc && meinDoc.bringt) || "";
+  const andere = alle.filter(a => a.name !== ich);
+  $("bringliste").innerHTML = FM.mitbringen.map(([k, t, n]) => {
+    const frei = n - andere.filter(a => a.bringt === k).length, voll = frei <= 0 && gew !== k;
+    return `<input type="radio" name="bringt" id="br-${k}" value="${k}" ${gew === k ? "checked" : ""} ${voll ? "disabled" : ""}>` +
+      `<label for="br-${k}">${esc(t)}<small>${voll ? "schon vergeben" : frei <= 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}</small></label>`;
+  }).join("");
+  const caq = andere.filter(a => a.caquelon === "ja").length, cb = $("caquelon");
+  cb.disabled = caq >= FM.caquelons && !cb.checked;
+  $("caqFrei").textContent = caq >= FM.caquelons ? "(schon genug, danke)" : `(${FM.caquelons - caq} gesucht)`;
+}
+
+function mitbringZeigen() {
+  $("mitbringKarte").hidden = !meinDoc;
+  if (!meinDoc) return;
+  const caq = meinDoc.caquelon === "ja" ? "<br>Dazu dein Caquelon mit Rechaud und Brennpaste." : "";
+  if (istLeitung()) { $("mitbringText").innerHTML = "Ihr macht das Fondue und sorgt für Eis, Alkoholfreies und Knabberzeug."; return; }
+  if (!meinDoc.bringt) {
+    $("mitbringText").innerHTML = `Du hast noch nicht gewählt. <button type="button" class="zweit" style="margin-top:10px" onclick="umfrageZeigen('aendern')">Jetzt wählen</button>`;
+    return;
+  }
+  const m = fmMengen(alle), k = meinDoc.bringt, mit = m.wer(k).filter(n => n !== ich);
+  let h = `<b>${esc(m.proPerson[k])}</b>`;
+  if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))} (ihr bringt beide gleich viel).`;
+  else if (m.plaetze[k] > 1) h += `<br>Eine zweite Person kommt noch dazu.`;
+  if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;
+  $("mitbringText").innerHTML = h + caq;
+}
+
+function spieleZeigen() {
+  const z = zustand || {}, P = FM.bierpong, zeilen = [];
+  const i = P.findIndex(p => p.includes(ich));
+  if (i >= 0) {
+    let t = `<b>Bierpong</b> mit ${esc(P[i].filter(n => n !== ich).join(" und "))}`;
+    const x = (z.bp || []).find(x => x.a === i || x.b === i);
+    if (!x) t += ". Die Gegner werden am Abend ausgelost.";
+    else t += ` gegen ${esc(P[x.a === i ? x.b : x.a].join(" & "))}` + (x.s < 0 ? "." : [x.a, x.b][x.s] === i ? `: gewonnen, +${FM.punkte.bierpong}` : ": verloren.");
+    zeilen.push(t);
+  }
+  const fc = z.fc, ti = fc ? fc.t.findIndex(t => t.m.includes(ich)) : -1;
+  zeilen.push(ti < 0 ? "<b>Flipcup</b>: Die Teams werden am Abend ausgelost." :
+    `<b>Flipcup</b>: Team ${["Rot", "Blau"][ti]}` + (fc.s < 0 ? "" : fc.s === ti ? `, gewonnen, +${FM.punkte.flipcup}` : ", verloren."));
+  $("spieleText").innerHTML = zeilen.map(t => `<p style="margin:0 0 6px">${t}</p>`).join("");
+  $("spieleKarte").hidden = false;
+}
 
 function menuZeigen() {
-  const m = FM.mitbringen[ich];
-  $("mitbringKarte").hidden = !m;
-  if (m) $("mitbringText").textContent = m;
+  mitbringZeigen();
+  spieleZeigen();
   $("angaben").innerHTML = meinDoc ? `
+    <dt>Mitbringen</dt><dd>${esc(BRINGT[meinDoc.bringt] || "noch offen")}${meinDoc.caquelon === "ja" ? " + Caquelon" : ""}</dd>
     <dt>Wein</dt><dd>${esc(WEIN[meinDoc.wein] || meinDoc.wein)}</dd>
     <dt>Bier</dt><dd>${meinDoc.bier === "ja" ? "Ja" : "Nein"}</dd>
     <dt>Espresso Martini</dt><dd>${meinDoc.em === "ja" ? "Ja" : "Nein"}</dd>
@@ -461,6 +553,7 @@ function spielBeobachten() {
     // Startet etwas Neues, springt die App vom Menü direkt ins Spiel (nicht aus der Umfrage)
     if (live && neu && ["lobby", "frage", "challenge"].includes(zustand.phase) && !$("vMenu").hidden) spielOffen = true;
     if (!$("vSpiel").hidden || (spielOffen && live)) spielZeigen();
+    if (!$("vMenu").hidden) spieleZeigen();
     liveBannerAktualisieren();
   }, e => console.error(e));
 }
@@ -590,7 +683,7 @@ function leitungZeichnen() {
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
-  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Glas & Fondue"], ["rangliste", "Rangliste"], ["pause", "Pause"]];
+  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Glas & Fondue"], ["turnier", "Bierpong & Flipcup"], ["rangliste", "Rangliste"], ["pause", "Pause"]];
   let h = `<h2>Spielleitung</h2>
     <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
     <div class="chipsl">${ansichten.map(([k, t]) => `<button type="button" data-ans="${k}" class="${ans === k ? "an" : ""}">${t}</button>`).join("")}</div>`;
@@ -623,6 +716,18 @@ function leitungZeichnen() {
       <div class="namenl">${FM.gaeste.map(n => `<button type="button" data-fondue="${esc(n)}">${esc(n)}${lFondue[n] ? ` −${lFondue[n]}` : ""}</button>`).join("")}</div>
       <div class="reihe"><button type="button" class="kn" data-b="fondueWeg">Letzten rückgängig</button></div>`;
   }
+  if (ans === "turnier") {
+    const P = FM.bierpong, nm = i => esc(P[i].join(" & "));
+    h += `<p class="klein" style="margin-bottom:4px"><b>Bierpong</b> · Sieg +${FM.punkte.bierpong} pro Person</p>`;
+    if (!z.bp) h += `<button type="button" class="gross-kn" data-b="bpLosen">Partien auslosen</button>`;
+    else h += z.bp.map((x, m) => `<div class="reihe">${[x.a, x.b].map((t, s) =>
+        `<button type="button" class="teamkn" data-bp="${m}:${s}" style="background:${x.s === s ? "#c9a24a" : "#2c5547"};color:${x.s === s ? "#1e1b16" : "#fff"}">${x.s === s ? "Sieg: " : ""}${nm(t)}</button>`).join("")}</div>`).join("") +
+      `<p class="klein">Siegerpaar antippen. Nochmals antippen setzt zurück.</p><div class="reihe"><button type="button" class="kn" data-b="bpLosen">Neu auslosen</button></div>`;
+    h += `<p class="klein" style="margin:14px 0 4px"><b>Flipcup</b> · Sieg +${FM.punkte.flipcup} pro Person</p>`;
+    if (!z.fc) h += `<button type="button" class="gross-kn" data-b="fcLosen">Teams auslosen</button>`;
+    else h += `<div class="reihe">${z.fc.t.map((t, s) => `<button type="button" class="teamkn" data-fc="${s}" style="background:${["#b5302a", "#2f5f8a"][s]};${z.fc.s === s ? "outline:3px solid #c9a24a;outline-offset:2px" : ""}">${z.fc.s === s ? "Sieg: " : ""}Team ${["Rot", "Blau"][s]}<br><small>${esc(t.m.join(", "))}</small></button>`).join("")}</div>
+      <div class="reihe"><button type="button" class="kn" data-b="fcLosen">Neu auslosen</button></div>`;
+  }
   if (ans === "rangliste") {
     const st = z.enthuellt || 0;
     h += `<button type="button" class="gross-kn" data-b="aufdecken" ${st >= 4 ? "disabled" : ""}>${["Plätze ab 4 zeigen", "3. Platz zeigen", "2. Platz zeigen", "Sieger:in zeigen", "Alles aufgedeckt"][st]}</button>
@@ -636,9 +741,16 @@ function leitungZeichnen() {
     if (a === "glasAuf") return befehl(a, $("lGlasFrage").value.trim());
     if (a === "glasWerten") { const v = zahlLesen($("lGlasLoesung").value); if (!$("lGlasLoesung").value.trim() || !isFinite(v)) return; return befehl(a, v); }
     if (a === "teams" && z.teams && !z.chFertig && !confirm("Neue Teams ziehen? Die aktuellen Teams haben noch keine Punkte.")) return;
+    if (a === "bpLosen" && z.bp && !confirm("Bierpong neu auslosen? Bisherige Resultate werden gelöscht.")) return;
+    if (a === "fcLosen" && z.fc && !confirm("Flipcup-Teams neu auslosen? Ein Resultat wird gelöscht.")) return;
     befehl(a);
   }));
   el.querySelectorAll("[data-platz]").forEach(b => b.addEventListener("click", () => befehl("platz", +b.dataset.platz)));
+  el.querySelectorAll("[data-bp]").forEach(b => b.addEventListener("click", () => {
+    const [m, s] = b.dataset.bp.split(":").map(Number);
+    befehl("bpSieger", { m, s: z.bp[m].s === s ? -1 : s });
+  }));
+  el.querySelectorAll("[data-fc]").forEach(b => b.addEventListener("click", () => befehl("fcSieger", z.fc.s === +b.dataset.fc ? -1 : +b.dataset.fc)));
   el.querySelectorAll("[data-fondue]").forEach(b => b.addEventListener("click", () => befehl("fondue", b.dataset.fondue)));
   if ($("lCh")) $("lCh").addEventListener("change", e => befehl("chWahl", +e.target.value));
 }

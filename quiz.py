@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 ORDNER = Path.home() / ".friendsmas"
 API_KEY = "AIzaSyCHfZYxqHgmmssIg7gjyxZbL5tSijIF_IU"
 BASIS = "https://firestore.googleapis.com/v1/projects/meine-r/databases/(default)/documents/friendsmas/2026"
-GAESTE = ["Jan", "Jannic", "Leonie", "Linus", "Mers", "Michelle", "Noel", "Patricia", "Rachel", "Samuel", "Sven", "Toni", "Vanessa"]
+GAESTE = ["Jan", "Jannic", "Leonie", "Linus", "Marcel", "Michelle", "Noel", "Patricia", "Rachel", "Samuel", "Sven", "Toni", "Vanessa"]
 
 
 def antworten_laden():

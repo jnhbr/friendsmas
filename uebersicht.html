@@ -47,12 +47,20 @@
     <p class="klein" id="annahmen"></p>
   </section>
   <section>
+    <h2>Mitbringen</h2>
+    <table>
+      <thead><tr><th>Was</th><th>Wer</th><th class="z">Je Person</th></tr></thead>
+      <tbody id="bringen"></tbody>
+    </table>
+    <p class="klein">Jan und Rachel: Fondue, Eis, Alkoholfreies, Knabberzeug.</p>
+  </section>
+  <section>
     <h2>Pro Person</h2>
     <table>
-      <thead><tr><th>Name</th><th>Wein</th><th>Bier</th><th>Espresso M.</th></tr></thead>
+      <thead><tr><th>Name</th><th>Wein</th><th>Bier</th><th>Espresso M.</th><th>Bringt</th></tr></thead>
       <tbody id="personen"></tbody>
     </table>
-    <p class="klein">Die Kahoot-Fragen sind verschlüsselt und erscheinen hier nicht.</p>
+    <p class="klein">Die Quiz-Fragen sind verschlüsselt und erscheinen hier nicht.</p>
   </section>
 </main>
 <script src="config.js"></script>
@@ -61,6 +69,7 @@ const $ = id => document.getElementById(id);
 const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
 const WEIN = { rot: "Rot", weiss: "Weiss", beides: "Beides", kein: "–" };
 const JN = { ja: "Ja", nein: "–" };
+const BR = Object.fromEntries(FM.mitbringen.map(([k, t]) => [k, t]).concat([["fondue", "Fondue"]]));
 // Annahmen für die Mengen
 const FLASCHEN_PRO_WEINTRINKER = 2 / 3, BIER_PRO_PERSON = 4, EM_PRO_PERSON = 2;
 
@@ -92,13 +101,19 @@ function zeigen(liste) {
   zeile(tb, [["Bier"], [bier + ""], [bier * BIER_PRO_PERSON + " Stück", "z"]]);
   const drinks = em * EM_PRO_PERSON;
   zeile(tb, [["Espresso Martini"], [em + ""], [`${drinks} Drinks: ${(drinks * 0.05).toFixed(1).replace(".", ",")} l Vodka, ${(drinks * 0.03).toFixed(1).replace(".", ",")} l Kahlúa`, "z"]]);
+  const m = fmMengen([...da.values()]), tbb = $("bringen"); tbb.replaceChildren();
+  for (const [k, t, n] of FM.mitbringen) {
+    const w = m.wer(k);
+    zeile(tbb, [[t], [w.length ? w.join(", ") + (w.length < n ? ` (+${n - w.length} offen)` : "") : `${n} offen`, w.length ? "" : "fehlt"], [m.proPerson[k], "z"]]);
+  }
+  zeile(tbb, [["Caquelon"], [m.caquelons.join(", ") || "niemand", m.caquelons.length ? "" : "fehlt"], [`${FM.caquelons} gesucht`, "z"]]);
   $("annahmen").textContent = "Angenommen: ⅔ Flasche Wein pro Person (wer «beides» will, zählt halb rot, halb weiss), 4 Bier, 2 Espresso Martini (5 cl Vodka, 3 cl Kahlúa). Weisswein fürs Fondue kommt dazu.";
 
   const tp = $("personen"); tp.replaceChildren();
   for (const g of FM.gaeste) {
     const a = da.get(g);
-    if (a) zeile(tp, [[g], [WEIN[a.wein] || a.wein], [JN[a.bier] || a.bier], [JN[a.em] || a.em]]);
-    else zeile(tp, [[g, "fehlt"], ["fehlt noch", "fehlt"], [""], [""]]);
+    if (a) zeile(tp, [[g], [WEIN[a.wein] || a.wein], [JN[a.bier] || a.bier], [JN[a.em] || a.em], [(BR[a.bringt] || "–") + (a.caquelon === "ja" ? ", Caquelon" : "")]]);
+    else zeile(tp, [[g, "fehlt"], ["fehlt noch", "fehlt"], [""], [""], [""]]);
   }
 }
 
