@@ -101,7 +101,7 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=12"></script>
+<script src="config.js?v=13"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -450,7 +450,7 @@ function zeichnen() {
       <div>${champ.length ? `<p class="von" style="margin:0 0 .4vw">Wanderpokal 2026</p><h1 style="font-size:4.4vw;color:var(--gold)">${champ.map(esc).join(" & ")}</h1>` : ""}
         <h2 style="margin-top:2vw;font-size:2.6vw">Joker</h2>
         <div class="tabelle">${FM.joker.map(([t, wer, regel], k) => `<div class="zeile" style="grid-template-columns:1fr;font-size:1.6vw"><span><b>${esc(t)}</b> · ${esc(wer)}: ${esc(Object.keys(j).filter(n => j[n] === k).join(", ") || "–")}<br><span class="klein">${esc(regel)}</span></span></div>`).join("")}</div>
-        <p class="hinweis" style="margin-top:1.4vw">Würfelregeln: siehe Tischkarte.</p>
+        <h2 style="margin-top:1.4vw;font-size:2.6vw">Würfeln</h2>${wuerfelKurz(1.5)}
       </div></div>`;
   }
   else if (ansicht === "rangliste") {
@@ -494,6 +494,9 @@ function offenListe() {
 // Jede Minute neu zeichnen (nächster Programmpunkt), nie während einer Quizfrage
 setInterval(() => { if (zustand.phase !== "frage" && bereit) zeichnen(); }, 60000);
 
+function wuerfelKurz(gr) {
+  return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6vw;margin-top:.6vw">${FM.wichtelnKurz.map((t, i) => `<div class="zeile" style="grid-template-columns:auto 1fr;gap:.8vw;font-size:${gr}vw;padding:.6vw 1vw"><b style="color:var(--gold)">${i + 1}</b><span>${esc(t)}</span></div>`).join("")}</div>`;
+}
 function deckelStufen(gr) {
   const d = zustand.deckel || {}, offen = FM.gaeste.filter(n => d[n] === undefined);
   return `<div class="tabelle">${[3, 2, 1, 0].map(st => `<div class="zeile" style="grid-template-columns:11vw 1fr;font-size:${gr}vw"><span style="color:var(--gold)">${st} ${st === 1 ? "Punkt" : "Punkte"}</span><span>${esc(Object.keys(d).filter(n => d[n] === st).join(", ") || "–")}</span></div>`).join("")}</div>
@@ -571,8 +574,8 @@ function kacheln() {
       `<h2>Schätzglas</h2><p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p>
        ${z.glasErgebnis ? `<div class="loesung" style="font-size:5vw">${esc(z.glasErgebnis.loesung.toLocaleString("de-CH"))}</div><div class="tabelle">${z.glasErgebnis.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
          : `<p style="font-size:2.2vw">${z.glasOffen ? `Tipps am Handy abgeben · ${tipps.length} getippt` : "Wird noch geöffnet."}</p>`}`],
-    ["wichteln", "Chaos-Wichteln", "Nach der Rangliste",
-      zl("Wanderpokal für den Champion") + zl("Rang bestimmt, wer zuerst würfelt") + zl("Joker für die Top 3 und den letzten Platz"),
+    ["wichteln", "Chaos-Wichteln", "Würfelregeln",
+      FM.wichtelnKurz.map((t, i) => zl(`<b>${i + 1}</b> ${esc(t)}`)).join(""),
       `<h2>Chaos-Wichteln</h2><p class="hinweis">Der Champion bekommt den Wanderpokal. Wer in der Rangliste vorne liegt, würfelt zuerst.</p>
        <div class="tabelle">${FM.joker.map(([t, wer, regel]) => `<div class="zeile" style="grid-template-columns:1fr"><span><b>${esc(t)}</b> · ${esc(wer)}<br><span class="klein">${esc(regel)}</span></span></div>`).join("")}</div>
        <div class="fondue" style="margin-top:1.4vw">${FM.wichteln.map((t, i) => `<span style="font-size:1.4vw"><b style="color:var(--gold);margin:0 .5vw 0 0">${i + 1}</b>${esc(t)}</span>`).join("")}</div>`]
