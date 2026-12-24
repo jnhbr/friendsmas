@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "33",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "34",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
