@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "44",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "45",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -53,9 +53,10 @@ window.FM = {
   mitbringen: [
     ["apero", "Apéro mit Dip", 2],
     ["vorspeise", "Vorspeise", 1],
+    ["salat", "Salat", 2],
     ["dessert", "Dessert", 1],
-    ["rotwein", "Rotwein", 2],
-    ["weisswein", "Weisswein", 2],
+    ["rotwein", "Rotwein", 1],
+    ["weisswein", "Weisswein", 1],
     ["bier", "Bier", 2],
     ["em", "Espresso-Martini-Zutaten", 1]
   ],
@@ -95,6 +96,7 @@ window.fmMengen = function (liste) {
   const proPerson = {
     apero: `Apéro mit Dip für ca. ${teilen(FM.gaeste.length, "apero")} Personen`,
     vorspeise: `Eine Vorspeise für ${FM.gaeste.length} Personen (Rachel macht auch eine)`,
+    salat: `Ein Salat für ca. ${teilen(FM.gaeste.length, "salat")} Personen`,
     dessert: `Ein Dessert für ${FM.gaeste.length} Personen (Rachel macht auch eines)`,
     nichts: "Nichts, es ist schon alles verteilt. Komm einfach mit deinem eingepackten Wichtelgeschenk.",
     rotwein: fl(teilen(Math.ceil(rot * 2 / 3), "rotwein")) + " Rotwein",
@@ -110,7 +112,7 @@ window.fmMengen = function (liste) {
 window.fmEssen = function (liste) {
   const r = liste.find(a => a.name === "Rachel") || {};
   const z = [["Vorspeise", "Rachel", r.vorspeise || ""], ["Dessert", "Rachel", r.dessert || ""]];
-  for (const [k, t] of [["vorspeise", "Vorspeise"], ["dessert", "Dessert"], ["apero", "Apéro"]]) for (const a of liste.filter(a => a.bringt === k)) z.push([t, a.name, a.was || ""]);
+  for (const [k, t] of [["vorspeise", "Vorspeise"], ["salat", "Salat"], ["dessert", "Dessert"], ["apero", "Apéro"]]) for (const a of liste.filter(a => a.bringt === k)) z.push([t, a.name, a.was || ""]);
   return z;
 };
 

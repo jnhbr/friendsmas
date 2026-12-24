@@ -309,8 +309,8 @@
 </div>
 </main>
 
-<script src="config.js?v=44"></script>
-<script src="musik.js?v=44"></script>
+<script src="config.js?v=45"></script>
+<script src="musik.js?v=45"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -492,7 +492,7 @@ $("vUmfrage").addEventListener("submit", async e => {
       zeit: firebase.firestore.FieldValue.serverTimestamp()
     };
     // Eingetragenes Essen behalten
-    if (meinDoc) for (const f of ["was", "vorspeise", "dessert"]) if (meinDoc[f] && (f !== "was" || ["apero", "vorspeise", "dessert"].includes(d.bringt))) doc[f] = meinDoc[f];
+    if (meinDoc) for (const f of ["was", "vorspeise", "dessert"]) if (meinDoc[f] && (f !== "was" || ["apero", "vorspeise", "salat", "dessert"].includes(d.bringt))) doc[f] = meinDoc[f];
     await db.doc(`${PFAD}/antworten/${fmId(ich)}`).set(doc);
     meinDoc = doc;
     menuZeigen();
@@ -569,7 +569,7 @@ function mitbringZeigen() {
   const caq = (meinDoc.caquelon === "ja" ? "<br>Dazu dein Caquelon mit Rechaud und Brennpaste." : "") + (meinDoc.bierdeckel === "ja" ? "<br>Dazu 10 Bierdeckel für den Bierdeckel-Flip." : "");
   if (istLeitung()) {
     $("mitbringText").innerHTML = "Ihr macht Fondue, Vorspeise (Rachel) und Dessert (Rachel) und sorgt für Eis und Alkoholfreies." +
-      (ich === "Rachel" ? essenFeld("vorspeise", "Deine Vorspeise", "z. B. Nüsslisalat mit Ei") + essenFeld("dessert", "Dein Dessert", "z. B. Tiramisu") : "") + essenListe();
+      (ich === "Rachel" ? essenFeld("vorspeise", "Deine Vorspeise", "z. B. Kürbissuppe") + essenFeld("dessert", "Dein Dessert", "z. B. Tiramisu") : "") + essenListe();
     return;
   }
   if (meinDoc.bringt === "nichts") { $("mitbringText").innerHTML = "Nichts, es ist schon alles verteilt. Komm einfach mit deinem eingepackten Wichtelgeschenk." + caq; return; }
@@ -579,11 +579,11 @@ function mitbringZeigen() {
   }
   const m = fmMengen(alle), k = meinDoc.bringt, mit = m.wer(k).filter(n => n !== ich);
   let h = `<b>${esc(m.proPerson[k])}</b>`;
-  const essen = ["apero", "vorspeise", "dessert"].includes(k);
+  const essen = ["apero", "vorspeise", "salat", "dessert"].includes(k);
   if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))}` + (essen ? ": Sprecht euch ab, damit es nicht zweimal das Gleiche gibt." : " (ihr bringt beide gleich viel).");
   else if (m.plaetze[k] > 1) h += `<br>Eine zweite Person kommt noch dazu.`;
   if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;
-  if (essen) h += essenFeld("was", "Was genau bringst du?", { apero: "z. B. Gemüsesticks mit Hummus", vorspeise: "z. B. Kürbissuppe", dessert: "z. B. Schoggimousse" }[k]);
+  if (essen) h += essenFeld("was", "Was genau bringst du?", { apero: "z. B. Gemüsesticks mit Hummus", vorspeise: "z. B. Kürbissuppe", salat: "z. B. Nüsslisalat mit Ei", dessert: "z. B. Schoggimousse" }[k]);
   $("mitbringText").innerHTML = h + caq + essenListe();
 }
 
