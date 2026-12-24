@@ -321,8 +321,8 @@
 </div>
 </main>
 
-<script src="config.js?v=49"></script>
-<script src="musik.js?v=49"></script>
+<script src="config.js?v=50"></script>
+<script src="musik.js?v=50"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -701,13 +701,13 @@ function spielBeobachten() {
   spielAbo = db.doc(`${PFAD}/spiel/zustand`).onSnapshot(zustandNeu, e => console.error(e));
 }
 // Verbindung wach halten: iOS lässt die Live-Verbindung im Hintergrund manchmal einschlafen.
-// Beim Zurückkommen neu verbinden und alle 15 s beim Server nachfragen, ob sich etwas geändert hat.
+// Beim Zurückkommen neu verbinden und alle 10 s beim Server nachfragen, ob sich etwas geändert hat.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && db && ich) { spielBeobachten(); zustandAbgleichen(); } });
 async function zustandAbgleichen() {
   if (!db || document.hidden) return;
   try { const s = await db.doc(`${PFAD}/spiel/zustand`).get({ source: "server" }); if (JSON.stringify(s.data() || null) !== zustandJson) zustandNeu(s); } catch (e) { /* offline */ }
 }
-setInterval(zustandAbgleichen, 15000);
+setInterval(zustandAbgleichen, 10000);
 function zustandNeu(s) {
   {
     zustand = s.exists ? s.data() : null;
