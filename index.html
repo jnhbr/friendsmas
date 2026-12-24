@@ -252,7 +252,7 @@
       <p class="geschenk"><b>Für alle:</b> ein Wichtelgeschenk für 30 Fr., <b>eingepackt</b>.</p></div>
   </details>
   <details class="auf" id="spieleKarte" data-k="spiele" hidden>
-    <summary><span class="t">Deine Spiele</span><span class="h">Bierpong, Flipcup, Bierdeckel</span></summary>
+    <summary><span class="t">Deine Spiele</span><span class="h">Bierpong, Flipcup, Deckel</span></summary>
     <div class="inhalt">
       <p class="klein" style="margin:0 0 10px">Den ganzen Abend gibt es Punkte. Am Schluss gewinnt die Rangliste. Lass diese Seite offen, wenn es losgeht.</p>
       <div id="spieleText"></div>
@@ -303,8 +303,8 @@
 </div>
 </main>
 
-<script src="config.js?v=34"></script>
-<script src="musik.js?v=34"></script>
+<script src="config.js?v=35"></script>
+<script src="musik.js?v=35"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -628,6 +628,19 @@ function menuZeigen() {
   zeige("vMenu");
 }
 $("liveBanner").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
+// Neue Version? Das Handy lädt sich selbst neu: beim Zurückkehren in die App und alle 2 Minuten,
+// aber nie während man tippt oder eine Frage/ein Song läuft.
+async function versionPruefen() {
+  if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (zustand && ["frage", "musikFrage"].includes(zustand.phase)) return;
+  try {
+    const t = await (await fetch("config.js?t=" + Date.now(), { cache: "no-store" })).text();
+    const v = (t.match(/version: "(\d+)"/) || [])[1];
+    if (v && v !== FM.version) location.reload();
+  } catch (e) { /* offline */ }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) versionPruefen(); });
+setInterval(versionPruefen, 120000);
 // Pulldowns im Menü: Offen/Zu merken. Ohne gespeicherten Stand ist nur «Das bringst du mit» offen.
 const offenGemerkt = JSON.parse(localStorage.getItem("fmOffen") || '{"mitbringen":true}');
 document.querySelectorAll("details.auf").forEach(d => {
