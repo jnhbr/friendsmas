@@ -278,8 +278,8 @@
 </div>
 </main>
 
-<script src="config.js?v=19"></script>
-<script src="musik.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="musik.js?v=20"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -676,7 +676,7 @@ function spielZeigen() {
     box.innerHTML = `<p class="von">Frage ${z.nr} von ${z.anzahl}</p>` + txt;
   } else if (z.phase === "musikFrage" && z.mnr) {
     const k = "m" + z.mnr, M = FM_MUSIK;
-    const kopf = `<p class="von">Jahrgang · ${z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Aus welchem Jahr ist dieser Song?</p>`;
+    const kopf = `<p class="von">Jahrgang · ${z.mTest ? `Testsong ${z.mnr} von ${M.test.length}` : z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Aus welchem Jahr ist dieser Song?</p>`;
     if (gewaehlt[k] !== undefined) {
       box.innerHTML = kopf + `<p><b>Dein Tipp:</b> ${esc(gewaehlt[k])}</p><button type="button" class="zweit" id="jahrNeu">Ändern</button><p class="klein">Warte auf die Auflösung.</p>`;
       $("jahrNeu").addEventListener("click", () => { delete gewaehlt[k]; spielZeigen(); $("jahr") && $("jahr").focus(); });
@@ -825,6 +825,7 @@ function leitungZeichnen() {
   el.innerHTML = h;
   el.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => befehl("ansicht", b.dataset.ans)));
   el.querySelectorAll("[data-sp]").forEach(b => b.addEventListener("click", () => musikKnopf(b.dataset.sp, z)));
+  if ($("lSpTest")) $("lSpTest").addEventListener("change", e => { localStorage.setItem("fmSpTest", e.target.checked ? "1" : "0"); leitungZeichnen(); });
   if ($("lSpGeraet")) $("lSpGeraet").addEventListener("change", e => { localStorage.setItem("fmSpDev", e.target.value); });
   el.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.b;
@@ -891,8 +892,11 @@ async function spApi(method, pfad, body) {
   }
   throw new Error("Spotify ist gerade überlastet, gleich nochmals.");
 }
-async function spSong(n) {
-  const cache = JSON.parse(localStorage.getItem("fmSpSongs") || "{}"), s = FM_MUSIK.songs[n - 1];
+const spTest = () => localStorage.getItem("fmSpTest") === "1";
+const musikListe = () => spTest() ? FM_MUSIK.test : FM_MUSIK.songs;
+async function spSong(n, test = spTest()) {
+  const cache = JSON.parse(localStorage.getItem("fmSpSongs") || "{}"), s = (test ? FM_MUSIK.test : FM_MUSIK.songs)[n - 1], key = (test ? "t" : "") + n;
+  n = key;
   if (cache[n] && cache[n].q === s.t + s.k) return cache[n];
   let it = null;
   for (const q of [`track:${s.t} artist:${s.k}`, `${s.t} ${s.k}`]) {
@@ -906,8 +910,10 @@ async function spSong(n) {
 }
 const spGeraetParam = () => localStorage.getItem("fmSpDev") ? "?device_id=" + encodeURIComponent(localStorage.getItem("fmSpDev")) : "";
 function musikLeitung(z) {
-  const M = FM_MUSIK, n = z.mnr || 0, naechst = Math.min(n + 1, M.songs.length), laeuft = z.phase === "musikFrage";
-  let h = `<p class="klein" style="margin-bottom:4px"><b>Jahrgang</b> · ${n ? `Song ${n} gespielt` : "noch kein Song"} · geplant ${M.geplant}, vorhanden ${M.songs.length}</p>`;
+  const test = spTest(), L = musikListe(), M = { geplant: test ? L.length : FM_MUSIK.geplant, songs: L };
+  const n = !!z.mTest === test ? z.mnr || 0 : 0, naechst = Math.min(n + 1, M.songs.length), laeuft = z.phase === "musikFrage";
+  let h = `<p class="klein" style="margin-bottom:4px"><b>Jahrgang${test ? " · TESTMODUS (5 andere Songs)" : ""}</b> · ${n ? `Song ${n} gespielt` : "noch kein Song"} · geplant ${M.geplant}, vorhanden ${M.songs.length}</p>
+    <label class="klein" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="lSpTest" ${test ? "checked" : ""}> Testdurchgang mit 5 anderen Songs (nicht die vom Fest)</label>`;
   const ohne = !spId() || !spTok();
   if (!spId()) h += `<p class="klein">Spotify-Client-ID (von developer.spotify.com) einfügen:</p><div class="reihe"><input id="lSpId" placeholder="Client-ID" style="flex:1"><button type="button" class="kn" data-sp="id">Speichern</button></div>`;
   else if (!spTok()) h += `<button type="button" class="gross-kn" data-sp="login">Mit Spotify verbinden</button>`;
@@ -936,19 +942,20 @@ async function musikKnopf(a, z) {
     if (a === "pause") { await spApi("PUT", "/me/player/pause" + spGeraetParam()); return melde("Pausiert."); }
     if (a === "weiter") { await spApi("PUT", "/me/player/play" + spGeraetParam()); return melde(""); }
     if (a === "test") {
-      melde("Prüfe die Songs …"); const fehlt = [];
-      for (let i = 1; i <= FM_MUSIK.songs.length; i++) { try { await spSong(i); } catch (e) { fehlt.push(i); } }
-      return melde(fehlt.length ? `Nicht gefunden: Song ${fehlt.join(", ")}.` : `Alle ${FM_MUSIK.songs.length} Songs gefunden.`);
+      melde("Prüfe die Songs …"); const fehlt = [], L = musikListe();
+      for (let i = 1; i <= L.length; i++) { try { await spSong(i); } catch (e) { fehlt.push(i); } }
+      return melde(fehlt.length ? `Nicht gefunden: Song ${fehlt.join(", ")}.` : `Alle ${L.length} Songs gefunden.`);
     }
     if (a === "auf") return befehl("musikAuf");
-    if (a === "titel") { const s = FM_MUSIK.songs[z.mnr || 0]; if (s && confirm("Titel ansehen? Du kennst dann die Lösung.")) alert(`${s.t} – ${s.k}`); return; }
-    if (a === "ohne") return befehl("musikStart", { nr: (z.mnr || 0) + 1, cover: "" });
-    const n = a === "nochmal" ? z.mnr : (z.mnr || 0) + 1;
-    if (!FM_MUSIK.songs[n - 1]) return;
+    if (a === "titel") { const s = musikListe()[!!z.mTest === spTest() ? z.mnr || 0 : 0]; if (s && confirm("Titel ansehen? Du kennst dann die Lösung.")) alert(`${s.t} – ${s.k}`); return; }
+    const nBis = !!z.mTest === spTest() ? z.mnr || 0 : 0;
+    if (a === "ohne") return befehl("musikStart", { nr: nBis + 1, cover: "", test: spTest() });
+    const n = a === "nochmal" ? z.mnr : nBis + 1;
+    if (!musikListe()[n - 1]) return;
     spBusy = true; melde("Starte …");
     const s = await spSong(n);
     await spApi("PUT", "/me/player/play" + spGeraetParam(), { uris: [s.uri], position_ms: 0 });
-    if (a !== "nochmal") await befehl("musikStart", { nr: n, cover: s.cover });
+    if (a !== "nochmal") await befehl("musikStart", { nr: n, cover: s.cover, test: spTest() });
     spBusy = false; melde("");
   } catch (e) { console.error(e); spBusy = false; melde(e.message); }
 }

@@ -107,8 +107,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=19"></script>
-<script src="musik.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="musik.js?v=20"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -206,8 +206,8 @@ async function ausfuehren(a, w) {
     case "glasZu": return setze({ glasOffen: false });
     case "glasWerten": return glasAuswerten(+w);
     case "musikStart": {
-      const n = Math.round(+(w && w.nr)); if (!FM_MUSIK.songs[n - 1]) return;
-      return setze({ ansicht: "musik", phase: "musikFrage", mnr: n, mCover: (w && w.cover) || "", mSong: null, mErgebnis: null });
+      const n = Math.round(+(w && w.nr)), test = !!(w && w.test); if (!(test ? FM_MUSIK.test : FM_MUSIK.songs)[n - 1]) return;
+      return setze({ ansicht: "musik", phase: "musikFrage", mnr: n, mTest: test, mCover: (w && w.cover) || "", mSong: null, mErgebnis: null });
     }
     case "musikAuf": return musikAuswerten();
     case "aufdecken": return setze({ enthuellt: Math.min((z.enthuellt || 0) + 1, 4) });
@@ -356,14 +356,14 @@ async function glasAuswerten(loesung) {
 const musikPunkte = d => d === 0 ? 3 : d <= 2 ? 2 : d <= 5 ? 1 : 0;
 async function musikAuswerten() {
   const z = zustand; if (z.phase !== "musikFrage") return;
-  const n = z.mnr, s = FM_MUSIK.songs[n - 1], erg = {};
+  const n = z.mnr, s = (z.mTest ? FM_MUSIK.test : FM_MUSIK.songs)[n - 1], erg = {};
   for (const [id, a] of antwortenZu("m" + n)) erg[id] = { name: a.name, tipp: a.zahl, punkte: musikPunkte(Math.abs(a.zahl - s.j)) };
   await logLoeschen(`musik_${n}_`);
   await Promise.all(Object.entries(erg).filter(([, e]) => e.punkte).map(([id, e]) => logSetzen(`musik_${n}_${id}`, { art: "musik", name: e.name, punkte: e.punkte, titel: "Jahrgang " + n })));
   return setze({ phase: "musikAuf", mSong: s, mErgebnis: erg });
 }
 function musikZeichnen(b, kopf) {
-  const z = zustand, M = FM_MUSIK, n = z.mnr || 0, nach = n > M.geplant ? `Bonus-Song ${n}` : `Song ${n} von ${M.geplant}`;
+  const z = zustand, M = FM_MUSIK, n = z.mnr || 0, nach = z.mTest ? `Testsong ${n} von ${M.test.length}` : n > M.geplant ? `Bonus-Song ${n}` : `Song ${n} von ${M.geplant}`;
   if (z.phase === "musikFrage") {
     const ist = antwortenZu("m" + n).length, soll = (dabei.length || FM.gaeste.length);
     b.innerHTML = kopf("Jahrgang · " + nach) + `<div class="mitte"><div class="eq">${Array.from({ length: 14 }, (_, i) => `<span style="animation-delay:-${(i * .37) % 1.3}s"></span>`).join("")}</div>
