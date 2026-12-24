@@ -304,8 +304,8 @@
 </div>
 </main>
 
-<script src="config.js?v=39"></script>
-<script src="musik.js?v=39"></script>
+<script src="config.js?v=40"></script>
+<script src="musik.js?v=40"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -651,11 +651,14 @@ async function versionPruefen() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) versionPruefen(); });
 setInterval(versionPruefen, 120000);
-// Pulldowns im Menü: Offen/Zu merken. Ohne gespeicherten Stand ist nur «Das bringst du mit» offen.
-const offenGemerkt = JSON.parse(localStorage.getItem("fmOffen") || '{"mitbringen":true}');
-document.querySelectorAll("details.auf").forEach(d => {
-  d.open = !!offenGemerkt[d.dataset.k];
-  d.addEventListener("toggle", () => { offenGemerkt[d.dataset.k] = d.open; localStorage.setItem("fmOffen", JSON.stringify(offenGemerkt)); });
+// Pulldowns: beim Öffnen der App alle zu, auch wenn man aus dem Hintergrund zurückkommt
+localStorage.removeItem("fmOffen");
+const pulldownsZu = () => document.querySelectorAll("details.auf").forEach(d => d.open = false);
+pulldownsZu();
+let wegSeit = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) wegSeit = Date.now();
+  else if (wegSeit && Date.now() - wegSeit > 30000) pulldownsZu();
 });
 $("zumMenu").addEventListener("click", menuZeigen);
 
