@@ -72,18 +72,39 @@
   .partie .verl { opacity: .4; }
   .offen { margin-top: auto; padding-top: 1.1vw; border-top: .1vw solid rgba(247,242,232,.18); display: flex; flex-wrap: wrap; gap: .4vw 2vw; font-size: 1.35vw; color: #d9e2dc; }
   .offen b { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 1.05vw; font-weight: 600; align-self: center; }
+  .dash { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: auto 1fr 1fr; gap: 1.1vw; flex: 1; min-height: 0; }
+  .kopfzelle { grid-column: 1 / 5; align-self: center; }
+  .qrzelle { grid-column: 5; grid-row: 1; justify-self: end; text-align: center; }
+  .qrzelle .qr { width: 11vw; padding: .7vw; }
+  .qrzelle .url { font-size: 1vw; margin-top: .4vw; }
+  .kachel { background: var(--tanne2); border-radius: 1vw; padding: 1vw 1.2vw; border: .25vw solid transparent; overflow: hidden; transition: transform .15s, background .15s; min-width: 0; }
+  .kachel h3 { margin: 0 0 .5vw; font-family: Georgia, serif; font-weight: 400; font-size: 1.8vw; }
+  .kachel .status { font-size: .95vw; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: .3vw; }
+  .kachel .z { font-size: 1.2vw; color: #d9e2dc; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kachel .z b { color: var(--gold); }
+  .kachel.fokus { border-color: var(--gold); background: #2b5b4b; transform: scale(1.05); box-shadow: 0 .6vw 1.6vw rgba(0,0,0,.35); }
+  .eckqr { position: absolute; right: 4vw; top: 2.4vw; }
+  .eckqr .qr { width: 7vw; padding: .5vw; border-radius: .6vw; }
+  .detail { margin-top: 1.6vw; max-width: 84vw; flex: 1; min-height: 0; overflow: hidden; }
+  .detail h2 { margin-bottom: .8vw; }
+  .zurueckhinweis { position: absolute; left: 4vw; bottom: 1.2vw; margin: 0; font-size: 1.1vw; color: #9fb4aa; }
+  .matrix { border-collapse: collapse; font-size: 1.35vw; margin-top: .6vw; }
+  .matrix th { font-weight: 600; color: var(--gold); font-size: 1vw; letter-spacing: .1em; text-transform: uppercase; padding: .3vw .9vw; text-align: right; }
+  .matrix td { padding: .28vw .9vw; text-align: right; border-top: .1vw solid rgba(247,242,232,.12); font-variant-numeric: tabular-nums; }
+  .matrix td:nth-child(2), .matrix th:nth-child(2) { text-align: left; }
+  .matrix td.t { color: var(--gold); font-weight: 700; }
   .verbindung { position: absolute; left: 1vw; bottom: .6vw; font-size: .9vw; color: #6f8f83; }
 </style>
 </head>
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
   TV = Anzeige und Spiel-Logik. Gesteuert wird vom Handy der Spielleitung über die Sammlung
-  spiel/zustand/befehle. Nur der TV schreibt spiel/zustand. Testen am Mac: Leertaste = weiter.
+  spiel/zustand/befehle. Nur der TV schreibt spiel/zustand. Fernbedienung/Pfeiltasten: nur Kacheln der Startseite.
 */
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -107,7 +128,7 @@ async function start() {
     try { const q = await db.doc(`${PFAD}/quiz/${QUIZ_CODE}`).get(); if (q.exists) fragen = JSON.parse(q.data().fragen); }
     catch (e) { console.error(e); }
   }
-  Z.onSnapshot(s => { zustand = s.data() || {}; if (!bereit) { bereit = true; Z.set({ anzahl: fragen.length }, { merge: true }); } zeichnen(); });
+  Z.onSnapshot(s => { zustand = s.data() || {}; if (zustand.ansicht !== letzteAnsicht) { letzteAnsicht = zustand.ansicht; detail = null; } if (!bereit) { bereit = true; Z.set({ anzahl: fragen.length }, { merge: true }); } zeichnen(); });
   Z.collection("dabei").onSnapshot(s => { dabei = s.docs.map(d => d.data().name).filter(n => FM.gaeste.includes(n)); zeichnen(); });
   Z.collection("antworten").onSnapshot(s => {
     const jetzt = Date.now();
@@ -340,16 +361,8 @@ function zeichnen() {
   const kopf = links => `<div class="oben"><span>${esc(links)}</span><span>Friendsmas 2026</span></div>`;
   clearInterval(tick);
 
-  if (ansicht === "lobby" || ansicht === "pause") {
-    const q = qrcode(0, "M"); q.addData(FM.app); q.make();
-    b.innerHTML = `<div class="lobby"><div>
-        <div class="oben" style="margin-bottom:2vw"><span>${esc(FM.datum)}</span></div>
-        <h1>Friendsmas 2026</h1>
-        <p class="hinweis" style="font-size:2vw;margin-top:2vw">${ansicht === "pause" ? "Pause. Gleich geht es weiter." : "Handy raus, QR-Code scannen, Namen antippen."}</p>
-        <div class="chips">${FM.gaeste.map(g => `<span class="chip ${dabei.includes(g) ? "ja" : ""}">${esc(g)}</span>`).join("")}</div>
-      </div><div><div class="qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><div class="url">${esc(FM.app.replace("https://", ""))}</div></div></div>`;
-  }
-
+  if ((ansicht === "lobby" || ansicht === "pause") && detail) detailZeichnen(b, kopf);
+  else if (ansicht === "lobby" || ansicht === "pause") uebersichtZeichnen(b, ansicht === "pause");
   else if (ansicht === "quiz") {
     const f = fragen[(z.nr || 1) - 1];
     if (!fragen.length) {
@@ -470,7 +483,7 @@ function zeichnen() {
       ${s === 0 ? `<p class="hinweis">Gleich wird aufgedeckt, von hinten nach vorne.</p>` : ""}</div>`;
   }
   // «Steht noch an» unten, ausser während Quizfragen und Rangliste
-  const ruhig = ansicht === "rangliste" || ansicht === "wichteln" || (ansicht === "quiz" && ["frage", "aufloesung"].includes(z.phase));
+  const ruhig = ansicht === "lobby" || ansicht === "pause" || ansicht === "rangliste" || ansicht === "wichteln" || (ansicht === "quiz" && ["frage", "aufloesung"].includes(z.phase));
   const o = ruhig ? [] : offenListe();
   if (o.length) b.insertAdjacentHTML("beforeend", `<div class="offen"><b>Steht noch an</b>${o.map(t => `<span>${esc(t)}</span>`).join("")}</div>`);
 }
@@ -495,14 +508,130 @@ function offenListe() {
 // Jede Minute neu zeichnen (nächster Programmpunkt), nie während einer Quizfrage
 setInterval(() => { if (zustand.phase !== "frage" && bereit) zeichnen(); }, 60000);
 
-// Testen am Mac ohne Handy
+/* ---------- Startseite: Kacheln, Steuerung mit der Fernbedienung ---------- */
+let fokus = 0, detail = null, letzteAnsicht = null;
+const ARTEN = [["quiz", "Quiz"], ["challenge", "Challenges"], ["glas", "Glas"], ["fondue", "Fondue"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
+function qrSvg() { const q = qrcode(0, "M"); q.addData(FM.app); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+function punkteNachArt() {
+  const t = {}, add = (n, a, p) => { if (!FM.gaeste.includes(n)) return; t[n] = t[n] || { total: 0 }; t[n][a] = (t[n][a] || 0) + p; t[n].total += p; };
+  dabei.forEach(n => t[n] = t[n] || { total: 0 });
+  for (const l of log) if (l.art !== "quiz") add(l.name, l.art, l.punkte);
+  const q = summen("quiz");
+  if (Object.keys(q).length) for (const e of rangliste(q)) add(e.name, "quiz", QUIZ_PLATZ[e.platz - 1] ?? 1);
+  return t;
+}
+const zl = (t, extra = "") => `<div class="z ${extra}">${t}</div>`;
+const pkt = n => (n > 0 ? "+" : "") + n;
+function programmAb() {
+  const d = new Date(), jetzt = d.getHours() * 60 + d.getMinutes();
+  const mitZeit = FM.programm.filter(([t]) => /^\d\d:\d\d$/.test(t));
+  const i = mitZeit.findIndex(([t]) => +t.slice(0, 2) * 60 + +t.slice(3) > jetzt);
+  return i < 0 ? [] : mitZeit.slice(i);
+}
+function challengeRunden() {
+  const r = {};
+  for (const l of log.filter(l => l.art === "challenge")) { const k = l.id.split("_")[1]; (r[k] = r[k] || { titel: l.titel, at: l.at, liste: [] }).liste.push(l); }
+  return Object.values(r).sort((a, c) => a.at - c.at);
+}
+// Jede Kachel: [Schlüssel, Titel, Status, Kurz-Zeilen (HTML), Detail (HTML)]
+function kacheln() {
+  const z = zustand, P = FM.bierpong, nm = i => P[i].map(esc).join(" &amp; ");
+  const tab = punkteNachArt(), gesamt = rangliste(Object.fromEntries(Object.entries(tab).map(([n, v]) => [n, v.total])));
+  const quizR = rangliste(summen("quiz")), runden = challengeRunden(), deckel = rangliste(z.deckel || {});
+  const fond = {}; log.filter(l => l.art === "fondue").forEach(l => fond[l.name] = (fond[l.name] || 0) + 1);
+  const fondL = Object.entries(fond).sort((a, c) => c[1] - a[1]);
+  const nr = z.ansicht === "quiz" ? (z.phase === "frage" ? z.nr - 1 : z.nr || 0) : z.nr || 0;
+  const bpOffen = (z.bp || []).filter(x => x.s < 0).length;
+  const zeileP = (e, wert) => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${wert ?? e.wert}</span></div>`;
+  const partie = x => `<div class="partie">${[x.a, x.b].map((t, s) => `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`;
+  const prog = programmAb();
+  return [
+    ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
+      gesamt.filter(e => e.wert).slice(0, 4).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join(""),
+      `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+        ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
+      </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz: Punkte nach Quiz-Platz (1. = 10, 2. = 8, 3. = 6 …).</p>`],
+    ["programm", "Programm", prog.length ? "Als Nächstes " + prog[0][0] : "Ablauf",
+      (prog.length ? prog : FM.programm).slice(0, 4).map(([t, x]) => zl(`<b>${esc(t)}</b> ${esc(x)}`)).join(""),
+      `<h2>Ablauf</h2><div class="tabelle">${FM.programm.map(([t, x]) => `<div class="zeile" style="grid-template-columns:9vw 1fr"><span style="color:var(--gold)">${esc(t)}</span><span>${esc(x)}</span></div>`).join("")}</div>`],
+    ["quiz", "Quiz über uns", !fragen.length ? "Noch nicht geladen" : nr >= fragen.length ? "Fertig gespielt" : nr ? `Frage ${nr} von ${fragen.length}` : `${fragen.length} Fragen, kommt noch`,
+      quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
+      `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Quiz-Platz.</p>
+       <div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(QUIZ_PLATZ[e.platz - 1] ?? 1)}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`],
+    ["challenge", "Challenges", runden.length ? `${runden.length} gespielt` : "Kommen noch",
+      (runden.length ? runden.map(r => zl("✓ " + esc(r.titel))) : FM.challenges.slice(0, 4).map(c => zl(esc(c[0])))).slice(-4).join(""),
+      `<h2>Challenges</h2><div class="tabelle">${runden.map(r => {
+          const nachP = {}; r.liste.forEach(l => (nachP[l.punkte] = nachP[l.punkte] || []).push(l.name));
+          return `<div class="zeile" style="grid-template-columns:22vw 1fr"><span>${esc(r.titel)}</span><span class="klein" style="font-size:1.4vw">${Object.keys(nachP).sort((a, c) => c - a).map(p => `<b style="color:var(--gold)">+${p}</b> ${esc(nachP[p].join(", "))}`).join(" · ")}</span></div>`;
+        }).join("") || "<p>Noch keine Challenge gespielt.</p>"}</div>
+       <p class="hinweis" style="margin-top:1.4vw">Noch offen: ${FM.challenges.filter(c => !runden.some(r => r.titel === c[0])).map(c => esc(c[0])).join(", ") || "keine"}</p>`],
+    ["bierpong", "Bierpong", !z.bp ? "Noch nicht ausgelost" : bpOffen ? `${bpOffen} von ${z.bp.length} offen` : "Alle gespielt",
+      z.bp ? z.bp.map(x => zl(x.s < 0 ? `${nm(x.a)} – ${nm(x.b)}` : `<b>${nm(x.s ? x.b : x.a)}</b> gewann`)).join("") : P.slice(0, 3).map((_, i) => zl(nm(i))).join("") + zl("…"),
+      `<h2>Bierpong</h2><p class="hinweis">Jedes Paar spielt eine Partie, die zählt. Sieg: +${FM.punkte.bierpong} pro Person.</p>
+       ${z.bp ? `<div class="tabelle">${z.bp.map(partie).join("")}</div>` : `<div class="fondue">${P.map((_, i) => `<span>${nm(i)}</span>`).join("")}</div><p class="hinweis">Gegner werden ausgelost.</p>`}`],
+    ["flipcup", "Flipcup", !z.fc ? "Noch nicht ausgelost" : z.fc.s < 0 ? "Rot gegen Blau, offen" : `Team ${["Rot", "Blau"][z.fc.s]} gewann`,
+      z.fc ? z.fc.t.map((t, s) => zl(`<b>${["Rot", "Blau"][s]}</b> ${esc(t.m.join(", "))}`)).join("") : zl("Eine Runde, Team gegen Team") + zl(`Sieg +${FM.punkte.flipcup} pro Person`),
+      `<h2>Flipcup</h2><p class="hinweis">Eine Runde, Team gegen Team. Sieg: +${FM.punkte.flipcup} pro Person.</p>
+       ${z.fc ? `<div class="teams" style="grid-template-columns:1fr 1fr">${z.fc.t.map((t, s) => `<div class="teamkarte" style="background:${FARBEN[s][1]};${z.fc.s >= 0 && z.fc.s !== s ? "opacity:.35" : ""}">${z.fc.s === s ? `<span class="platz">1</span>` : ""}<h3>${FARBEN[s][0]}</h3><div>${t.m.map(esc).join(", ")}</div></div>`).join("")}</div>` : "<p>Die Teams werden auf Knopfdruck ausgelost.</p>"}`],
+    ["deckel", "Bierdeckel-Flip", z.deckelFertig ? "Ausgewertet" : deckel.length ? `Rekord ${deckel[0].wert}` : "Noch kein Versuch",
+      deckel.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Besten Versuch am Handy eintragen"),
+      `<h2>Bierdeckel-Flip</h2><p class="hinweis">${esc(FM.bierdeckel)}</p><div class="tabelle zwei" style="display:grid">${deckel.map(e => zeileP(e, `${e.wert} Deckel${z.deckelFertig && e.platz <= 3 ? " · +" + [3, 2, 1][e.platz - 1] : ""}`)).join("") || "<p>Noch kein Versuch eingetragen.</p>"}</div>`],
+    ["glas", "Schätzglas", z.glasErgebnis ? "Aufgelöst" : z.glasOffen ? `Offen · ${tipps.length} Tipps` : "Kommt noch",
+      z.glasErgebnis ? z.glasErgebnis.liste.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${esc(e.tipp)}</b>`)).join("") : zl(esc(z.glasFrage || "Wie viele sind im Glas?")),
+      `<h2>Schätzglas</h2><p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p>
+       ${z.glasErgebnis ? `<div class="loesung" style="font-size:5vw">${esc(z.glasErgebnis.loesung.toLocaleString("de-CH"))}</div><div class="tabelle">${z.glasErgebnis.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
+         : `<p style="font-size:2.2vw">${z.glasOffen ? `Tipps am Handy abgeben · ${tipps.length} getippt` : "Wird noch geöffnet."}</p>`}`],
+    ["fondue", "Fondue", fondL.length ? `${fondL.reduce((s, x) => s + x[1], 0)}× Brot verloren` : "Noch niemand",
+      fondL.slice(0, 3).map(([n, k]) => zl(`${esc(n)} <b>−${k}</b>`)).join("") || zl("Brot verloren: −1 Punkt"),
+      `<h2>Fondue</h2><p class="hinweis">Brot im Caquelon verloren: −1 Punkt</p><div class="fondue">${fondL.map(([n, k]) => `<span>${esc(n)}<b>−${k}</b></span>`).join("") || "<span>Noch niemand</span>"}</div>`],
+    ["wichteln", "Chaos-Wichteln", "Nach der Rangliste",
+      zl("Wanderpokal für den Champion") + zl("Rang = Würfel-Reihenfolge") + zl("Joker: Tresor, Extra-Wurf, Klau"),
+      `<h2>Chaos-Wichteln</h2><p class="hinweis">Der Champion bekommt den Wanderpokal. Wer in der Rangliste vorne liegt, würfelt zuerst.</p>
+       <div class="tabelle">${FM.joker.map(([t, wer, regel]) => `<div class="zeile" style="grid-template-columns:1fr"><span><b>${esc(t)}</b> · ${esc(wer)}<br><span class="klein">${esc(regel)}</span></span></div>`).join("")}</div>
+       <div class="fondue" style="margin-top:1.4vw">${FM.wichteln.map((t, i) => `<span style="font-size:1.4vw"><b style="color:var(--gold);margin:0 .5vw 0 0">${i + 1}</b>${esc(t)}</span>`).join("")}</div>`]
+  ];
+}
+function uebersichtZeichnen(b, pause) {
+  const k = kacheln(), prog = programmAb();
+  fokus = Math.min(fokus, k.length - 1);
+  b.innerHTML = `<div class="dash">
+    <div class="kopfzelle"><div class="oben" style="justify-content:flex-start;gap:2vw"><span>${esc(FM.datum)}</span><span>${dabei.length} von ${FM.gaeste.length} dabei</span></div>
+      <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
+      <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
+    <div class="qrzelle"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div>
+    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
+  </div>`;
+}
+function detailZeichnen(b, kopf) {
+  const k = kacheln().find(x => x[0] === detail);
+  if (!k) { detail = null; return zeichnen(); }
+  b.innerHTML = kopf(k[1]) + `<div class="eckqr"><div class="qr">${qrSvg()}</div></div><div class="detail">${k[4]}</div>
+    <p class="zurueckhinweis">Zurück-Taste: zur Übersicht</p>`;
+}
+function markieren() { document.querySelectorAll(".kachel").forEach((el, i) => el.classList.toggle("fokus", i === fokus)); }
+window.fmZurueck = () => { if (detail) { detail = null; zeichnen(); return true; } return false; };
 document.addEventListener("keydown", e => {
-  if (new URLSearchParams(location.search).has("app")) return;   // TV-App: Fernbedienung steuert nichts
-  const k = { " ": "weiter", ArrowRight: "weiter", ArrowLeft: "zurueck", "1": "lobby", "2": "quiz", "3": "challenge", "4": "extras", "5": "rangliste", "6": "turnier", t: "teams", u: "uhr" }[e.key];
-  if (!k) return; e.preventDefault();
-  if (["lobby", "quiz", "challenge", "extras", "rangliste", "turnier"].includes(k)) ausfuehren("ansicht", k); else ausfuehren(k);
+  const ans = zustand.ansicht || "lobby";
+  if (ans !== "lobby" && ans !== "pause") return;
+  if (detail) { if (["Escape", "Backspace", "Enter", "GoBack", "BrowserBack"].includes(e.key)) { e.preventDefault(); fmZurueck(); } return; }
+  const k = [...document.querySelectorAll(".kachel")];
+  if (!k.length) return;
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); detail = k[fokus].dataset.k; zeichnen(); return; }
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  const mitte = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const [x0, y0] = mitte(k[fokus]);
+  let best = -1, bestWert = Infinity;
+  k.forEach((el, i) => {
+    if (i === fokus) return;
+    const [x, y] = mitte(el), vor = (x - x0) * dir[0] + (y - y0) * dir[1];
+    if (vor <= 5) return;
+    const w = vor + 2 * Math.abs(dir[0] ? y - y0 : x - x0);
+    if (w < bestWert) { bestWert = w; best = i; }
+  });
+  if (best >= 0) { fokus = best; markieren(); }
 });
-
 start().catch(e => { console.error(e); $("buehne").innerHTML = `<div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Keine Verbindung. Prüf das WLAN.</p></div>`; setTimeout(() => location.reload(), 10000); });
 </script>
 </body>

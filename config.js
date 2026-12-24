@@ -50,10 +50,10 @@ window.FM = {
   ],
   app: "https://jnhbr.github.io/friendsmas/",
   leitung: ["Jan", "Rachel"],   // sehen im Handy die Spielleitung
-  // Mitbringen: wählen die Gäste in der Umfrage (Schlüssel, Text, Plätze). Jan und Rachel machen das Fondue.
+  // Mitbringen: wählen die Gäste in der Umfrage (Schlüssel, Text, Plätze).
+  // Jan und Rachel machen Fondue, Vorspeise und Dessert. Sind alle Plätze vergeben, bringt man nichts («nichts»).
   mitbringen: [
-    ["vorspeise", "Vorspeise", 2],
-    ["dessert", "Dessert", 2],
+    ["apero", "Apéro mit Dip", 2],
     ["rotwein", "Rotwein", 2],
     ["weisswein", "Weisswein", 2],
     ["bier", "Bier", 2],
@@ -81,7 +81,7 @@ window.fmMengen = function (liste) {
   }
   const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
   const wer = k => liste.filter(a => a.bringt === k).map(a => a.name);
-  const plaetze = Object.fromEntries(FM.mitbringen.map(([k, , n]) => [k, n]));
+  const plaetze = Object.fromEntries(FM.mitbringen.map(([k, , n]) => [k, n]).concat([["nichts", 1]]));
   const teilen = (total, k) => Math.ceil(total / plaetze[k]);   // immer durch die Anzahl Plätze
   const drinks = em * 2;
   const gesamt = {
@@ -91,8 +91,8 @@ window.fmMengen = function (liste) {
     em: drinks + " Espresso Martini"
   };
   const proPerson = {
-    vorspeise: `Vorspeise für ca. ${teilen(FM.gaeste.length, "vorspeise")} Personen`,
-    dessert: `Dessert für ca. ${teilen(FM.gaeste.length, "dessert")} Personen`,
+    apero: `Apéro mit Dip für ca. ${teilen(FM.gaeste.length, "apero")} Personen`,
+    nichts: "Nichts, es ist schon alles verteilt. Komm einfach mit deinem Wichtelgeschenk.",
     rotwein: fl(teilen(Math.ceil(rot * 2 / 3), "rotwein")) + " Rotwein",
     weisswein: fl(teilen(Math.ceil(weiss * 2 / 3), "weisswein")) + " Weisswein",
     bier: (n => `${n} Bier (z. B. ${Math.ceil(n / 6)} Sixpack${Math.ceil(n / 6) === 1 ? "" : "s"})`)(teilen(bier * 4, "bier")),

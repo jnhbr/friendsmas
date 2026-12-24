@@ -201,7 +201,7 @@
 
   <section id="bringSek">
     <h2>Was bringst du mit?</h2>
-    <p class="hinweis">Jan und Rachel machen das Fondue und sorgen für Eis, Alkoholfreies und Knabberzeug. Wähl eins aus. Wie viel du bringen musst, rechnet die App aus allen Antworten aus und zeigt es dir danach im Menü.</p>
+    <p class="hinweis">Jan und Rachel machen Fondue, Vorspeise und Dessert und sorgen für Eis und Alkoholfreies. Wähl eins aus. Wie viel du bringen musst, rechnet die App aus allen Antworten aus und zeigt es dir danach im Menü.</p>
     <div class="bring" id="bringliste"></div>
     <label class="haken"><input type="checkbox" id="caquelon"><span>Ich kann zusätzlich ein Caquelon mit Rechaud mitbringen <span class="klein" id="caqFrei"></span></span></label>
   </section>
@@ -276,7 +276,7 @@
 </div>
 </main>
 
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -323,7 +323,7 @@ async function nameGewaehlt(name) {
 }
 
 /* ---------- 2. Umfrage ---------- */
-const BEISPIEL = ["z. B. Wie viele Fussballshirts habe ich?", "z. B. Was habe ich als Kind gesammelt?"];
+const BEISPIEL = ["z. B. Wie viele Paar Schuhe habe ich?", "z. B. Was habe ich als Kind gesammelt?"];
 for (let i = 0; i < 2; i++) {
   const d = document.createElement("div");
   d.className = "frage";
@@ -348,7 +348,7 @@ for (let i = 0; i < 2; i++) {
     <div id="ts${i}" hidden>
       <label class="feld" for="n${i}">Richtige Zahl</label>
       <div class="zahl">
-        <input type="text" id="n${i}" inputmode="decimal" placeholder="z. B. 14" maxlength="15">
+        <input type="text" id="n${i}" inputmode="decimal" placeholder="z. B. 9" maxlength="15">
         <input type="text" id="e${i}" maxlength="20" placeholder="Einheit (freiwillig)">
       </div>
     </div>`;
@@ -394,7 +394,7 @@ function lesen() {
   else {
     const br = wert("bringt");
     if (!br) return "Wähl aus, was du mitbringst.";
-    const platz = FM.mitbringen.find(m => m[0] === br)[2];
+    const platz = br === "nichts" ? Infinity : FM.mitbringen.find(m => m[0] === br)[2];
     if (alle.filter(a => a.name !== ich && a.bringt === br).length >= platz) return "Das ist inzwischen vergeben. Wähl bitte etwas anderes.";
     d.bringt = br; d.caquelon = $("caquelon").checked ? "ja" : "nein";
   }
@@ -464,7 +464,7 @@ $("programm").innerHTML = FM.programm.map(([z, t]) => `<li><span class="zeit">${
 $("wichteln").innerHTML = FM.wichteln.map((t, i) => `<li><span class="w">${i + 1}</span><span>${esc(t)}</span></li>`).join("");
 $("aendern").addEventListener("click", () => umfrageZeigen("aendern"));
 const WEIN = { rot: "Rotwein", weiss: "Weisswein", beides: "Rot und Weiss", kein: "kein Wein" };
-const BRINGT = Object.fromEntries(FM.mitbringen.map(([k, t]) => [k, t]).concat([["fondue", "Fondue"]]));
+const BRINGT = Object.fromEntries(FM.mitbringen.map(([k, t]) => [k, t]).concat([["fondue", "Fondue"], ["nichts", "nichts"]]));
 let alle = [], alleAbo = null;   // alle Umfrage-Antworten, live
 
 function alleBeobachten() {
@@ -484,6 +484,9 @@ function bringlisteZeichnen() {
     return `<input type="radio" name="bringt" id="br-${k}" value="${k}" ${gew === k ? "checked" : ""} ${voll ? "disabled" : ""}>` +
       `<label for="br-${k}">${esc(t)}<small>${voll ? "schon vergeben" : frei <= 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}</small></label>`;
   }).join("");
+  // Alles vergeben: dann bringt man nichts
+  const offen = FM.mitbringen.some(([k, , n]) => andere.filter(a => a.bringt === k).length < n);
+  if (!offen || gew === "nichts") $("bringliste").innerHTML += `<input type="radio" name="bringt" id="br-nichts" value="nichts" ${gew === "nichts" || !offen ? "checked" : ""}><label for="br-nichts" style="grid-column:1/-1">Nichts<small>Es ist schon alles verteilt, danke!</small></label>`;
   const caq = andere.filter(a => a.caquelon === "ja").length, cb = $("caquelon");
   cb.disabled = caq >= FM.caquelons && !cb.checked;
   $("caqFrei").textContent = caq >= FM.caquelons ? "(schon genug, danke)" : `(${FM.caquelons - caq} gesucht)`;
@@ -493,14 +496,15 @@ function mitbringZeigen() {
   $("mitbringKarte").hidden = !meinDoc;
   if (!meinDoc) return;
   const caq = meinDoc.caquelon === "ja" ? "<br>Dazu dein Caquelon mit Rechaud und Brennpaste." : "";
-  if (istLeitung()) { $("mitbringText").innerHTML = "Ihr macht das Fondue und sorgt für Eis, Alkoholfreies und Knabberzeug."; return; }
+  if (istLeitung()) { $("mitbringText").innerHTML = "Ihr macht Fondue, Vorspeise (Rachel) und Dessert (Rachel) und sorgt für Eis und Alkoholfreies."; return; }
+  if (meinDoc.bringt === "nichts") { $("mitbringText").innerHTML = "Nichts, es ist schon alles verteilt. Komm einfach mit deinem Wichtelgeschenk." + caq; return; }
   if (!meinDoc.bringt) {
     $("mitbringText").innerHTML = `Du hast noch nicht gewählt. <button type="button" class="zweit" style="margin-top:10px" onclick="umfrageZeigen('aendern')">Jetzt wählen</button>`;
     return;
   }
   const m = fmMengen(alle), k = meinDoc.bringt, mit = m.wer(k).filter(n => n !== ich);
   let h = `<b>${esc(m.proPerson[k])}</b>`;
-  const essen = k === "vorspeise" || k === "dessert";
+  const essen = k === "apero";
   if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))}` + (essen ? ": Sprecht euch ab, damit es nicht zweimal das Gleiche gibt." : " (ihr bringt beide gleich viel).");
   else if (m.plaetze[k] > 1) h += `<br>Eine zweite Person kommt noch dazu.`;
   if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;

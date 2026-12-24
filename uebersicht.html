@@ -19,7 +19,14 @@
   table { width: 100%; border-collapse: collapse; }
   td, th { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--linie); vertical-align: top; }
   th { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--grau); font-weight: 600; }
-  td.z { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.z, th.z { text-align: right; font-variant-numeric: tabular-nums; }
+  td { overflow-wrap: anywhere; }
+  section { overflow-x: auto; }
+  @media (max-width: 520px) {
+    td, th { padding: 7px 3px; font-size: 15px; }
+    th { font-size: 11px; letter-spacing: .05em; }
+    h1 { font-size: 30px; }
+  }
   tr:last-child td { border-bottom: 0; }
   .fehlt { color: var(--rot); }
   .klein { font-size: 14px; color: var(--grau); margin: 10px 0 0; }
@@ -52,7 +59,7 @@
       <thead><tr><th>Was</th><th>Wer</th><th class="z">Je Person</th></tr></thead>
       <tbody id="bringen"></tbody>
     </table>
-    <p class="klein">Jan und Rachel: Fondue, Eis, Alkoholfreies, Knabberzeug.</p>
+    <p class="klein">Jan und Rachel: Fondue, Vorspeise und Dessert (Rachel), Eis, Alkoholfreies.</p>
   </section>
   <section>
     <h2>Pro Person</h2>
@@ -63,13 +70,13 @@
     <p class="klein">Die Quiz-Fragen sind verschlüsselt und erscheinen hier nicht.</p>
   </section>
 </main>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>
 const $ = id => document.getElementById(id);
 const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
 const WEIN = { rot: "Rot", weiss: "Weiss", beides: "Beides", kein: "–" };
 const JN = { ja: "Ja", nein: "–" };
-const BR = Object.fromEntries(FM.mitbringen.map(([k, t]) => [k, t]).concat([["fondue", "Fondue"]]));
+const BR = Object.fromEntries(FM.mitbringen.map(([k, t]) => [k, t]).concat([["fondue", "Fondue"], ["nichts", "nichts"]]));
 // Annahmen für die Mengen
 const FLASCHEN_PRO_WEINTRINKER = 2 / 3, BIER_PRO_PERSON = 4, EM_PRO_PERSON = 2;
 
