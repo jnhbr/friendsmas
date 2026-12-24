@@ -101,7 +101,7 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -220,18 +220,13 @@ async function ausfuehren(a, w) {
       return setze({ fc: { t: [{ m: leute.slice(0, h) }, { m: leute.slice(h) }], s: -1 }, ansicht: "turnier", phase: "lobby" });
     }
     case "deckel": {
-      if (z.deckelFertig || !w || !FM.gaeste.includes(w.name)) return;
-      const d = { ...(z.deckel || {}) }, n = Math.round(+w.n);
-      if (!(n >= 0)) delete d[w.name]; else d[w.name] = Math.min(n, 999);
+      if (!w || !FM.gaeste.includes(w.name)) return;
+      const d = { ...(z.deckel || {}) }, n = Math.round(+w.n), id = `deckel_${fmId(w.name)}`;
+      if (!(n >= 0 && n <= 3)) delete d[w.name]; else d[w.name] = n;
+      if (n >= 1 && n <= 3) await logSetzen(id, { art: "deckel", name: w.name, punkte: n, titel: "Bierdeckel-Flip" });
+      else await Z.collection("log").doc(id).delete();
       return Z.update({ deckel: d });
     }
-    case "deckelWerten": {
-      const l = rangliste(z.deckel || {}).filter(e => e.wert > 0);
-      await logLoeschen("deckel_");
-      await Promise.all(l.filter(e => e.platz <= 3).map(e => logSetzen(`deckel_${fmId(e.name)}`, { art: "deckel", name: e.name, punkte: [3, 2, 1][e.platz - 1], titel: "Bierdeckel-Flip" })));
-      return setze({ deckelFertig: true, ansicht: "turnier", phase: "lobby" });
-    }
-    case "deckelAuf": await logLoeschen("deckel_"); return setze({ deckelFertig: false });
     case "fcSieger": {
       if (!z.fc) return;
       await logLoeschen("fc_");
@@ -437,9 +432,8 @@ function zeichnen() {
             `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`).join("")}</div>`
           : `<div class="fondue">${P.map((_, i) => `<span>${nm(i)}</span>`).join("")}</div><p class="hinweis">Die Gegner werden gleich ausgelost.</p>`}
         <h2 style="margin-top:2.4vw">Bierdeckel-Flip</h2>
-        <p class="hinweis">Besten Versuch am Handy eintragen. ${z.deckelFertig ? "Ausgewertet." : "Am Schluss: +3, +2, +1."}</p>
-        ${(dl => dl.length ? `<div class="tabelle">${dl.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert} Deckel${z.deckelFertig && e.platz <= 3 ? ` · +${[3, 2, 1][e.platz - 1]}` : ""}</span></div>`).join("")}</div>`
-          : `<p style="font-size:2vw">Noch kein Versuch eingetragen.</p>`)(rangliste(z.deckel || {}).slice(0, 5))}
+        <p class="hinweis">1, 2, 3 Deckel übereinander. Punkte (0–3) am Handy antippen.</p>
+        ${deckelStufen(1.7)}
       </div>
       <div><h2>Flipcup</h2><p class="hinweis">Eine Runde, Team gegen Team. Sieg: +${FM.punkte.flipcup} pro Person.</p>
         ${fc ? `<div class="teams" style="grid-template-columns:1fr 1fr;margin-top:1vw">${fc.t.map((t, s) => `<div class="teamkarte" style="background:${FARBEN[s][1]};${fc.s >= 0 && fc.s !== s ? "opacity:.35" : ""}">
@@ -492,15 +486,19 @@ function offenListe() {
   else z.bp.filter(x => x.s < 0).forEach(x => o.push(`Bierpong: ${P[x.a].join(" & ")} gegen ${P[x.b].join(" & ")}`));
   if (!z.fc) o.push("Flipcup: Team gegen Team");
   else if (z.fc.s < 0) o.push("Flipcup: Rot gegen Blau");
-  if (!z.deckelFertig) {
-    const r = rangliste(z.deckel || {})[0];
-    o.push(r ? `Bierdeckel-Flip: Rekord ${r.wert} (${r.name})` : "Bierdeckel-Flip: Versuch am Handy eintragen");
-  }
+  const dOffen = FM.gaeste.filter(n => (z.deckel || {})[n] === undefined).length;
+  if (dOffen) o.push(`Bierdeckel-Flip: ${dOffen} noch ohne Eintrag`);
   if (fragen.length && (z.nr || 0) < fragen.length) o.push(`Quiz über uns: ${fragen.length - (z.nr || 0)} Fragen`);
   return o;
 }
 // Jede Minute neu zeichnen (nächster Programmpunkt), nie während einer Quizfrage
 setInterval(() => { if (zustand.phase !== "frage" && bereit) zeichnen(); }, 60000);
+
+function deckelStufen(gr) {
+  const d = zustand.deckel || {}, offen = FM.gaeste.filter(n => d[n] === undefined);
+  return `<div class="tabelle">${[3, 2, 1, 0].map(st => `<div class="zeile" style="grid-template-columns:11vw 1fr;font-size:${gr}vw"><span style="color:var(--gold)">${st} ${st === 1 ? "Punkt" : "Punkte"}</span><span>${esc(Object.keys(d).filter(n => d[n] === st).join(", ") || "–")}</span></div>`).join("")}</div>
+    ${offen.length && offen.length < FM.gaeste.length ? `<p class="hinweis" style="font-size:1.3vw;margin-top:.8vw">Noch offen: ${esc(offen.join(", "))}</p>` : ""}`;
+}
 
 /* ---------- Startseite: Kacheln, Steuerung mit der Fernbedienung ---------- */
 let fokus = 0, detail = null, letzteAnsicht = null;
@@ -565,9 +563,9 @@ function kacheln() {
       z.fc ? z.fc.t.map((t, s) => zl(`<b>${["Rot", "Blau"][s]}</b> ${esc(t.m.join(", "))}`)).join("") : zl("Eine Runde, Team gegen Team") + zl(`Sieg +${FM.punkte.flipcup} pro Person`),
       `<h2>Flipcup</h2><p class="hinweis">Eine Runde, Team gegen Team. Sieg: +${FM.punkte.flipcup} pro Person.</p>
        ${z.fc ? `<div class="teams" style="grid-template-columns:1fr 1fr">${z.fc.t.map((t, s) => `<div class="teamkarte" style="background:${FARBEN[s][1]};${z.fc.s >= 0 && z.fc.s !== s ? "opacity:.35" : ""}">${z.fc.s === s ? `<span class="platz">1</span>` : ""}<h3>${FARBEN[s][0]}</h3><div>${t.m.map(esc).join(", ")}</div></div>`).join("")}</div>` : "<p>Die Teams werden auf Knopfdruck ausgelost.</p>"}`],
-    ["deckel", "Bierdeckel-Flip", z.deckelFertig ? "Ausgewertet" : deckel.length ? `Rekord ${deckel[0].wert}` : "Noch kein Versuch",
-      deckel.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Besten Versuch am Handy eintragen"),
-      `<h2>Bierdeckel-Flip</h2><p class="hinweis">${esc(FM.bierdeckel)}</p><div class="tabelle zwei" style="display:grid">${deckel.map(e => zeileP(e, `${e.wert} Deckel${z.deckelFertig && e.platz <= 3 ? " · +" + [3, 2, 1][e.platz - 1] : ""}`)).join("") || "<p>Noch kein Versuch eingetragen.</p>"}</div>`],
+    ["deckel", "Bierdeckel-Flip", `${deckel.length} von ${FM.gaeste.length} eingetragen`,
+      [3, 2, 1, 0].map(st => { const n = deckel.filter(e => e.wert === st).map(e => e.name); return n.length ? zl(`<b>${st} P.</b> ${esc(n.join(", "))}`) : ""; }).join("") || zl("1, 2, 3 Deckel übereinander: Punkte am Handy antippen"),
+      `<h2>Bierdeckel-Flip</h2><p class="hinweis">${esc(FM.bierdeckel)}</p>${deckelStufen(2)}`],
     ["glas", "Schätzglas", z.glasErgebnis ? "Aufgelöst" : z.glasOffen ? `Offen · ${tipps.length} Tipps` : "Kommt noch",
       z.glasErgebnis ? z.glasErgebnis.liste.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${esc(e.tipp)}</b>`)).join("") : zl(esc(z.glasFrage || "Wie viele sind im Glas?")),
       `<h2>Schätzglas</h2><p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p>

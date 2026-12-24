@@ -276,7 +276,7 @@
 </div>
 </main>
 
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -532,28 +532,21 @@ function spieleZeigen() {
 /* Bierdeckel-Flip: eigenen besten Versuch eintragen (im Menü und im Spiel) */
 function deckelZeichnen() {
   const z = zustand || {}, mein = (z.deckel || {})[ich];
-  const html = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${mein !== undefined ? `: dein bester Versuch ${mein} Deckel` : ""}</p>` +
-    (z.deckelFertig ? `<p class="klein">Ausgewertet, siehe Fernseher.</p>` :
-    `<p class="klein" style="margin:0 0 6px">${esc(FM.bierdeckel)}</p>
-     <div class="schaetzen" style="margin-top:0"><input type="text" inputmode="numeric" class="deckelZahl" placeholder="Gefangene Deckel"><button type="button" class="haupt deckelSenden">Eintragen</button></div>`);
+  const html = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${mein !== undefined ? `: ${mein} ${mein === 1 ? "Punkt" : "Punkte"} eingetragen` : ""}</p>
+    <p class="klein" style="margin:0 0 8px">${esc(FM.bierdeckel)}</p>
+    <p class="klein" style="margin:0 0 6px">Deine Punkte antippen:</p>
+    <div class="wahl">${[0, 1, 2, 3].map(st => `<button type="button" class="zweit deckelStufe" data-st="${st}" style="flex:1;min-width:0;padding:12px 0;font-size:20px;font-weight:700;${mein === st ? "background:var(--tanne);color:#fff;border-color:var(--tanne)" : ""}">${st}</button>`).join("")}</div>`;
   for (const [id, sek] of [["deckelMenu", null], ["deckelSpiel", "sek"]]) {
     const el = $(id); if (!el) continue;
     if (sek) el.hidden = !ich;
-    const fokus = el.contains(document.activeElement);
-    if (el.dataset.html === html || fokus) continue;
+    if (el.dataset.html === html) continue;
     el.dataset.html = html;
     el.innerHTML = sek ? `<h2 style="margin-bottom:0">Nebenspiel</h2>` + html : html;
-    const knopf = el.querySelector(".deckelSenden");
-    if (knopf) {
-      const feld = el.querySelector(".deckelZahl");
-      knopf.addEventListener("click", () => {
-        const n = zahlLesen(feld.value);
-        if (!feld.value.trim() || !Number.isInteger(n) || n < 0 || n > 999) { feld.focus(); return; }
-        if (mein !== undefined && n < mein && !confirm(`Dein bester Versuch ist ${mein}. Trotzdem ${n} eintragen?`)) return;
-        feld.blur(); befehl("deckel", { name: ich, n });
-      });
-      feld.addEventListener("keydown", e => { if (e.key === "Enter") knopf.click(); });
-    }
+    el.querySelectorAll(".deckelStufe").forEach(b => b.addEventListener("click", () => {
+      const st = +b.dataset.st;
+      if (mein !== undefined && st < mein && !confirm(`Du hast schon ${mein} Punkte. Wirklich auf ${st} ändern?`)) return;
+      befehl("deckel", { name: ich, n: st });
+    }));
   }
 }
 
@@ -766,9 +759,7 @@ function leitungZeichnen() {
     const dk = Object.entries(z.deckel || {}).sort((a, c) => c[1] - a[1]);
     h += `<p class="klein" style="margin:14px 0 4px"><b>Bierdeckel-Flip</b> · tragen alle selbst ein · ${dk.length} Einträge</p>
       <p class="klein" style="margin:0 0 6px">${dk.map(([n, v]) => `${esc(n)} ${v}`).join(" · ") || "noch keine"}</p>
-      ${z.deckelFertig ? `<div class="reihe"><button type="button" class="kn" data-b="deckelAuf">Wieder öffnen</button></div>`
-        : `<div class="reihe"><select id="lDeckelName">${FM.gaeste.map(n => `<option>${esc(n)}</option>`).join("")}</select><input id="lDeckelZahl" inputmode="numeric" placeholder="Deckel (leer = löschen)" style="max-width:150px"><button type="button" class="kn" data-b="deckelKorr">Korrigieren</button></div>
-           <button type="button" class="gross-kn" data-b="deckelWerten" ${dk.length ? "" : "disabled"}>Bierdeckel auswerten (+3/2/1)</button>`}`;
+      <div class="reihe"><select id="lDeckelName">${FM.gaeste.map(n => `<option>${esc(n)}</option>`).join("")}</select><select id="lDeckelZahl"><option value="">löschen</option><option>0</option><option>1</option><option>2</option><option>3</option></select><button type="button" class="kn" data-b="deckelKorr">Korrigieren</button></div>`;
   }
   if (ans === "rangliste") {
     const st = z.enthuellt || 0;
@@ -783,7 +774,6 @@ function leitungZeichnen() {
     const a = b.dataset.b;
     if (a === "glasAuf") return befehl(a, $("lGlasFrage").value.trim());
     if (a === "deckelKorr") { const roh = $("lDeckelZahl").value.trim(); return befehl("deckel", { name: $("lDeckelName").value, n: roh === "" ? -1 : zahlLesen(roh) }); }
-    if (a === "deckelWerten" && !confirm("Bierdeckel jetzt auswerten? Danach kann niemand mehr eintragen.")) return;
     if (a === "glasWerten") { const v = zahlLesen($("lGlasLoesung").value); if (!$("lGlasLoesung").value.trim() || !isFinite(v)) return; return befehl(a, v); }
     if (a === "teams" && z.teams && !z.chFertig && !confirm("Neue Teams ziehen? Die aktuellen Teams haben noch keine Punkte.")) return;
     if (a === "bpLosen" && z.bp && !confirm("Bierpong neu auslosen? Bisherige Resultate werden gelöscht.")) return;

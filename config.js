@@ -61,8 +61,8 @@ window.FM = {
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
   bierpong: [["Jan", "Rachel"], ["Linus", "Leonie"], ["Noel", "Vanessa"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Marcel", "Patricia"]],
   punkte: { bierpong: 3, flipcup: 3 },
-  // Bierdeckel-Flip: jede Person trägt ihren besten Versuch selbst am Handy ein, am Schluss 3/2/1 Punkte
-  bierdeckel: "Stapel Bierdeckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand in der Luft fangen. Nur wenn alle gefangen sind, zählt der Stapel. 3 Versuche, der beste zählt.",
+  // Bierdeckel-Flip in 3 Stufen: jede Person trägt die höchste geschaffte Stufe selbst ein, Punkte = Stufe (sofort)
+  bierdeckel: "Bierdeckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand in der Luft fangen. Stufe 1: ein Deckel, Stufe 2: zwei übereinander, Stufe 3: drei übereinander. Pro Stufe 3 Versuche. Höchste geschaffte Stufe = Punkte (0 bis 3).",
   // Öffentlicher Schlüssel (RSA-OAEP, SHA-256). Der private liegt nur in ~/.friendsmas/privat.pem.
   schluessel: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQH1uEUU2tWdDfUdCYUia+bQ3kF4nl5SAJzOdt+jtnDKiBIRIgzgFVlrOzOKEQjl65ajreM2kyfoWxSJrZHCjNGT9aeJOX1q7MFH6j9Nf5YLEMKWjYHgEdbGPYz0vIkkP7470XigD47eOXqCUlVhaKla07XFWFkgfpdb/8DbxNh8RnHB5upneoUbJZIH7lkI8qSuCVRpiK8Z8b3TBOkCUJhUbmmQ0PVhrmNXM5tmhy/uay+4M20dUlqxRw5oyA21mWg7O4YPeUOW/lVpwXGdzY7RfiDI8Aet1tSFuTof7h3S0rLTm5DZ4n3/heW9G1Swds/v/aAbYdlT97UPH6bgWwIDAQAB"
 };
