@@ -17,11 +17,11 @@ Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 
 ## Spiel am Abend
 Nur der TV schreibt `spiel/zustand`. Die Spielleitung schickt Befehle in `spiel/zustand/befehle`, der TV führt sie aus.
-Ansichten: Start (QR-Code), Quiz, Challenge (Teams, Timer, Plätze 4/3/2/1), Glas & Fondue (Schätzglas 3/2/1, Fondue −1),
+Ansichten: Start (QR-Code), Quiz, Challenge (Teams, Timer, Plätze 4/3/2/1), Schätzglas (3/2/1),
 Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip: alle tragen den besten Versuch selbst ein, Auswertung 3/2/1), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal, Würfel-Reihenfolge nach Rang, Joker `FM.joker`), Pause.
 In der TV-App (`?app=1`) steuert die Fernbedienung nichts.
 Unten zeigt der TV immer «Steht noch an» (nächster Programmpunkt, offene Bierpong-Partien, Flipcup, Schätzglas, Quiz).
-Das Quiz zählt über die Platzierung (10/8/6/5/4/3/2/1) in die Rangliste. Am Mac testen: `tv.html#code`, Tasten 1–6, Leertaste.
+Quiz: richtig = 2 P., Schätzfrage 3/2/1 für die nächsten Tipps, Tempo zählt nicht. Das Quiz zählt über die Platzierung (10/8/6/5/4/3/2/1) in die Rangliste. Am Mac testen: `tv.html#code`, Tasten 1–6, Leertaste.
 
 ## Daten
 Firestore im Projekt **meine-r** unter `friendsmas/2026/…` (antworten, quiz/<code>, spiel/zustand + Unter-Sammlungen).

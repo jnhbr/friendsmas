@@ -271,15 +271,14 @@ async function auswerten() {
     const ergebnis = {};
     if (f.typ === "schaetzen") {
       const l = liste.map(([id, a]) => ({ id, name: a.name, tipp: a.zahl, diff: Math.abs(a.zahl - f.zahl) })).sort((a, b) => a.diff - b.diff);
-      const PKT = [1000, 800, 600, 400, 200];
+      const PKT = [3, 2, 1];   // nächster Tipp 3, dann 2 und 1 (Zeit zählt nicht)
       l.forEach((e, i) => {
         e.platz = i && l[i - 1].diff === e.diff ? l[i - 1].platz : i + 1;
-        ergebnis[e.id] = { punkte: e.diff === 0 ? 1000 : (PKT[e.platz - 1] || 0), tipp: e.tipp, name: e.name };
+        ergebnis[e.id] = { punkte: PKT[e.platz - 1] || 0, tipp: e.tipp, name: e.name };
       });
     } else {
       for (const [id, a] of liste) {
-        const t = Math.max(0, (ankunft[nr + "_" + id] || Date.now()) - zustand.start);
-        ergebnis[id] = { punkte: a.wahl === f.richtig ? 500 + Math.round(500 * Math.max(0, 1 - t / dauer)) : 0, wahl: a.wahl, name: a.name };
+        ergebnis[id] = { punkte: a.wahl === f.richtig ? 2 : 0, wahl: a.wahl, name: a.name };   // richtig = 2, Tempo zählt nicht
       }
     }
     await Promise.all(Object.entries(ergebnis).map(([id, e]) => logSetzen(`quiz_${nr}_${id}`, { art: "quiz", name: e.name, punkte: e.punkte, titel: "Quiz " + nr })));
@@ -396,7 +395,7 @@ function zeichnen() {
       b.innerHTML = kopf(`Quiz · nach Frage ${z.nr} von ${fragen.length}`) + `<div class="mitte"><h2>Zwischenstand Quiz</h2>
         <div class="tabelle">${l.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`).join("")}</div></div>`;
     } else {
-      b.innerHTML = kopf("Quiz") + `<div class="mitte"><h1 style="font-size:5vw">Quiz über uns</h1><p class="hinweis" style="font-size:2.2vw;margin-top:1.4vw">${fragen.length} Fragen von euch. Antworten am Handy, schnell sein lohnt sich.<br>Bei Schätzfragen gewinnt, wer am nächsten liegt. Bei der eigenen Frage setzt man aus.</p>
+      b.innerHTML = kopf("Quiz") + `<div class="mitte"><h1 style="font-size:5vw">Quiz über uns</h1><p class="hinweis" style="font-size:2.2vw;margin-top:1.4vw">${fragen.length} Fragen von euch. Antworten am Handy, Zeit zum Überlegen gibt es genug.<br>Richtige Antwort: 2 Punkte. Schätzfrage: Die drei nächsten Tipps bekommen 3, 2 und 1 Punkt. Bei der eigenen Frage setzt man aus.</p>
         ${(z.nr || 0) ? `<p class="hinweis">Weiter bei Frage ${z.nr + 1}.</p>` : ""}</div>`;
     }
   }
