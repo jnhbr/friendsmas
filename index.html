@@ -321,8 +321,8 @@
 </div>
 </main>
 
-<script src="config.js?v=51"></script>
-<script src="musik.js?v=51"></script>
+<script src="config.js?v=52"></script>
+<script src="musik.js?v=52"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -374,6 +374,7 @@ async function nameGewaehlt(name) {
   text.textContent = "Lädt …";
   spielBeobachten();
   alleBeobachten();
+  dabeiMelden();
   if (meinDoc) menuZeigen(); else umfrageZeigen("neu");
 }
 
@@ -696,13 +697,19 @@ const LIVE = ["lobby", "frage", "aufloesung", "zwischenstand", "challenge", "ran
 let spielAbo = null, letztePhase = null, gewaehlt = {}, glasGesendet = null;
 
 let zustandJson = "";
+// «Dabei» melden: beim Öffnen der App, beim Zurückkommen und alle 2 Minuten (falls die Liste geleert wurde)
+function dabeiMelden() {
+  if (!db || !ich) return;
+  db.doc(`${PFAD}/spiel/zustand/dabei/${fmId(ich)}`).set({ name: ich, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(console.error);
+}
+setInterval(() => { if (!document.hidden) dabeiMelden(); }, 120000);
 function spielBeobachten() {
   if (spielAbo) spielAbo();
   spielAbo = db.doc(`${PFAD}/spiel/zustand`).onSnapshot(zustandNeu, e => console.error(e));
 }
 // Verbindung wach halten: iOS lässt die Live-Verbindung im Hintergrund manchmal einschlafen.
 // Beim Zurückkommen neu verbinden und alle 10 s beim Server nachfragen, ob sich etwas geändert hat.
-document.addEventListener("visibilitychange", () => { if (!document.hidden && db && ich) { spielBeobachten(); zustandAbgleichen(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && db && ich) { spielBeobachten(); zustandAbgleichen(); dabeiMelden(); } });
 async function zustandAbgleichen() {
   if (!db || document.hidden) return;
   try { const s = await db.doc(`${PFAD}/spiel/zustand`).get({ source: "server" }); if (JSON.stringify(s.data() || null) !== zustandJson) zustandNeu(s); } catch (e) { /* offline */ }
@@ -739,7 +746,7 @@ function spielZeigen() {
   if (!ich) return;
   if ($("vSpiel").hidden) {
     zeige("vSpiel");
-    db.doc(`${PFAD}/spiel/zustand/dabei/${fmId(ich)}`).set({ name: ich, at: firebase.firestore.FieldValue.serverTimestamp() }).catch(console.error);
+    dabeiMelden();
   }
   const z = zustand || {};
   const box = $("spielInhalt");
