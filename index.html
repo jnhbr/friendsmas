@@ -325,8 +325,8 @@
 </div>
 </main>
 
-<script src="config.js?v=55"></script>
-<script src="musik.js?v=55"></script>
+<script src="config.js?v=56"></script>
+<script src="musik.js?v=56"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -928,7 +928,7 @@ function leitungZeichnen() {
     h += `<p class="klein">Frage ${nr} von ${n}${z.phase === "frage" ? (z.zu ? " · Zeit ist um, Antworten zu" : !z.dauer ? " · offen ohne Zeitlimit" : " · läuft") : ""}</p>
       <button type="button" class="gross-kn" data-b="weiter" ${n ? "" : "disabled"}>${label}</button>
       ${z.phase === "frage" && z.zu ? `<div class="reihe"><button type="button" class="kn" data-b="frageOeffnen">Nochmals öffnen (ohne Zeitlimit)</button><span class="klein">nur bei Störungen</span></div>` : ""}
-      <div class="reihe"><button type="button" class="kn" data-b="zurueck">Frage zurück</button><span class="klein">Pause zwischendurch: «Pause» oben, später mit «Quiz» weiter.</span></div>`;
+      ${z.phase === "frage" ? "" : `<div class="reihe"><button type="button" class="kn" data-b="zurueck">Frage zurück</button><span class="klein">Pause zwischendurch: «Pause» oben, später mit «Quiz über uns» weiter.</span></div>`}`;
   }
   if (ans === "challenge") {
     const ti = z.chTitel || 0, sek = FM.challenges[ti][2];
