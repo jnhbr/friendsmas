@@ -304,15 +304,18 @@
 <!-- 4. Live-Spiel -->
 <div id="vSpiel" hidden>
   <section class="spiel" id="spielInhalt"></section>
-  <section id="glasKarte" hidden>
-    <h2>Schätzglas</h2>
-    <p class="hinweis" id="glasFrage">Wie viele sind im Glas?</p>
-    <div class="schaetzen" style="margin-top:0">
-      <input type="text" id="glasZahl" inputmode="numeric" placeholder="Dein Tipp">
-      <button type="button" class="haupt" id="glasSenden">Tippen</button>
+  <details class="auf" id="glasKarte" hidden>
+    <summary><span class="t">Schätzglas</span><span class="h" id="glasKurz"></span></summary>
+    <div class="inhalt">
+      <p class="hinweis" id="glasFrage" style="margin-bottom:10px">Wie viele sind im Glas?</p>
+      <div class="schaetzen" id="glasEingabe" style="margin-top:0">
+        <input type="text" id="glasZahl" inputmode="numeric" placeholder="Dein Tipp">
+        <button type="button" class="haupt" id="glasSenden">Tippen</button>
+      </div>
+      <p class="klein" id="glasStand" style="margin:8px 0 0"></p>
     </div>
-    <p class="klein" id="glasStand"></p>
-  </section>
+  </details>
+  <details class="auf" id="deckelSpiel" hidden></details>
   <details class="leitungauf" id="leitungAuf" hidden>
     <summary><span class="t">Spielleitung</span><span class="h" id="leitungKurz"></span></summary>
     <section class="leitung" id="leitung"></section>
@@ -321,8 +324,8 @@
 </div>
 </main>
 
-<script src="config.js?v=52"></script>
-<script src="musik.js?v=52"></script>
+<script src="config.js?v=53"></script>
+<script src="musik.js?v=53"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -375,6 +378,8 @@ async function nameGewaehlt(name) {
   spielBeobachten();
   alleBeobachten();
   dabeiMelden();
+  // eigenen Schätzglas-Tipp wieder anzeigen
+  db.doc(`${PFAD}/spiel/zustand/tipps/${fmId(name)}`).get().then(t => { if (t.exists) { glasGesendet = t.data().zahl; if (!$("vSpiel").hidden) spielZeigen(); } }).catch(() => {});
   if (meinDoc) menuZeigen(); else umfrageZeigen("neu");
 }
 
@@ -755,7 +760,7 @@ function spielZeigen() {
   const schluessel = z.phase === "frage" ? String(z.nr) : z.phase === "musikFrage" ? "m" + z.mnr : "";
   const tippt = fokus && box.contains(fokus) && fokus.tagName === "INPUT" && schluessel && box.dataset.nr === schluessel;
   box.dataset.nr = schluessel;
-  if (tippt) { leitungZeichnen(); $("glasKarte").hidden = !z.glasOffen; return; }
+  if (tippt) { leitungZeichnen(); glasZeichnen(z); return; }
   const fernseher = (titel, text) => `<p class="gross">${esc(titel)}</p><p style="margin:0">${esc(text)}</p>`;
 
   if (z.phase === "frage" && z.frage) {
@@ -841,11 +846,20 @@ function spielZeigen() {
 
   leitungZeichnen();
   deckelZeichnen();
-  $("glasKarte").hidden = !z.glasOffen;
-  if (z.glasOffen) {
-    $("glasFrage").textContent = z.glasFrage || "Wie viele sind im Glas?";
-    $("glasStand").textContent = glasGesendet !== null ? `Dein Tipp: ${glasGesendet}. Du kannst ihn ändern, solange das Glas offen ist.` : "";
-  }
+  glasZeichnen(z);
+}
+
+// Schätzglas: immer als Pulldown unter «Du bist dabei»
+function glasZeichnen(z) {
+  $("glasKarte").hidden = !ich;
+  const erg = z.glasErgebnis, offen = !!z.glasOffen;
+  $("glasEingabe").style.display = offen ? "" : "none";
+  $("glasFrage").textContent = offen ? (z.glasFrage || "Wie viele sind im Glas?") : erg ? `Aufgelöst: Im Glas sind ${erg.loesung.toLocaleString("de-CH")}.` : "Die Tipps öffnen beim Apéro. Dann kannst du hier deine Zahl eingeben.";
+  $("glasStand").textContent = glasGesendet !== null ? `Dein Tipp: ${glasGesendet.toLocaleString("de-CH")}.` + (offen ? " Du kannst ihn ändern, solange das Glas offen ist." : "") : offen ? "" : "";
+  const k = $("glasKurz");
+  k.textContent = offen ? (glasGesendet !== null ? `Dein Tipp: ${glasGesendet.toLocaleString("de-CH")}` : "Jetzt tippen!") : erg ? "aufgelöst" : "noch zu";
+  k.style.color = offen && glasGesendet === null ? "var(--rot)" : "";
+  k.style.fontWeight = offen && glasGesendet === null ? "700" : "";
 }
 
 async function antworten(nr, daten, anzeige) {
