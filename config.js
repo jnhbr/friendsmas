@@ -50,7 +50,7 @@ window.FM = {
   ],
   app: "https://jnhbr.github.io/friendsmas/",
   // Spotify-App (developer.spotify.com, Personal): Client-ID ist öffentlich, kein Secret nötig (PKCE)
-  spotifyId: "",
+  spotifyId: "119cfde280c644daa19276385c2a1177",
   leitung: ["Jan", "Rachel"],   // sehen im Handy die Spielleitung
   // Mitbringen: wählen die Gäste in der Umfrage (Schlüssel, Text, Plätze).
   // Jan und Rachel machen Fondue, Vorspeise und Dessert. Sind alle Plätze vergeben, bringt man nichts («nichts»).
