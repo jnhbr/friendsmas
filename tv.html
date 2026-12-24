@@ -93,7 +93,13 @@
   .offen { margin-top: auto; padding-top: 1.1vw; border-top: .1vw solid rgba(247,242,232,.18); display: flex; flex-wrap: wrap; gap: .4vw 2vw; font-size: 1.35vw; color: #d9e2dc; }
   .offen b { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 1.05vw; font-weight: 600; align-self: center; }
   .dash { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: auto 1fr 1fr; gap: 1.1vw; flex: 1; min-height: 0; }
-  .kopfzelle { grid-column: 1 / 4; align-self: center; min-width: 0; }
+  .kopfzelle { grid-column: 1 / 3; align-self: center; min-width: 0; }
+  .kachel.spkachel { grid-column: 3; grid-row: 1; align-self: stretch; }
+  .spzeile { display: flex; gap: 1vw; align-items: center; }
+  .spzeile img { width: 5.6vw; height: 5.6vw; border-radius: .5vw; object-fit: cover; flex: none; }
+  .spzeile .z { margin-bottom: .2vw; }
+  .spgross { display: flex; gap: 3vw; align-items: center; margin-top: 2vw; }
+  .spgross img { width: 24vw; height: 24vw; border-radius: 1vw; object-fit: cover; box-shadow: 0 1vw 3vw rgba(0,0,0,.4); }
   .baum { height: 12vw; flex: 0 0 auto; }
   #lichter { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
   #lichter svg { width: 100%; height: 100%; display: block; }
@@ -132,8 +138,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=57"></script>
-<script src="musik.js?v=57"></script>
+<script src="config.js?v=58"></script>
+<script src="musik.js?v=58"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -237,7 +243,7 @@ async function ausfuehren(a, w) {
     case "glasWerten": return glasAuswerten(+w);
     case "musikStart": {
       const n = Math.round(+(w && w.nr)), test = !!(w && w.test); if (!(test ? FM_MUSIK.test : FM_MUSIK.songs)[n - 1]) return;
-      return setze({ ansicht: "musik", phase: "musikFrage", mZu: false, mOhneZeit: false, mnr: n, mTest: test, mStart: Date.now(), mCover: (w && w.cover) || "", mSong: null, mErgebnis: null });
+      return setze({ ansicht: "musik", phase: "musikFrage", mZu: false, mOhneZeit: false, spJetzt: null, mnr: n, mTest: test, mStart: Date.now(), mCover: (w && w.cover) || "", mSong: null, mErgebnis: null });
     }
     case "musikAuf": return musikAuswerten();
     case "musikUhr": return z.phase === "musikFrage" && setze({ mStart: Date.now(), mZu: false, mOhneZeit: false });
@@ -251,6 +257,9 @@ async function ausfuehren(a, w) {
     case "aufdecken": { const n = (z.rlSchritte || [0, 0, 0, 0]).length, e = Math.min((z.enthuellt || 0) + 1, n); return setze({ enthuellt: e, ...(e >= n ? { geheim: false } : {}) }); }
     case "allesZeigen": return setze({ enthuellt: 9, geheim: false });
     case "geheim": return setze({ geheim: !!w });
+    // Spotify: aktueller Song kommt vom Handy der Spielleitung (nie während eines Musikquiz-Songs)
+    case "spJetzt": return z.phase !== "musikFrage" && setze({ spJetzt: w ? { ...w, am: Date.now() } : null });
+    case "spotifyOeffnen": return spotifyOeffnen();
     case "bpLosen": {
       await logLoeschen("bp_");
       const o = FM.bierpong.map((_, i) => i).sort(() => Math.random() - .5), bp = [];
@@ -672,6 +681,9 @@ function challengeRunden() {
   return Object.values(r).sort((a, c) => a.at - c.at);
 }
 // Jede Kachel: [Schlüssel, Titel, Status, Kurz-Zeilen (HTML), Detail (HTML)]
+// Spotify-App auf der TV-Box öffnen (nur in der Friendsmas-TV-App, nicht im Browser)
+function spotifyOeffnen() { try { return !!(window.FMApp && FMApp.spotifyOeffnen()); } catch (e) { console.error(e); return false; } }
+
 /* ---------- Rangverkündigung ---------- */
 const POKAL = `<svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#f7dc86"/><stop offset=".55" stop-color="#d4a53c"/><stop offset="1" stop-color="#9c6f1a"/></linearGradient></defs>
   <path d="M24 12H8c0 20 9 30 20 32M76 12h16c0 20-9 30-20 32" fill="none" stroke="url(#pg)" stroke-width="5"/>
@@ -781,7 +793,13 @@ function kacheln() {
   const zeileP = (e, wert) => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${wert ?? e.wert}</span></div>`;
   const partie = x => `<div class="partie">${[x.a, x.b].map((t, s) => `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`;
   const prog = programmAb();
+  const sp = z.phase !== "musikFrage" && z.spJetzt && Date.now() - z.spJetzt.am < 8 * 60000 ? z.spJetzt : null;
   return [
+    ["spotify", "Musik", sp ? (sp.spielt ? "Läuft gerade" : "Pausiert") : "Spotify",
+      sp ? `<div class="spzeile">${sp.bild ? `<img src="${esc(sp.bild)}" alt="">` : ""}<div>${zl(`<b>${esc(sp.titel)}</b>`)}${zl(esc(sp.interpret))}</div></div>`
+        : zl(window.FMApp ? "OK: Spotify-App öffnen" : "Spotify über die Spielleitung"),
+      `<h2>Musik</h2>${sp ? `<div class="spgross">${sp.bild ? `<img src="${esc(sp.bild)}" alt="">` : ""}<div><p style="font-family:Georgia,serif;font-size:3.6vw;margin:0">${esc(sp.titel)}</p><p class="hinweis" style="font-size:2.2vw">${esc(sp.interpret)}${sp.geraet ? " · " + esc(sp.geraet) : ""}</p></div></div>` : `<p class="hinweis">Gerade läuft nichts.</p>`}
+       <p class="hinweis" style="margin-top:2vw">Umschalten am Handy in der Spielleitung.</p>`],
     z.geheim ? ["gesamt", "Gesamtwertung", "Geheim bis zur Rangverkündigung", zl("Ab dem Quiz ist der Stand verdeckt.") + zl("Am Schluss wird von hinten nach vorne aufgedeckt."),
       `<h2>Gesamtwertung</h2><p class="hinweis" style="font-size:2.2vw">Der Stand ist geheim. Wer den Wanderpokal holt, erfahrt ihr bei der Rangverkündigung.</p><div style="width:14vw;margin-top:2vw">${POKAL}</div>`] :
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
@@ -829,7 +847,7 @@ function uebersichtZeichnen(b, pause) {
       <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
       <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
     <div class="qrzelle">${BAUM}<div class="qrblock"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div></div>
-    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
+    ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${key === "spotify" ? "spkachel" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
   </div>`;
 }
 function detailZeichnen(b, kopf) {
@@ -860,6 +878,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     const key = k[fokus].dataset.k;
+    if (key === "spotify" && spotifyOeffnen()) return;
     if (KACHEL_ANSICHT[key]) ausfuehren("ansicht", KACHEL_ANSICHT[key]); else { detail = key; zeichnen(); }
     return;
   }

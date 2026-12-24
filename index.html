@@ -158,6 +158,14 @@
   .leitung .status { font-size: 14px; color: #9fb4aa; margin: 0 0 12px; }
   .leitung .status b.ok { color: #9fe0b5; } .leitung .status b.nein { color: #ff9b91; }
   .chipsl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  .spplayer { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.07); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .spplayer img { width: 52px; height: 52px; border-radius: 6px; object-fit: cover; flex: none; }
+  .spplayer .sptext { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .spplayer .sptext b, .spplayer .sptext span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spplayer .sptext span { font-size: 13px; opacity: .75; }
+  .spkn { display: flex; gap: 6px; flex: none; }
+  .spkn button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--gold, #c9a24a); color: #1e1b16; display: grid; place-items: center; padding: 0; }
+  .spkn button svg { width: 18px; height: 18px; fill: currentColor; }
   .chipsl button.kachel { text-align: left; border-radius: 12px; padding: 12px 14px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
   .chipsl button.kachel b { font-family: Georgia, serif; font-weight: 400; font-size: 19px; }
   .chipsl button.kachel span { font-size: 13px; color: #9fb4aa; }
@@ -325,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=57"></script>
-<script src="musik.js?v=57"></script>
+<script src="config.js?v=58"></script>
+<script src="musik.js?v=58"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -919,6 +927,7 @@ function leitungZeichnen() {
     ["turnier", "Nebenspiele", "Bierpong, Flipcup, Deckel"], ["rangliste", "Rangliste", "Gesamtwertung"], ["wichteln", "Wichteln", "Würfelreihenfolge"], ["pause", "Pause", "TV ruhig"]];
   $("leitungKurz").innerHTML = `${tvOk ? "TV verbunden" : '<b style="color:#ff9b91">TV getrennt</b>'} · ${esc((ansichten.find(a => a[0] === ans) || ["", ans])[1])}`;
   let h = `<p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
+    ${spPlayerHtml(z)}
     <div class="chipsl">${ansichten.map(([k, t, u]) => `<button type="button" data-ans="${k}" class="kachel ${ans === k ? "an" : ""}" ${gesperrt && ans !== k ? "disabled" : ""}><b>${t}</b><span>${ans === k ? "läuft am TV" : u}</span></button>`).join("")}</div>
     ${gesperrt ? `<p class="klein" style="margin:-6px 0 12px">${z.phase === "frage" ? "Eine Frage läuft" : "Ein Song läuft"}: Wechseln geht erst nach dem Auflösen.</p>` : ""}`;
   if (ans === "lobby") h += `<p class="klein">Der TV zeigt den QR-Code. Wer gescannt und den Namen angetippt hat, ist dabei.</p>`;
@@ -976,6 +985,7 @@ function leitungZeichnen() {
   if (ans === "wichteln") h += `<p class="klein">Der TV zeigt Würfel-Reihenfolge, Wanderpokal und Würfelregeln, jedes Handy den eigenen Platz. Nochmals «Wichteln» antippen rechnet die Reihenfolge neu.</p>`;
   if (ans === "pause") h += `<p class="klein">Die Handys sind im Menü. Oben eine Ansicht wählen, um weiterzumachen.</p>`;
   el.innerHTML = h;
+  el.querySelectorAll("[data-spc]").forEach(b => b.addEventListener("click", () => spSteuern(b.dataset.spc)));
   el.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => befehl("ansicht", b.dataset.ans)));
   el.querySelectorAll("[data-mk]").forEach(b => b.addEventListener("click", () => { const [id, feld] = b.dataset.mk.split(":"); befehl("musikKorr", { id, feld }); }));
   el.querySelectorAll("[data-sp]").forEach(b => b.addEventListener("click", () => musikKnopf(b.dataset.sp, z)));
@@ -1079,6 +1089,55 @@ function spAutoGeraet() {
 }
 let spDevJetzt = "", spStopp = null, spPausiertNr = null;
 const spGeraetParam = () => (spDevJetzt || localStorage.getItem("fmSpDev")) ? "?device_id=" + encodeURIComponent(spDevJetzt || localStorage.getItem("fmSpDev")) : "";
+/* ---------- Spotify-Player in der Spielleitung ---------- */
+let spJetzt = null, spJetztGesendet = "", spJetztSendeZeit = 0, spPlayerMeldung = "";
+const SP_ICON = {
+  zurueck: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  weiter: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>'
+};
+function spPlayerHtml(z) {
+  if (!spId() || !spTok()) return "";
+  if (z.phase === "musikFrage") return `<div class="spplayer"><span class="klein">Spotify: Musikquiz läuft, der Titel bleibt verdeckt.</span></div>`;
+  const j = spJetzt;
+  return `<div class="spplayer">${j && j.bild ? `<img src="${esc(j.bild)}" alt="">` : ""}
+      <div class="sptext"><b>${j ? esc(j.titel) : "Spotify"}</b><span>${j ? esc(j.interpret) + (j.geraet ? " · " + esc(j.geraet) : "") : "Gerade läuft nichts"}</span></div>
+      <div class="spkn"><button type="button" data-spc="zurueck" aria-label="Vorheriger Song">${SP_ICON.zurueck}</button><button type="button" data-spc="${j && j.spielt ? "pause" : "play"}" aria-label="${j && j.spielt ? "Pause" : "Abspielen"}">${SP_ICON[j && j.spielt ? "pause" : "play"]}</button><button type="button" data-spc="weiter" aria-label="Nächster Song">${SP_ICON.weiter}</button></div></div>
+    <div class="reihe" style="margin-bottom:6px"><button type="button" class="kn" data-spc="tvApp">Spotify am TV öffnen</button><button type="button" class="kn" data-spc="tvBox">Auf TV-Box spielen</button></div>
+    ${spPlayerMeldung ? `<p class="klein" style="margin:0 0 10px">${esc(spPlayerMeldung)}</p>` : ""}`;
+}
+async function spJetztHolen() {
+  if (!istLeitung() || !spId() || !spTok() || document.hidden || (zustand || {}).phase === "musikFrage") return;
+  try {
+    const d = await spApi("GET", "/me/player"), it = d && d.item, bilder = (it && it.album && it.album.images) || [];
+    spJetzt = it ? { titel: it.name, interpret: (it.artists || []).map(a => a.name).join(", "), bild: (bilder[1] || bilder[0] || {}).url || "", spielt: !!d.is_playing, geraet: (d.device || {}).name || "" } : null;
+    const key = JSON.stringify(spJetzt);
+    if ((key !== spJetztGesendet || Date.now() - spJetztSendeZeit > 180000) && (zustand || {}).phase !== "musikFrage") {
+      spJetztGesendet = key; spJetztSendeZeit = Date.now(); befehl("spJetzt", spJetzt);
+    }
+    if (!$("vSpiel").hidden) leitungZeichnen();
+  } catch (e) { console.warn(e); }
+}
+setInterval(spJetztHolen, 15000);
+async function spSteuern(a) {
+  spPlayerMeldung = "";
+  try {
+    if (a === "tvApp") { befehl("spotifyOeffnen"); spPlayerMeldung = "Spotify öffnet sich am TV. Mit der Zurück-Taste der Fernbedienung kommst du wieder zu Friendsmas."; return leitungZeichnen(); }
+    if (a === "tvBox") {
+      await spGeraeteLaden();
+      const g = spGeraete.find(g => /tv/i.test(g.type) || /tv|google/i.test(g.name));
+      if (!g) throw new Error("TV-Box nicht gefunden. Zuerst «Spotify am TV öffnen», dann nochmals.");
+      await spApi("PUT", "/me/player", { device_ids: [g.id], play: true });
+    }
+    if (a === "play") await spApi("PUT", "/me/player/play");
+    if (a === "pause") await spApi("PUT", "/me/player/pause");
+    if (a === "weiter") await spApi("POST", "/me/player/next");
+    if (a === "zurueck") await spApi("POST", "/me/player/previous");
+    setTimeout(spJetztHolen, 800);
+  } catch (e) { spPlayerMeldung = e.message; leitungZeichnen(); }
+}
+
 function musikLeitung(z) {
   const test = spTest(), L = musikListe(), M = { geplant: test ? L.length : FM_MUSIK.geplant, songs: L };
   const n = !!z.mTest === test ? z.mnr || 0 : 0, naechst = Math.min(n + 1, M.songs.length), laeuft = z.phase === "musikFrage";

@@ -1,6 +1,8 @@
 package ch.friendsmas.tv;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.webkit.JavascriptInterface;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -26,11 +28,24 @@ public class MainActivity extends Activity {
     web.setWebViewClient(new WebViewClient());
     web.setWebChromeClient(new WebChromeClient());
     web.setBackgroundColor(0xFF173A30);
+    web.addJavascriptInterface(new Bruecke(), "FMApp");   // tv.html: FMApp.spotifyOeffnen()
     setContentView(web);
     vollbild();
     web.setFocusable(true);
     web.requestFocus();
     web.loadUrl(Adresse.URL);   // Adresse.java entsteht beim Bauen (enthält den Quiz-Code, nicht im Repo)
+  }
+
+  /** Aus der Seite aufrufbar: Spotify-App auf dem Fernseher öffnen (Zurück-Taste führt wieder zu Friendsmas). */
+  private class Bruecke {
+    @JavascriptInterface public boolean spotifyOeffnen() {
+      final Intent i = getPackageManager().getLeanbackLaunchIntentForPackage("com.spotify.tv.android") != null
+          ? getPackageManager().getLeanbackLaunchIntentForPackage("com.spotify.tv.android")
+          : getPackageManager().getLaunchIntentForPackage("com.spotify.tv.android");
+      if (i == null) return false;
+      runOnUiThread(new Runnable() { @Override public void run() { startActivity(i); } });
+      return true;
+    }
   }
 
   private void vollbild() {
