@@ -141,7 +141,11 @@
   .leitung h2 { color: var(--gold); }
   .leitung .status { font-size: 14px; color: #9fb4aa; margin: 0 0 12px; }
   .leitung .status b.ok { color: #9fe0b5; } .leitung .status b.nein { color: #ff9b91; }
-  .chipsl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chipsl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+  .chipsl button.kachel { text-align: left; border-radius: 12px; padding: 12px 14px; min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .chipsl button.kachel b { font-family: Georgia, serif; font-weight: 400; font-size: 19px; }
+  .chipsl button.kachel span { font-size: 13px; color: #9fb4aa; }
+  .chipsl button.kachel.an span { color: var(--grau); }
   .chipsl button, .leitung .kn {
     font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 999px; border: 1px solid #3a6153;
     background: #173a30; color: var(--papier); cursor: pointer;
@@ -297,8 +301,8 @@
 </div>
 </main>
 
-<script src="config.js?v=28"></script>
-<script src="musik.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="musik.js?v=29"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -810,10 +814,11 @@ function leitungZeichnen() {
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
-  const ansichten = [["lobby", "Start"], ["musik", "Musikquiz"], ["quiz", "Quiz"], ["extras", "Schätzglas"], ["turnier", "Nebenspiele"], ["rangliste", "Rangliste"], ["wichteln", "Wichteln"], ["pause", "Pause"]];
+  const ansichten = [["lobby", "Start", "QR-Code, Kacheln"], ["musik", "Musikquiz", "Songs über Spotify"], ["quiz", "Quiz über uns", "Fragen der Gäste"], ["extras", "Schätzglas", "Tipps, Auflösung"],
+    ["turnier", "Nebenspiele", "Bierpong, Flipcup, Deckel"], ["rangliste", "Rangliste", "Gesamtwertung"], ["wichteln", "Wichteln", "Würfelreihenfolge"], ["pause", "Pause", "TV ruhig"]];
   let h = `<h2>Spielleitung</h2>
     <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
-    <div class="chipsl">${ansichten.map(([k, t]) => `<button type="button" data-ans="${k}" class="${ans === k ? "an" : ""}">${t}</button>`).join("")}</div>`;
+    <div class="chipsl">${ansichten.map(([k, t, u]) => `<button type="button" data-ans="${k}" class="kachel ${ans === k ? "an" : ""}"><b>${t}</b><span>${ans === k ? "läuft am TV" : u}</span></button>`).join("")}</div>`;
   if (ans === "lobby") h += `<p class="klein">Der TV zeigt den QR-Code. Wer gescannt und den Namen angetippt hat, ist dabei.</p>`;
   if (ans === "quiz") {
     const nr = z.nr || 0, n = z.anzahl || 0;
