@@ -303,7 +303,6 @@
 
 <!-- 4. Live-Spiel -->
 <div id="vSpiel" hidden>
-  <p class="zurueck oben"><button type="button" class="menuknopf" id="zumMenuOben">‹ Zum Menü</button></p>
   <section class="spiel" id="spielInhalt"></section>
   <section id="glasKarte" hidden>
     <h2>Schätzglas</h2>
@@ -322,8 +321,8 @@
 </div>
 </main>
 
-<script src="config.js?v=47"></script>
-<script src="musik.js?v=47"></script>
+<script src="config.js?v=48"></script>
+<script src="musik.js?v=48"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -691,7 +690,6 @@ document.addEventListener("visibilitychange", () => {
   else if (wegSeit && Date.now() - wegSeit > 30000) pulldownsZu();
 });
 $("zumMenu").addEventListener("click", menuZeigen);
-$("zumMenuOben").addEventListener("click", menuZeigen);
 
 /* ---------- 4. Live-Spiel ---------- */
 const LIVE = ["lobby", "frage", "aufloesung", "zwischenstand", "challenge", "rangliste", "wichteln", "musikFrage", "musikAuf"];
