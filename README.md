@@ -6,7 +6,7 @@ Live: https://jnhbr.github.io/friendsmas/ · Übersicht: https://jnhbr.github.io
 ## Was die Gäste angeben
 - Name (aus der Gästeliste in `config.js`)
 - Wein: Rot / Weiss / Beides / Kein Wein · Bier ja/nein · Espresso Martini ja/nein
-- Zwei Kahoot-Fragen mit 2–4 Antworten und markierter richtiger Antwort (Kahoot-Grenzen: Frage 120, Antwort 75 Zeichen)
+- Zwei Kahoot-Fragen **über sich selbst** (aus Ich-Sicht, z. B. «Wie viele Fussballshirts habe ich?») mit 2–4 Antworten und markierter richtiger Antwort. Frage max. 105 Zeichen, weil `kahoot.py` den Namen davorsetzt («Jan: …», Kahoot-Grenze 120); Antwort max. 75
 
 Nochmals senden ersetzt die eigenen Angaben (Dokument-ID = Name).
 

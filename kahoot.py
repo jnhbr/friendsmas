@@ -62,7 +62,7 @@ def xlsx_schreiben(fragen, ziel):
     for i, f in enumerate(fragen):
         z = 9 + i
         ws.cell(row=z, column=1, value=i + 1)
-        ws.cell(row=z, column=2, value=f["frage"][:120])
+        ws.cell(row=z, column=2, value=(f["von"] + ": " + f["frage"])[:120])
         for j in range(4):
             a = f["antworten"][j] if j < len(f["antworten"]) else None
             ws.cell(row=z, column=3 + j, value=a[:75] if a else None)

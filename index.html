@@ -70,7 +70,7 @@
 <header>
   <p class="datum" id="datum"></p>
   <h1>Friendsmas 2026</h1>
-  <p>Fondue, Chaos-Wichteln, kleine Challenges und ein Kahoot über unser Jahr. Damit wir genug zu trinken haben und das Quiz steht, brauchen wir ein paar Angaben von dir. Bitte bis <span id="frist"></span>.</p>
+  <p>Fondue, Chaos-Wichteln, kleine Challenges und ein Kahoot über uns. Damit wir genug zu trinken haben und das Quiz steht, brauchen wir ein paar Angaben von dir. Bitte bis <span id="frist"></span>.</p>
 </header>
 
 <main>
@@ -109,8 +109,8 @@
   </section>
 
   <section>
-    <h2>Deine zwei Kahoot-Fragen</h2>
-    <p class="hinweis">Etwas, das 2026 passiert ist (bei uns, bei dir oder in der Welt), oder sonst eine spannende Frage. Markiere die richtige Antwort. Vor dem Fest sieht niemand die Fragen, auch Jan und Rachel nicht.</p>
+    <h2>Zwei Kahoot-Fragen über dich</h2>
+    <p class="hinweis">Was wissen die anderen (noch nicht) über dich? Schätzfragen, Geheimnisse, Peinliches aus 2026. Schreib aus deiner Sicht («ich»), im Quiz steht dein Name davor. Gib 2–4 Antworten an und markiere die richtige. Vor dem Fest sieht niemand die Fragen, auch Jan und Rachel nicht.</p>
     <div id="fragen"></div>
   </section>
 
@@ -137,8 +137,8 @@ for (const g of FM.gaeste) {
 }
 
 const BEISPIEL = [
-  "z. B. Wer von uns ist 2026 umgezogen?",
-  "z. B. Welches Land hat die Fussball-WM 2026 gewonnen?"
+  "z. B. Wie viele Fussballshirts habe ich?",
+  "z. B. Was habe ich als Kind gesammelt?"
 ];
 const fragenBox = $("fragen");
 for (let i = 0; i < 2; i++) {
@@ -146,8 +146,8 @@ for (let i = 0; i < 2; i++) {
   d.className = "frage";
   d.innerHTML = `
     <h3>Frage ${i + 1}</h3>
-    <label class="feld" for="f${i}">Frage <span class="zaehler" id="z${i}">0/120</span></label>
-    <textarea id="f${i}" maxlength="120" rows="2"></textarea>
+    <label class="feld" for="f${i}">Frage <span class="zaehler" id="z${i}">0/105</span></label>
+    <textarea id="f${i}" maxlength="105" rows="2"></textarea>
     <label class="feld">Antworten</label>
     ${[0, 1, 2, 3].map(j => `
       <div class="antwort">
@@ -158,7 +158,7 @@ for (let i = 0; i < 2; i++) {
   fragenBox.appendChild(d);
   d.querySelector("textarea").placeholder = BEISPIEL[i];
   const ta = d.querySelector("textarea");
-  ta.addEventListener("input", () => $("z" + i).textContent = ta.value.length + "/120");
+  ta.addEventListener("input", () => $("z" + i).textContent = ta.value.length + "/105");
 }
 
 const wert = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
