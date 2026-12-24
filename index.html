@@ -304,8 +304,8 @@
 </div>
 </main>
 
-<script src="config.js?v=37"></script>
-<script src="musik.js?v=37"></script>
+<script src="config.js?v=38"></script>
+<script src="musik.js?v=38"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -337,15 +337,24 @@ async function nameGewaehlt(name) {
   ich = name; $("werName").textContent = name;
   localStorage.setItem(SPEICHER, JSON.stringify({ name }));
   zeige("vLaden");
-  try {
-    db = db || await fmFirebase();
-    const snap = await db.doc(`${PFAD}/antworten/${fmId(name)}`).get();
-    meinDoc = snap.exists ? snap.data() : null;
-  } catch (e) {
-    console.error(e);
-    $("vLaden").querySelector("p").textContent = "Keine Verbindung. Lade die Seite nochmals.";
-    return;
+  // Verbindung: still selbst nochmals versuchen (Handy wacht auf, WLAN wechselt …), nie zum Neustarten zwingen
+  const text = $("vLaden").querySelector("p");
+  for (let versuch = 1; ; versuch++) {
+    try {
+      db = db || await fmFirebase();
+      const snap = await Promise.race([
+        db.doc(`${PFAD}/antworten/${fmId(name)}`).get(),
+        new Promise((_, nein) => setTimeout(() => nein(new Error("Zeitüberschreitung")), 8000))
+      ]);
+      meinDoc = snap.exists ? snap.data() : null;
+      break;
+    } catch (e) {
+      console.error(e);
+      text.textContent = versuch < 3 ? "Verbinde …" : "Noch keine Verbindung, ich versuche es weiter …";
+      await new Promise(ok => setTimeout(ok, Math.min(1500 * versuch, 6000)));
+    }
   }
+  text.textContent = "Lädt …";
   spielBeobachten();
   alleBeobachten();
   if (meinDoc) menuZeigen(); else umfrageZeigen("neu");
