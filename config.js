@@ -18,13 +18,11 @@ window.FM = {
   programm: [
     ["18:30", "Ankommen, Apéro, Tipp fürs Schätzglas"],
     ["19:00", "Vorspeise"],
-    ["19:45", "Challenge-Runde 1 (neue Teams)"],
-    ["20:15", "Fondue (wer Brot im Caquelon verliert: −1 Punkt)"],
-    ["21:30", "Challenge-Runde 2 (neue Teams)"],
-    ["22:00", "Dessert und Quiz"],
-    ["22:45", "Rangliste, Wanderpokal für den Champion"],
+    ["20:00", "Fondue"],
+    ["21:30", "Dessert und Quiz über uns"],
+    ["22:30", "Rangliste, Wanderpokal für den Champion"],
     ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst, die Besten bekommen Joker"],
-    ["nebenbei", "Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
+    ["nebenbei", "Challenges in neuen Teams, Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
   ],
   wichteln: [
     "Alle geben ihr Geschenk eine Person nach rechts weiter.",

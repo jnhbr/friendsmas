@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -27,11 +28,20 @@ public class MainActivity extends Activity {
     web.setBackgroundColor(0xFF173A30);
     setContentView(web);
     vollbild();
+    web.setFocusable(true);
+    web.requestFocus();
     web.loadUrl(Adresse.URL);   // Adresse.java entsteht beim Bauen (enthält den Quiz-Code, nicht im Repo)
   }
 
   private void vollbild() {
     web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+  }
+
+  /** Zurück-Taste: erst schliesst die Seite eine offene Kachel (fmZurueck), sonst wird die App verlassen. */
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("window.fmZurueck ? String(fmZurueck()) : 'false'", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String v) { if (v == null || !v.contains("true")) finish(); }
+    });
   }
 
   @Override protected void onResume() { super.onResume(); web.onResume(); vollbild(); }

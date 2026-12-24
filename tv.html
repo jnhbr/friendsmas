@@ -99,7 +99,7 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -195,8 +195,6 @@ async function ausfuehren(a, w) {
     case "glasAuf": return setze({ glasOffen: true, glasFrage: w || "Wie viele sind im Glas?", glasErgebnis: null });
     case "glasZu": return setze({ glasOffen: false });
     case "glasWerten": return glasAuswerten(+w);
-    case "fondue": return logSetzen(`fondue_${Date.now()}`, { art: "fondue", name: w, punkte: -1, titel: "Brot verloren" });
-    case "fondueWeg": { const f = log.filter(l => l.art === "fondue").sort((a, b) => b.at - a.at)[0]; if (f) return Z.collection("log").doc(f.id).delete(); return; }
     case "aufdecken": return setze({ enthuellt: Math.min((z.enthuellt || 0) + 1, 4) });
     case "allesZeigen": return setze({ enthuellt: 4 });
     case "bpLosen": {
@@ -421,17 +419,12 @@ function zeichnen() {
   }
 
   else if (ansicht === "extras") {
-    const fondueLog = log.filter(l => l.art === "fondue");
-    const zaehl = {}; fondueLog.forEach(l => zaehl[l.name] = (zaehl[l.name] || 0) + 1);
     const g = z.glasErgebnis;
-    b.innerHTML = kopf("Schätzglas & Fondue") + `<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:4vw;margin-top:1.4vw;flex:1">
+    b.innerHTML = kopf("Schätzglas") + `<div style="margin-top:1.4vw;flex:1;max-width:70vw">
       <div><h2>Schätzglas</h2>
         ${g ? `<p class="hinweis">${esc(z.glasFrage || "")}</p><div class="loesung" style="font-size:6vw">${esc(g.loesung.toLocaleString("de-CH"))}</div>
           <div class="tabelle">${g.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
         : `<p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p><p style="font-size:2.4vw">${z.glasOffen ? `Tipps am Handy abgeben · <b>${tipps.length}</b> getippt` : "Tipps geschlossen"}</p>`}
-      </div>
-      <div><h2>Fondue</h2><p class="hinweis">Brot im Caquelon verloren: −1 Punkt</p>
-        <div class="fondue">${Object.keys(zaehl).length ? Object.entries(zaehl).sort((a, c) => c[1] - a[1]).map(([n, k]) => `<span>${esc(n)}<b>−${k}</b></span>`).join("") : `<span>Noch niemand</span>`}</div>
       </div></div>`;
   }
 
@@ -510,7 +503,7 @@ setInterval(() => { if (zustand.phase !== "frage" && bereit) zeichnen(); }, 6000
 
 /* ---------- Startseite: Kacheln, Steuerung mit der Fernbedienung ---------- */
 let fokus = 0, detail = null, letzteAnsicht = null;
-const ARTEN = [["quiz", "Quiz"], ["challenge", "Challenges"], ["glas", "Glas"], ["fondue", "Fondue"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
+const ARTEN = [["quiz", "Quiz"], ["challenge", "Challenges"], ["glas", "Glas"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
 function qrSvg() { const q = qrcode(0, "M"); q.addData(FM.app); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 function punkteNachArt() {
   const t = {}, add = (n, a, p) => { if (!FM.gaeste.includes(n)) return; t[n] = t[n] || { total: 0 }; t[n][a] = (t[n][a] || 0) + p; t[n].total += p; };
@@ -538,8 +531,6 @@ function kacheln() {
   const z = zustand, P = FM.bierpong, nm = i => P[i].map(esc).join(" &amp; ");
   const tab = punkteNachArt(), gesamt = rangliste(Object.fromEntries(Object.entries(tab).map(([n, v]) => [n, v.total])));
   const quizR = rangliste(summen("quiz")), runden = challengeRunden(), deckel = rangliste(z.deckel || {});
-  const fond = {}; log.filter(l => l.art === "fondue").forEach(l => fond[l.name] = (fond[l.name] || 0) + 1);
-  const fondL = Object.entries(fond).sort((a, c) => c[1] - a[1]);
   const nr = z.ansicht === "quiz" ? (z.phase === "frage" ? z.nr - 1 : z.nr || 0) : z.nr || 0;
   const bpOffen = (z.bp || []).filter(x => x.s < 0).length;
   const zeileP = (e, wert) => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${wert ?? e.wert}</span></div>`;
@@ -581,9 +572,6 @@ function kacheln() {
       `<h2>Schätzglas</h2><p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p>
        ${z.glasErgebnis ? `<div class="loesung" style="font-size:5vw">${esc(z.glasErgebnis.loesung.toLocaleString("de-CH"))}</div><div class="tabelle">${z.glasErgebnis.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
          : `<p style="font-size:2.2vw">${z.glasOffen ? `Tipps am Handy abgeben · ${tipps.length} getippt` : "Wird noch geöffnet."}</p>`}`],
-    ["fondue", "Fondue", fondL.length ? `${fondL.reduce((s, x) => s + x[1], 0)}× Brot verloren` : "Noch niemand",
-      fondL.slice(0, 3).map(([n, k]) => zl(`${esc(n)} <b>−${k}</b>`)).join("") || zl("Brot verloren: −1 Punkt"),
-      `<h2>Fondue</h2><p class="hinweis">Brot im Caquelon verloren: −1 Punkt</p><div class="fondue">${fondL.map(([n, k]) => `<span>${esc(n)}<b>−${k}</b></span>`).join("") || "<span>Noch niemand</span>"}</div>`],
     ["wichteln", "Chaos-Wichteln", "Nach der Rangliste",
       zl("Wanderpokal für den Champion") + zl("Rang = Würfel-Reihenfolge") + zl("Joker: Tresor, Extra-Wurf, Klau"),
       `<h2>Chaos-Wichteln</h2><p class="hinweis">Der Champion bekommt den Wanderpokal. Wer in der Rangliste vorne liegt, würfelt zuerst.</p>

@@ -225,7 +225,7 @@
   </div>
   <section id="leitungKarte" hidden>
     <h2>Spielleitung</h2>
-    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Fondue, Bierpong, Flipcup, Bierdeckel, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
+    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Bierpong, Flipcup, Bierdeckel, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
     <p class="hinweis"><a href="uebersicht.html">Übersicht: wer kommt, was trinkt, wer was bringt</a></p>
     <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
   </section>
@@ -236,7 +236,7 @@
   </section>
   <section>
     <h2>Spiele am Abend</h2>
-    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges in Teams, die jede Runde neu gemischt werden, das Schätzglas, das Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt), eine Runde Flipcup Team gegen Team und der Bierdeckel-Flip. Beim Fondue kostet verlorenes Brot einen Punkt. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
+    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges nebenbei in Teams, die jedes Mal neu gemischt werden, das Schätzglas, das Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt), eine Runde Flipcup Team gegen Team und der Bierdeckel-Flip. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
   </section>
   <section id="spieleKarte" hidden>
     <h2>Deine Spiele</h2>
@@ -276,7 +276,7 @@
 </div>
 </main>
 
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -696,7 +696,7 @@ $("glasSenden").addEventListener("click", async () => {
 
 /* ---------- Spielleitung (Jan, Rachel) ---------- */
 const istLeitung = () => FM.leitung.includes(ich);
-let lDabei = [], lTipps = 0, lFondue = {}, lAbo = false, lTvDa = 0;
+let lDabei = [], lTipps = 0, lAbo = false, lTvDa = 0;
 $("leitungOeffnen").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
 function leitungAbonnieren() {
   if (lAbo || !istLeitung()) return; lAbo = true;
@@ -706,9 +706,6 @@ function leitungAbonnieren() {
     const tv = s.docs.find(d => d.id === "_tv"); lTvDa = tv ? tv.data().at : 0; leitungZeichnen();
   });
   Z.collection("tipps").onSnapshot(s => { lTipps = s.size; leitungZeichnen(); });
-  Z.collection("log").where("art", "==", "fondue").onSnapshot(s => {
-    lFondue = {}; s.docs.forEach(d => { const n = d.data().name; lFondue[n] = (lFondue[n] || 0) + 1; }); leitungZeichnen();
-  });
   setInterval(leitungZeichnen, 15000);
 }
 function befehl(a, wert = null) {
@@ -724,7 +721,7 @@ function leitungZeichnen() {
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
-  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Glas & Fondue"], ["turnier", "Nebenspiele"], ["rangliste", "Rangliste"], ["wichteln", "Wichteln"], ["pause", "Pause"]];
+  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Schätzglas"], ["turnier", "Nebenspiele"], ["rangliste", "Rangliste"], ["wichteln", "Wichteln"], ["pause", "Pause"]];
   let h = `<h2>Spielleitung</h2>
     <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
     <div class="chipsl">${ansichten.map(([k, t]) => `<button type="button" data-ans="${k}" class="${ans === k ? "an" : ""}">${t}</button>`).join("")}</div>`;
@@ -753,9 +750,7 @@ function leitungZeichnen() {
       <div class="reihe"><input id="lGlasFrage" placeholder="Frage, z. B. Wie viele Schoggitaler?" value="${esc(z.glasFrage || "")}">
       <button type="button" class="kn" data-b="${z.glasOffen ? "glasZu" : "glasAuf"}">${z.glasOffen ? "Schliessen" : "Öffnen"}</button></div>
       <div class="reihe"><input id="lGlasLoesung" inputmode="decimal" placeholder="Richtige Zahl"><button type="button" class="kn" data-b="glasWerten">Auswerten</button></div>
-      <p class="klein" style="margin:14px 0 4px"><b>Fondue</b> · Brot verloren: Namen antippen (−1)</p>
-      <div class="namenl">${FM.gaeste.map(n => `<button type="button" data-fondue="${esc(n)}">${esc(n)}${lFondue[n] ? ` −${lFondue[n]}` : ""}</button>`).join("")}</div>
-      <div class="reihe"><button type="button" class="kn" data-b="fondueWeg">Letzten rückgängig</button></div>`;
+`;
   }
   if (ans === "turnier") {
     const P = FM.bierpong, nm = i => esc(P[i].join(" & "));
@@ -801,7 +796,6 @@ function leitungZeichnen() {
     befehl("bpSieger", { m, s: z.bp[m].s === s ? -1 : s });
   }));
   el.querySelectorAll("[data-fc]").forEach(b => b.addEventListener("click", () => befehl("fcSieger", z.fc.s === +b.dataset.fc ? -1 : +b.dataset.fc)));
-  el.querySelectorAll("[data-fondue]").forEach(b => b.addEventListener("click", () => befehl("fondue", b.dataset.fondue)));
   if ($("lCh")) $("lCh").addEventListener("change", e => befehl("chWahl", +e.target.value));
 }
 
