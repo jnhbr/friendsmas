@@ -62,6 +62,13 @@
     <p class="klein">Jan und Rachel: Fondue, Vorspeise und Dessert (Rachel), Eis, Alkoholfreies.</p>
   </section>
   <section>
+    <h2>Essen: wer bringt was</h2>
+    <table>
+      <thead><tr><th>Gang</th><th>Wer</th><th>Was genau</th></tr></thead>
+      <tbody id="essen"></tbody>
+    </table>
+  </section>
+  <section>
     <h2>Pro Person</h2>
     <table>
       <thead><tr><th>Name</th><th>Wein</th><th>Bier</th><th>Espresso M.</th><th>Bringt</th></tr></thead>
@@ -70,7 +77,7 @@
     <p class="klein">Die Quiz-Fragen sind verschlüsselt und erscheinen hier nicht.</p>
   </section>
 </main>
-<script src="config.js?v=14"></script>
+<script src="config.js?v=15"></script>
 <script>
 const $ = id => document.getElementById(id);
 const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
@@ -114,6 +121,8 @@ function zeigen(liste) {
     zeile(tbb, [[t], [w.length ? w.join(", ") + (w.length < n ? ` (+${n - w.length} offen)` : "") : `${n} offen`, w.length ? "" : "fehlt"], [m.proPerson[k], "z"]]);
   }
   zeile(tbb, [["Caquelon"], [m.caquelons.join(", ") || "niemand", m.caquelons.length ? "" : "fehlt"], [`${FM.caquelons} gesucht`, "z"]]);
+  const te = $("essen"); te.replaceChildren();
+  for (const [k, n, w] of fmEssen([...da.values()])) zeile(te, [[k], [n], [w || "noch offen", w ? "" : "fehlt"]]);
   $("annahmen").textContent = "Angenommen: ⅔ Flasche Wein pro Person (wer «beides» will, zählt halb rot, halb weiss), 4 Bier, 2 Espresso Martini (5 cl Vodka, 3 cl Kahlúa). Weisswein fürs Fondue kommt dazu.";
 
   const tp = $("personen"); tp.replaceChildren();

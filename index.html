@@ -244,7 +244,7 @@
   </section>
   <section id="mitbringKarte" hidden>
     <h2>Das bringst du mit</h2>
-    <p id="mitbringText" style="margin:0"></p>
+    <div id="mitbringText"></div>
   </section>
   <section>
     <h2>Chaos-Wichteln</h2>
@@ -276,7 +276,7 @@
 </div>
 </main>
 
-<script src="config.js?v=14"></script>
+<script src="config.js?v=15"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -447,6 +447,8 @@ $("vUmfrage").addEventListener("submit", async e => {
       fragen: d.fragen ? await verschluesseln(d.fragen) : meinDoc.fragen,
       zeit: firebase.firestore.FieldValue.serverTimestamp()
     };
+    // Eingetragenes Essen behalten
+    if (meinDoc) for (const f of ["was", "vorspeise", "dessert"]) if (meinDoc[f] && (f !== "was" || d.bringt === "apero")) doc[f] = meinDoc[f];
     await db.doc(`${PFAD}/antworten/${fmId(ich)}`).set(doc);
     meinDoc = doc;
     menuZeigen();
@@ -492,11 +494,37 @@ function bringlisteZeichnen() {
   $("caqFrei").textContent = caq >= FM.caquelons ? "(schon genug, danke)" : `(${FM.caquelons - caq} gesucht)`;
 }
 
+function essenFeld(feld, titel, ph) {
+  return `<label class="klein" style="display:block;margin:10px 0 4px"><b>${titel}</b></label>
+    <div class="schaetzen" style="margin-top:0"><input type="text" maxlength="140" data-feld="${feld}" value="${esc(meinDoc[feld] || "")}" placeholder="${ph}"><button type="button" class="haupt" onclick="essenSpeichern(this)">Speichern</button></div>`;
+}
+function essenListe() {
+  const z = fmEssen(alle);
+  return `<p style="margin:16px 0 4px"><b>Essen: wer bringt was</b></p><p class="klein" style="margin:0 0 6px">Damit nichts doppelt kommt.</p>` +
+    z.map(([k, n, w]) => `<p style="margin:0 0 4px">${esc(k)} · ${esc(n)}: ${w ? `<b>${esc(w)}</b>` : `<span class="klein">noch nicht eingetragen</span>`}</p>`).join("");
+}
+async function essenSpeichern(knopf) {
+  const box = $("mitbringText"), neu = {};
+  box.querySelectorAll("input[data-feld]").forEach(f => { neu[f.dataset.feld] = f.value.trim(); });
+  knopf.disabled = true;
+  try {
+    await db.doc(`${PFAD}/antworten/${fmId(ich)}`).update(neu);
+    Object.assign(meinDoc, neu);
+    document.activeElement.blur();
+    mitbringZeigen();
+  } catch (e) { console.error(e); alert("Speichern hat nicht geklappt. Prüf die Verbindung."); knopf.disabled = false; }
+}
+
 function mitbringZeigen() {
   $("mitbringKarte").hidden = !meinDoc;
   if (!meinDoc) return;
+  if ($("mitbringText").contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
   const caq = meinDoc.caquelon === "ja" ? "<br>Dazu dein Caquelon mit Rechaud und Brennpaste." : "";
-  if (istLeitung()) { $("mitbringText").innerHTML = "Ihr macht Fondue, Vorspeise (Rachel) und Dessert (Rachel) und sorgt für Eis und Alkoholfreies."; return; }
+  if (istLeitung()) {
+    $("mitbringText").innerHTML = "Ihr macht Fondue, Vorspeise (Rachel) und Dessert (Rachel) und sorgt für Eis und Alkoholfreies." +
+      (ich === "Rachel" ? essenFeld("vorspeise", "Deine Vorspeise", "z. B. Nüsslisalat mit Ei") + essenFeld("dessert", "Dein Dessert", "z. B. Tiramisu") : "") + essenListe();
+    return;
+  }
   if (meinDoc.bringt === "nichts") { $("mitbringText").innerHTML = "Nichts, es ist schon alles verteilt. Komm einfach mit deinem Wichtelgeschenk." + caq; return; }
   if (!meinDoc.bringt) {
     $("mitbringText").innerHTML = `Du hast noch nicht gewählt. <button type="button" class="zweit" style="margin-top:10px" onclick="umfrageZeigen('aendern')">Jetzt wählen</button>`;
@@ -508,7 +536,8 @@ function mitbringZeigen() {
   if (mit.length) h += `<br>Zusammen mit ${esc(mit.join(", "))}` + (essen ? ": Sprecht euch ab, damit es nicht zweimal das Gleiche gibt." : " (ihr bringt beide gleich viel).");
   else if (m.plaetze[k] > 1) h += `<br>Eine zweite Person kommt noch dazu.`;
   if (["rotwein", "weisswein", "bier", "em"].includes(k)) h += `<br><span class="klein">Stand: ${alle.length} von ${FM.gaeste.length} haben abgestimmt. Die Menge kann sich bis ${esc(FM.frist)} noch ändern.</span>`;
-  $("mitbringText").innerHTML = h + caq;
+  if (essen) h += essenFeld("was", "Was genau bringst du?", "z. B. Gemüsesticks mit Hummus");
+  $("mitbringText").innerHTML = h + caq + essenListe();
 }
 
 function spieleZeigen() {

@@ -102,6 +102,14 @@ window.fmMengen = function (liste) {
 };
 
 // Wer welchen Joker hat (aus der fertigen Rangliste [{name, platz}])
+// Essen: wer bringt was genau (Rachel: Vorspeise und Dessert, dazu die Apéro-Leute)
+window.fmEssen = function (liste) {
+  const r = liste.find(a => a.name === "Rachel") || {};
+  const z = [["Vorspeise", "Rachel", r.vorspeise || ""], ["Dessert", "Rachel", r.dessert || ""]];
+  for (const a of liste.filter(a => a.bringt === "apero")) z.push(["Apéro", a.name, a.was || ""]);
+  return z;
+};
+
 window.fmJoker = function (liste) {
   // Klau-Joker nur für die letzte Person der Würfel-Reihenfolge (bei Gleichstand: alphabetisch die letzte)
   const j = {}, letzte = liste[liste.length - 1];
