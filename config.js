@@ -25,7 +25,7 @@ window.FM = {
     ["nebenbei", "Challenges in neuen Teams, Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
   ],
   // Würfelregeln kurz für den TV (gleiche Reihenfolge wie wichteln)
-  wichtelnKurz: ["Alle nach rechts weitergeben", "Auspacken", "Mit rechts tauschen", "Klauen, bei wem du willst", "Mit links tauschen", "Auspacken"],
+  wichtelnKurz: ["Alle nach rechts", "Auspacken", "Tausch rechts", "Klauen", "Tausch links", "Auspacken"],
   wichteln: [
     "Alle geben ihr Geschenk eine Person nach rechts weiter.",
     "Das Geschenk vor dir auspacken.",
