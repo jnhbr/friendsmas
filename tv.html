@@ -87,12 +87,12 @@
   .kachel.fokus { border-color: var(--gold); background: #2b5b4b; transform: scale(1.05); box-shadow: 0 .6vw 1.6vw rgba(0,0,0,.35); }
   .eckqr { position: absolute; right: 4vw; top: 2.4vw; }
   .eckqr .qr { width: 7vw; padding: .5vw; border-radius: .6vw; }
-  .detail { margin-top: 1.6vw; max-width: 84vw; flex: 1; min-height: 0; overflow: hidden; }
+  .detail { margin-top: 1.2vw; max-width: 84vw; flex: 1; min-height: 0; overflow: hidden; }
   .detail h2 { margin-bottom: .8vw; }
   .zurueckhinweis { position: absolute; left: 4vw; bottom: 1.2vw; margin: 0; font-size: 1.1vw; color: #9fb4aa; }
-  .matrix { border-collapse: collapse; font-size: 1.35vw; margin-top: .6vw; }
-  .matrix th { font-weight: 600; color: var(--gold); font-size: 1vw; letter-spacing: .1em; text-transform: uppercase; padding: .3vw .9vw; text-align: right; }
-  .matrix td { padding: .28vw .9vw; text-align: right; border-top: .1vw solid rgba(247,242,232,.12); font-variant-numeric: tabular-nums; }
+  .matrix { border-collapse: collapse; font-size: 1.6vw; margin-top: .6vw; width: 82vw; }
+  .matrix th { font-weight: 600; color: var(--gold); font-size: 1.1vw; letter-spacing: .1em; text-transform: uppercase; padding: .3vw .9vw; text-align: right; }
+  .matrix td { padding: .3vw .9vw; text-align: right; border-top: .1vw solid rgba(247,242,232,.12); font-variant-numeric: tabular-nums; }
   .matrix td:nth-child(2), .matrix th:nth-child(2) { text-align: left; }
   .matrix td.t { color: var(--gold); font-weight: 700; }
   .verbindung { position: absolute; left: 1vw; bottom: .6vw; font-size: .9vw; color: #6f8f83; }
@@ -594,7 +594,7 @@ function uebersichtZeichnen(b, pause) {
 function detailZeichnen(b, kopf) {
   const k = kacheln().find(x => x[0] === detail);
   if (!k) { detail = null; return zeichnen(); }
-  b.innerHTML = kopf(k[1]) + `<div class="eckqr"><div class="qr">${qrSvg()}</div></div><div class="detail">${k[4]}</div>
+  b.innerHTML = `<div class="oben"><span>${esc(k[1])}</span></div><div class="eckqr"><div class="qr">${qrSvg()}</div></div><div class="detail">${k[4]}</div>
     <p class="zurueckhinweis">Zurück-Taste: zur Übersicht</p>`;
 }
 function markieren() { document.querySelectorAll(".kachel").forEach((el, i) => el.classList.toggle("fokus", i === fokus)); }
