@@ -322,8 +322,8 @@
 </div>
 </main>
 
-<script src="config.js?v=46"></script>
-<script src="musik.js?v=46"></script>
+<script src="config.js?v=47"></script>
+<script src="musik.js?v=47"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -850,7 +850,7 @@ $("glasSenden").addEventListener("click", async () => {
 /* ---------- Spielleitung (Rachel, Jan) ---------- */
 const istLeitung = () => FM.leitung.includes(ich);
 let lDabei = [], lTipps = 0, lAbo = false, lTvDa = 0;
-$("leitungOeffnen").addEventListener("click", () => { spielOffen = true; spielZeigen(); });
+$("leitungOeffnen").addEventListener("click", () => { spielOffen = true; $("leitungAuf").open = true; spielZeigen(); });
 function leitungAbonnieren() {
   if (lAbo || !istLeitung()) return; lAbo = true;
   const Z = db.doc(`${PFAD}/spiel/zustand`);
