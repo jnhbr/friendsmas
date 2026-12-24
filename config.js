@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "50",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "51",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -149,7 +149,7 @@ window.fmFirebase = async function () {
   if (!firebase.apps.length) {
     firebase.initializeApp(window.FIREBASE_CONFIG);
     // Long-Polling statt Streaming: auf iPhones und in manchen WLANs bleibt die Live-Verbindung sonst stecken
-    firebase.firestore().settings({ experimentalForceLongPolling: true, merge: true });
+    firebase.firestore().settings({ experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false, merge: true });
   }
   return firebase.firestore();
 };
