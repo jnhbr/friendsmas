@@ -1,29 +1,43 @@
 # Friendsmas
 
-Anmeldeformular für Friendsmas 2026 (Di 29.12.2026 bei Jan und Rachel).
-Live: https://jnhbr.github.io/friendsmas/ · Übersicht: https://jnhbr.github.io/friendsmas/uebersicht.html · Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`)
+App für Friendsmas 2026 (Di 29.12.2026 bei Jan und Rachel): Umfrage vorab, Menü, Live-Spiel am Abend, TV-Anzeige.
+Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 
-## Was die Gäste angeben
-- Name (aus der Gästeliste in `config.js`)
-- Wein: Rot / Weiss / Beides / Kein Wein · Bier ja/nein · Espresso Martini ja/nein
-- Zwei Kahoot-Fragen **über sich selbst** (aus Ich-Sicht, z. B. «Wie viele Fussballshirts habe ich?») mit 2–4 Antworten und markierter richtiger Antwort. Frage max. 105 Zeichen, weil `kahoot.py` den Namen davorsetzt («Jan: …», Kahoot-Grenze 120); Antwort max. 75
+| Seite | Für wen |
+|---|---|
+| https://jnhbr.github.io/friendsmas/ | Gäste (Handy): Name antippen, Umfrage, Menü, mitspielen. Jan und Rachel sehen zusätzlich die **Spielleitung** |
+| `tv.html#<quiz-code>` | Fernseher (TV-App «Friendsmas»): Anzeige und Spiel-Logik |
+| https://jnhbr.github.io/friendsmas/uebersicht.html | Jan/Rachel: wer hat geantwortet, Einkauf, wer bringt was |
 
-Nochmals senden ersetzt die eigenen Angaben (Dokument-ID = Name).
+## Ablauf in der App
+1. Name antippen. Gibt es schon eine Antwort (auch aus einem anderen Browser), geht es direkt ins Menü.
+2. Umfrage: Wein (Farbe), Bier, Espresso Martini, **was man mitbringt** (Plätze in `config.js` → `mitbringen`, volle Plätze sind gesperrt, Caquelon freiwillig), zwei Quiz-Fragen über sich (Auswahl oder Schätzfrage).
+3. Menü: Programm, «Das bringst du mit» (Menge live aus allen Antworten, `fmMengen` in `config.js`), «Deine Spiele» (Bierpong-Partner, Gegner, Flipcup-Team), Chaos-Wichteln, Angaben ändern.
+4. Am Abend springt das Handy selbst ins Spiel (Quizfragen, Team der Challenge, Schätzglas-Tipp).
+
+## Spiel am Abend
+Nur der TV schreibt `spiel/zustand`. Die Spielleitung schickt Befehle in `spiel/zustand/befehle`, der TV führt sie aus.
+Ansichten: Start (QR-Code), Quiz, Challenge (Teams, Timer, Plätze 4/3/2/1), Glas & Fondue (Schätzglas 3/2/1, Fondue −1),
+Bierpong & Flipcup (Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3), Rangliste (in 4 Schritten aufdecken), Pause.
+Unten zeigt der TV immer «Steht noch an» (nächster Programmpunkt, offene Bierpong-Partien, Flipcup, Schätzglas, Quiz).
+Das Quiz zählt über die Platzierung (10/8/6/5/4/3/2/1) in die Rangliste. Am Mac testen: `tv.html#code`, Tasten 1–6, Leertaste.
 
 ## Daten
-Firestore im Projekt **meine-r** unter `friendsmas/2026/antworten/<name>`. Regeln im gemeinsamen
-`~/Desktop/Claude/Projekte/pflanzis/firestore.rules` (Block «Friendsmas»: nur Gästeliste, nur bekannte Felder, kein Löschen).
-Deploy: `firebase deploy --only firestore:rules --project meine-r` im Pflanzis-Ordner.
+Firestore im Projekt **meine-r** unter `friendsmas/2026/…` (antworten, quiz/<code>, spiel/zustand + Unter-Sammlungen).
+Regeln im gemeinsamen `~/Desktop/Claude/Projekte/pflanzis/firestore.rules` (Block «Friendsmas»).
+Deploy: `firebase deploy --only firestore:rules --project meine-r` im Pflanzis-Ordner (alle Blöcke behalten).
 
-## Kahoot-Fragen geheim
-Die Fragen werden im Browser verschlüsselt (AES-GCM, Schlüssel mit RSA-OAEP des öffentlichen Schlüssels in `config.js`).
-Der private Schlüssel liegt **nur** in `~/.friendsmas/privat.pem` (nie ins Repo). Die Übersicht zeigt nur Getränke.
+## Quiz-Fragen geheim
+Die Fragen werden im Browser verschlüsselt (AES-GCM + RSA-OAEP, öffentlicher Schlüssel in `config.js`).
+Der private Schlüssel liegt **nur** in `~/.friendsmas/privat.pem`. Nach der Frist lädt Claude das Quiz hoch (gibt die Fragen nie aus):
 
-Kahoot-Datei bauen (gibt die Fragen nie im Terminal aus):
+    ~/.friendsmas/venv/bin/python quiz.py --pruefen   # nur zählen, wer fehlt
+    ~/.friendsmas/venv/bin/python quiz.py             # mischen, hochladen unter quiz/<code>
 
-    ~/.friendsmas/venv/bin/python kahoot.py --pruefen   # nur zählen
-    ~/.friendsmas/venv/bin/python kahoot.py             # -> ~/.friendsmas/Friendsmas_Kahoot.xlsx
+Der Code steht in `~/.friendsmas/quiz-code.txt` und steckt in der TV-App. Neu hochladen ersetzt das Quiz, die App muss nicht neu gebaut werden.
 
-Reihenfolge gemischt, zwei Fragen derselben Person nie hintereinander, 20 s pro Frage.
-Aufbau wie die Kahoot-Vorlage (Kopf Zeile 8, Fragen ab Zeile 9, Spalten B–H); Import in Kahoot noch nicht getestet.
-Kahoot gratis = max. 10 Spielende, für 13 braucht es Kahoot!+.
+## TV-App (Google-TV-Box am Wohnzimmer-TV)
+Quellen in `tv-app/` (WebView, Vollbild, Bildschirm bleibt an, Banner für den Startbildschirm). Bauen und installieren:
+
+    tv-app/build.sh                                  # -> ~/.friendsmas/Friendsmas.apk (Schlüssel in ~/.friendsmas)
+    adb connect 192.168.1.24:5555 && adb install -r ~/.friendsmas/Friendsmas.apk
