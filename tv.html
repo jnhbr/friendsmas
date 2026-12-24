@@ -197,6 +197,19 @@ async function ausfuehren(a, w) {
       const leute = (dabei.length >= 4 ? dabei : FM.gaeste).slice().sort(() => Math.random() - .5), h = Math.ceil(leute.length / 2);
       return setze({ fc: { t: [{ m: leute.slice(0, h) }, { m: leute.slice(h) }], s: -1 }, ansicht: "turnier", phase: "lobby" });
     }
+    case "deckel": {
+      if (z.deckelFertig || !w || !FM.gaeste.includes(w.name)) return;
+      const d = { ...(z.deckel || {}) }, n = Math.round(+w.n);
+      if (!(n >= 0)) delete d[w.name]; else d[w.name] = Math.min(n, 999);
+      return Z.update({ deckel: d });
+    }
+    case "deckelWerten": {
+      const l = rangliste(z.deckel || {}).filter(e => e.wert > 0);
+      await logLoeschen("deckel_");
+      await Promise.all(l.filter(e => e.platz <= 3).map(e => logSetzen(`deckel_${fmId(e.name)}`, { art: "deckel", name: e.name, punkte: [3, 2, 1][e.platz - 1], titel: "Bierdeckel-Flip" })));
+      return setze({ deckelFertig: true, ansicht: "turnier", phase: "lobby" });
+    }
+    case "deckelAuf": await logLoeschen("deckel_"); return setze({ deckelFertig: false });
     case "fcSieger": {
       if (!z.fc) return;
       await logLoeschen("fc_");
@@ -405,11 +418,15 @@ function zeichnen() {
 
   else if (ansicht === "turnier") {
     const P = FM.bierpong, nm = i => P[i].map(esc).join(" &amp; "), bp = z.bp, fc = z.fc;
-    b.innerHTML = kopf("Bierpong & Flipcup") + `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:4vw;margin-top:1.4vw">
+    b.innerHTML = kopf("Nebenspiele") + `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:4vw;margin-top:1.4vw">
       <div><h2>Bierpong</h2><p class="hinweis">Jedes Paar spielt eine Partie, die zählt. Sieg: +${FM.punkte.bierpong} pro Person.</p>
         ${bp ? `<div class="tabelle">${bp.map(x => `<div class="partie">${[x.a, x.b].map((t, s) =>
             `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`).join("")}</div>`
           : `<div class="fondue">${P.map((_, i) => `<span>${nm(i)}</span>`).join("")}</div><p class="hinweis">Die Gegner werden gleich ausgelost.</p>`}
+        <h2 style="margin-top:2.4vw">Bierdeckel-Flip</h2>
+        <p class="hinweis">Besten Versuch am Handy eintragen. ${z.deckelFertig ? "Ausgewertet." : "Am Schluss: +3, +2, +1."}</p>
+        ${(dl => dl.length ? `<div class="tabelle">${dl.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert} Deckel${z.deckelFertig && e.platz <= 3 ? ` · +${[3, 2, 1][e.platz - 1]}` : ""}</span></div>`).join("")}</div>`
+          : `<p style="font-size:2vw">Noch kein Versuch eingetragen.</p>`)(rangliste(z.deckel || {}).slice(0, 5))}
       </div>
       <div><h2>Flipcup</h2><p class="hinweis">Eine Runde, Team gegen Team. Sieg: +${FM.punkte.flipcup} pro Person.</p>
         ${fc ? `<div class="teams" style="grid-template-columns:1fr 1fr;margin-top:1vw">${fc.t.map((t, s) => `<div class="teamkarte" style="background:${FARBEN[s][1]};${fc.s >= 0 && fc.s !== s ? "opacity:.35" : ""}">
@@ -450,6 +467,10 @@ function offenListe() {
   else z.bp.filter(x => x.s < 0).forEach(x => o.push(`Bierpong: ${P[x.a].join(" & ")} gegen ${P[x.b].join(" & ")}`));
   if (!z.fc) o.push("Flipcup: Team gegen Team");
   else if (z.fc.s < 0) o.push("Flipcup: Rot gegen Blau");
+  if (!z.deckelFertig) {
+    const r = rangliste(z.deckel || {})[0];
+    o.push(r ? `Bierdeckel-Flip: Rekord ${r.wert} (${r.name})` : "Bierdeckel-Flip: Versuch am Handy eintragen");
+  }
   if (fragen.length && (z.nr || 0) < fragen.length) o.push(`Quiz über uns: ${fragen.length - (z.nr || 0)} Fragen`);
   return o;
 }

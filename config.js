@@ -24,7 +24,7 @@ window.FM = {
     ["22:00", "Dessert und Quiz"],
     ["22:45", "Rangliste und Sieger:in"],
     ["danach", "Chaos-Wichteln"],
-    ["nebenbei", "Bierpong (jedes Paar eine Partie) und einmal Flipcup"]
+    ["nebenbei", "Bierpong (jedes Paar eine Partie), einmal Flipcup, Bierdeckel-Flip"]
   ],
   wichteln: [
     "Alle geben ihr Geschenk eine Person nach rechts weiter.",
@@ -57,6 +57,8 @@ window.FM = {
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
   bierpong: [["Jan", "Rachel"], ["Linus", "Leonie"], ["Noel", "Vanessa"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Marcel", "Patricia"]],
   punkte: { bierpong: 3, flipcup: 3 },
+  // Bierdeckel-Flip: jede Person trägt ihren besten Versuch selbst am Handy ein, am Schluss 3/2/1 Punkte
+  bierdeckel: "Stapel Bierdeckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand in der Luft fangen. Nur wenn alle gefangen sind, zählt der Stapel. 3 Versuche, der beste zählt.",
   // Öffentlicher Schlüssel (RSA-OAEP, SHA-256). Der private liegt nur in ~/.friendsmas/privat.pem.
   schluessel: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQH1uEUU2tWdDfUdCYUia+bQ3kF4nl5SAJzOdt+jtnDKiBIRIgzgFVlrOzOKEQjl65ajreM2kyfoWxSJrZHCjNGT9aeJOX1q7MFH6j9Nf5YLEMKWjYHgEdbGPYz0vIkkP7470XigD47eOXqCUlVhaKla07XFWFkgfpdb/8DbxNh8RnHB5upneoUbJZIH7lkI8qSuCVRpiK8Z8b3TBOkCUJhUbmmQ0PVhrmNXM5tmhy/uay+4M20dUlqxRw5oyA21mWg7O4YPeUOW/lVpwXGdzY7RfiDI8Aet1tSFuTof7h3S0rLTm5DZ4n3/heW9G1Swds/v/aAbYdlT97UPH6bgWwIDAQAB"
 };

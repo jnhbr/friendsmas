@@ -225,7 +225,7 @@
   </div>
   <section id="leitungKarte" hidden>
     <h2>Spielleitung</h2>
-    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Fondue, Bierpong, Flipcup, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
+    <p class="hinweis">Nur für Jan und Rachel: Hier steuert ihr am Abend den Fernseher (Quiz, Teams, Timer, Schätzglas, Fondue, Bierpong, Flipcup, Bierdeckel, Rangliste). Die Fragen seht ihr erst, wenn sie am TV erscheinen.</p>
     <p class="hinweis"><a href="uebersicht.html">Übersicht: wer kommt, was trinkt, wer was bringt</a></p>
     <button type="button" class="zweit" id="leitungOeffnen">Spielleitung öffnen</button>
   </section>
@@ -236,7 +236,7 @@
   </section>
   <section>
     <h2>Spiele am Abend</h2>
-    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges in Teams, die jede Runde neu gemischt werden, das Schätzglas, das Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt) und eine Runde Flipcup Team gegen Team. Beim Fondue kostet verlorenes Brot einen Punkt. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
+    <p class="hinweis" style="margin-bottom:0">Den ganzen Abend sammelst du Punkte: kleine Challenges in Teams, die jede Runde neu gemischt werden, das Schätzglas, das Quiz über uns, Bierpong (jedes Paar spielt eine Partie, die zählt), eine Runde Flipcup Team gegen Team und der Bierdeckel-Flip. Beim Fondue kostet verlorenes Brot einen Punkt. Am Schluss gibt es eine Rangliste mit einer Siegerin oder einem Sieger. Mitspielen kannst du direkt hier: Lass diese Seite offen, wenn es losgeht.</p>
   </section>
   <section id="spieleKarte" hidden>
     <h2>Deine Spiele</h2>
@@ -270,6 +270,7 @@
     </div>
     <p class="klein" id="glasStand"></p>
   </section>
+  <section id="deckelSpiel" hidden></section>
   <section class="leitung" id="leitung" hidden></section>
   <p class="zurueck"><button type="button" id="zumMenu">Zum Menü</button></p>
 </div>
@@ -519,8 +520,37 @@ function spieleZeigen() {
   const fc = z.fc, ti = fc ? fc.t.findIndex(t => t.m.includes(ich)) : -1;
   zeilen.push(ti < 0 ? "<b>Flipcup</b>: Die Teams werden am Abend ausgelost." :
     `<b>Flipcup</b>: Team ${["Rot", "Blau"][ti]}` + (fc.s < 0 ? "" : fc.s === ti ? `, gewonnen, +${FM.punkte.flipcup}` : ", verloren."));
-  $("spieleText").innerHTML = zeilen.map(t => `<p style="margin:0 0 6px">${t}</p>`).join("");
+  $("spieleText").innerHTML = zeilen.map(t => `<p style="margin:0 0 6px">${t}</p>`).join("") + `<div id="deckelMenu"></div>`;
   $("spieleKarte").hidden = false;
+  deckelZeichnen();
+}
+
+/* Bierdeckel-Flip: eigenen besten Versuch eintragen (im Menü und im Spiel) */
+function deckelZeichnen() {
+  const z = zustand || {}, mein = (z.deckel || {})[ich];
+  const html = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${mein !== undefined ? `: dein bester Versuch ${mein} Deckel` : ""}</p>` +
+    (z.deckelFertig ? `<p class="klein">Ausgewertet, siehe Fernseher.</p>` :
+    `<p class="klein" style="margin:0 0 6px">${esc(FM.bierdeckel)}</p>
+     <div class="schaetzen" style="margin-top:0"><input type="text" inputmode="numeric" class="deckelZahl" placeholder="Gefangene Deckel"><button type="button" class="haupt deckelSenden">Eintragen</button></div>`);
+  for (const [id, sek] of [["deckelMenu", null], ["deckelSpiel", "sek"]]) {
+    const el = $(id); if (!el) continue;
+    if (sek) el.hidden = !ich;
+    const fokus = el.contains(document.activeElement);
+    if (el.dataset.html === html || fokus) continue;
+    el.dataset.html = html;
+    el.innerHTML = sek ? `<h2 style="margin-bottom:0">Nebenspiel</h2>` + html : html;
+    const knopf = el.querySelector(".deckelSenden");
+    if (knopf) {
+      const feld = el.querySelector(".deckelZahl");
+      knopf.addEventListener("click", () => {
+        const n = zahlLesen(feld.value);
+        if (!feld.value.trim() || !Number.isInteger(n) || n < 0 || n > 999) { feld.focus(); return; }
+        if (mein !== undefined && n < mein && !confirm(`Dein bester Versuch ist ${mein}. Trotzdem ${n} eintragen?`)) return;
+        feld.blur(); befehl("deckel", { name: ich, n });
+      });
+      feld.addEventListener("keydown", e => { if (e.key === "Enter") knopf.click(); });
+    }
+  }
 }
 
 function menuZeigen() {
@@ -628,6 +658,7 @@ function spielZeigen() {
   }
 
   leitungZeichnen();
+  deckelZeichnen();
   $("glasKarte").hidden = !z.glasOffen;
   if (z.glasOffen) {
     $("glasFrage").textContent = z.glasFrage || "Wie viele sind im Glas?";
@@ -684,7 +715,7 @@ function leitungZeichnen() {
   const tvOk = lTvDa && Date.now() - lTvDa < 60000;
   const offen = document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT";
   if (offen) return;  // nicht neu zeichnen, während getippt wird
-  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Glas & Fondue"], ["turnier", "Bierpong & Flipcup"], ["rangliste", "Rangliste"], ["pause", "Pause"]];
+  const ansichten = [["lobby", "Start"], ["quiz", "Quiz"], ["challenge", "Challenge"], ["extras", "Glas & Fondue"], ["turnier", "Nebenspiele"], ["rangliste", "Rangliste"], ["pause", "Pause"]];
   let h = `<h2>Spielleitung</h2>
     <p class="status">Fernseher: ${tvOk ? '<b class="ok">verbunden</b>' : '<b class="nein">nicht verbunden</b> (App auf dem TV öffnen)'} · ${lDabei.length} von ${FM.gaeste.length} dabei</p>
     <div class="chipsl">${ansichten.map(([k, t]) => `<button type="button" data-ans="${k}" class="${ans === k ? "an" : ""}">${t}</button>`).join("")}</div>`;
@@ -728,6 +759,12 @@ function leitungZeichnen() {
     if (!z.fc) h += `<button type="button" class="gross-kn" data-b="fcLosen">Teams auslosen</button>`;
     else h += `<div class="reihe">${z.fc.t.map((t, s) => `<button type="button" class="teamkn" data-fc="${s}" style="background:${["#b5302a", "#2f5f8a"][s]};${z.fc.s === s ? "outline:3px solid #c9a24a;outline-offset:2px" : ""}">${z.fc.s === s ? "Sieg: " : ""}Team ${["Rot", "Blau"][s]}<br><small>${esc(t.m.join(", "))}</small></button>`).join("")}</div>
       <div class="reihe"><button type="button" class="kn" data-b="fcLosen">Neu auslosen</button></div>`;
+    const dk = Object.entries(z.deckel || {}).sort((a, c) => c[1] - a[1]);
+    h += `<p class="klein" style="margin:14px 0 4px"><b>Bierdeckel-Flip</b> · tragen alle selbst ein · ${dk.length} Einträge</p>
+      <p class="klein" style="margin:0 0 6px">${dk.map(([n, v]) => `${esc(n)} ${v}`).join(" · ") || "noch keine"}</p>
+      ${z.deckelFertig ? `<div class="reihe"><button type="button" class="kn" data-b="deckelAuf">Wieder öffnen</button></div>`
+        : `<div class="reihe"><select id="lDeckelName">${FM.gaeste.map(n => `<option>${esc(n)}</option>`).join("")}</select><input id="lDeckelZahl" inputmode="numeric" placeholder="Deckel (leer = löschen)" style="max-width:150px"><button type="button" class="kn" data-b="deckelKorr">Korrigieren</button></div>
+           <button type="button" class="gross-kn" data-b="deckelWerten" ${dk.length ? "" : "disabled"}>Bierdeckel auswerten (+3/2/1)</button>`}`;
   }
   if (ans === "rangliste") {
     const st = z.enthuellt || 0;
@@ -740,6 +777,8 @@ function leitungZeichnen() {
   el.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.b;
     if (a === "glasAuf") return befehl(a, $("lGlasFrage").value.trim());
+    if (a === "deckelKorr") { const roh = $("lDeckelZahl").value.trim(); return befehl("deckel", { name: $("lDeckelName").value, n: roh === "" ? -1 : zahlLesen(roh) }); }
+    if (a === "deckelWerten" && !confirm("Bierdeckel jetzt auswerten? Danach kann niemand mehr eintragen.")) return;
     if (a === "glasWerten") { const v = zahlLesen($("lGlasLoesung").value); if (!$("lGlasLoesung").value.trim() || !isFinite(v)) return; return befehl(a, v); }
     if (a === "teams" && z.teams && !z.chFertig && !confirm("Neue Teams ziehen? Die aktuellen Teams haben noch keine Punkte.")) return;
     if (a === "bpLosen" && z.bp && !confirm("Bierpong neu auslosen? Bisherige Resultate werden gelöscht.")) return;
