@@ -908,7 +908,21 @@ async function spSong(n, test = spTest()) {
   localStorage.setItem("fmSpSongs", JSON.stringify(cache));
   return cache[n];
 }
-const spGeraetParam = () => localStorage.getItem("fmSpDev") ? "?device_id=" + encodeURIComponent(localStorage.getItem("fmSpDev")) : "";
+// Gerät: gewähltes, sonst ein aktives, sonst die TV-Box (Name/Typ TV), sonst das erste gefundene
+let spGesucht = false;
+async function spGeraeteLaden() {
+  spGeraete = (await spApi("GET", "/me/player/devices")).devices || [];
+  spGesucht = true;
+  return spGeraete;
+}
+function spAutoGeraet() {
+  const dev = localStorage.getItem("fmSpDev");
+  if (dev && spGeraete.some(g => g.id === dev)) return dev;
+  const g = spGeraete.find(g => g.is_active) || spGeraete.find(g => /tv/i.test(g.type) || /tv|google/i.test(g.name)) || spGeraete[0];
+  return g ? g.id : "";
+}
+let spDevJetzt = "";
+const spGeraetParam = () => (spDevJetzt || localStorage.getItem("fmSpDev")) ? "?device_id=" + encodeURIComponent(spDevJetzt || localStorage.getItem("fmSpDev")) : "";
 function musikLeitung(z) {
   const test = spTest(), L = musikListe(), M = { geplant: test ? L.length : FM_MUSIK.geplant, songs: L };
   const n = !!z.mTest === test ? z.mnr || 0 : 0, naechst = Math.min(n + 1, M.songs.length), laeuft = z.phase === "musikFrage";
@@ -921,7 +935,8 @@ function musikLeitung(z) {
     : n < M.songs.length ? `<div class="reihe"><button type="button" class="kn" data-sp="titel">Titel von Song ${naechst} zeigen</button><button type="button" class="kn" data-sp="ohne">Song ${naechst} ohne Spotify starten</button></div><p class="klein">Notfall ohne Verbindung: Titel ansehen (verrät die Lösung), Song selbst abspielen, dann starten.</p>` : "";
   else {
     const dev = localStorage.getItem("fmSpDev") || "";
-    h += `<div class="reihe"><select id="lSpGeraet" style="flex:1"><option value="">Aktives Spotify-Gerät</option>${spGeraete.map(g => `<option value="${esc(g.id)}" ${g.id === dev ? "selected" : ""}>${esc(g.name)} (${esc(g.type)})</option>`).join("")}</select><button type="button" class="kn" data-sp="geraete">Geräte suchen</button></div>`;
+    if (!spGesucht) { spGesucht = true; spGeraeteLaden().then(() => leitungZeichnen()).catch(e => { spMeldung = e.message; leitungZeichnen(); }); }
+    h += `<div class="reihe"><select id="lSpGeraet" style="flex:1"><option value="">Automatisch (TV-Box, wenn Spotify dort läuft)</option>${spGeraete.map(g => `<option value="${esc(g.id)}" ${g.id === dev ? "selected" : ""}>${esc(g.name)} (${esc(g.type)})</option>`).join("")}</select><button type="button" class="kn" data-sp="geraete">Geräte suchen</button></div>`;
     if (laeuft) h += `<button type="button" class="gross-kn" data-sp="auf">Song ${n} auflösen</button>
       <div class="reihe"><button type="button" class="kn" data-sp="pause">Pause</button><button type="button" class="kn" data-sp="weiter">Weiterspielen</button><button type="button" class="kn" data-sp="nochmal">Von vorn</button></div>
       <div class="reihe"><button type="button" class="kn" data-sp="skip">Anderer Song (ohne Wertung)</button></div>`;
@@ -938,7 +953,7 @@ async function musikKnopf(a, z) {
   try {
     if (a === "id") { const v = $("lSpId").value.trim(); if (v) localStorage.setItem("fmSpId", v); return melde(""); }
     if (a === "login") return spLogin();
-    if (a === "geraete") { spGeraete = (await spApi("GET", "/me/player/devices")).devices || []; return melde(spGeraete.length ? `${spGeraete.length} Geräte gefunden.` : "Kein Gerät gefunden. Spotify auf der Box oder dem Handy öffnen."); }
+    if (a === "geraete") { await spGeraeteLaden(); return melde(spGeraete.length ? `Gefunden: ${spGeraete.map(g => g.name).join(", ")}.` : "Kein Gerät gefunden. Spotify auf der TV-Box einmal öffnen (mit der Fernbedienung), dann nochmals suchen."); }
     if (a === "pause") { await spApi("PUT", "/me/player/pause" + spGeraetParam()); return melde("Pausiert."); }
     if (a === "weiter") { await spApi("PUT", "/me/player/play" + spGeraetParam()); return melde(""); }
     if (a === "test") {
@@ -954,6 +969,7 @@ async function musikKnopf(a, z) {
     if (!musikListe()[n - 1]) return;
     spBusy = true; melde("Starte …");
     const s = await spSong(n);
+    if (!localStorage.getItem("fmSpDev")) { await spGeraeteLaden(); spDevJetzt = spAutoGeraet(); if (!spDevJetzt) throw new Error("Kein Spotify-Gerät gefunden. Spotify auf der TV-Box einmal öffnen, dann nochmals."); }
     await spApi("PUT", "/me/player/play" + spGeraetParam(), { uris: [s.uri], position_ms: 0 });
     if (a !== "nochmal") await befehl("musikStart", { nr: n, cover: s.cover, test: spTest() });
     spBusy = false; melde("");
