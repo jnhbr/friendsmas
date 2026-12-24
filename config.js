@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "31",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "32",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -94,7 +94,7 @@ window.fmMengen = function (liste) {
     apero: `Apéro mit Dip für ca. ${teilen(FM.gaeste.length, "apero")} Personen`,
     vorspeise: `Eine Vorspeise für ${FM.gaeste.length} Personen (Rachel macht auch eine)`,
     dessert: `Ein Dessert für ${FM.gaeste.length} Personen (Rachel macht auch eines)`,
-    nichts: "Nichts, es ist schon alles verteilt. Komm einfach mit deinem Wichtelgeschenk.",
+    nichts: "Nichts, es ist schon alles verteilt. Komm einfach mit deinem eingepackten Wichtelgeschenk.",
     rotwein: fl(teilen(Math.ceil(rot * 2 / 3), "rotwein")) + " Rotwein",
     weisswein: fl(teilen(Math.ceil(weiss * 2 / 3), "weisswein")) + " Weisswein",
     bier: (n => `${n} Bier (z. B. ${Math.ceil(n / 6)} Sixpack${Math.ceil(n / 6) === 1 ? "" : "s"})`)(teilen(bier * 4, "bier")),

@@ -47,7 +47,8 @@
   details.auf > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--grau); border-bottom: 2px solid var(--grau); transform: rotate(45deg); margin: -4px 4px 0 2px; transition: transform .15s; flex: 0 0 auto; }
   details.auf[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
   details.auf > .inhalt { padding: 0 18px 18px; }
-  details.auf.leitung { background: #e9e1cf; margin-top: 18px; }
+  .geschenk { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #f1e3c4; font-size: 15px; }
+  details.auf.sl { background: #e9e1cf; margin-top: 18px; }
   h2 { font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 16px; }
   label.feld { display: block; font-weight: 600; margin: 18px 0 8px; }
@@ -247,7 +248,8 @@
   </section>
   <details class="auf" id="mitbringKarte" data-k="mitbringen" hidden>
     <summary><span class="t">Das bringst du mit</span><span class="h" id="hMitbring"></span></summary>
-    <div class="inhalt" id="mitbringText"></div>
+    <div class="inhalt"><div id="mitbringText"></div>
+      <p class="geschenk"><b>Für alle:</b> ein Wichtelgeschenk für 30 Fr., <b>eingepackt</b>.</p></div>
   </details>
   <details class="auf" id="spieleKarte" data-k="spiele" hidden>
     <summary><span class="t">Deine Spiele</span><span class="h">Bierpong, Flipcup, Bierdeckel</span></summary>
@@ -261,9 +263,9 @@
     <div class="inhalt"><ul class="programm" id="programm"></ul></div>
   </details>
   <details class="auf" data-k="wichteln">
-    <summary><span class="t">Chaos-Wichteln</span><span class="h">Geschenk 30 Fr.</span></summary>
+    <summary><span class="t">Chaos-Wichteln</span><span class="h">30 Fr., eingepackt</span></summary>
     <div class="inhalt">
-      <p class="klein" style="margin:0 0 8px">Verpackt mitbringen, nichts verraten. Wer in der Rangliste vorne liegt, würfelt zuerst, der Champion bekommt den Wanderpokal.</p>
+      <p class="klein" style="margin:0 0 8px">Geschenk für 30 Fr. kaufen und <b>einpacken</b>, nichts verraten. Wer in der Rangliste vorne liegt, würfelt zuerst, der Champion bekommt den Wanderpokal.</p>
       <ul class="wuerfelliste" id="wichteln"></ul>
     </div>
   </details>
@@ -274,7 +276,7 @@
       <button type="button" class="zweit" id="aendern">Angaben ändern</button>
     </div>
   </details>
-  <details class="auf leitung" id="leitungKarte" data-k="leitung" hidden>
+  <details class="auf sl" id="leitungKarte" data-k="leitung" hidden>
     <summary><span class="t">Spielleitung</span><span class="h">Jan und Rachel</span></summary>
     <div class="inhalt">
       <p class="klein" style="margin:0 0 10px">Hier steuert ihr am Abend den Fernseher. Fragen und Songs seht ihr erst, wenn sie am TV laufen. <a href="uebersicht.html">Übersicht: wer kommt, wer was bringt</a></p>
@@ -301,8 +303,8 @@
 </div>
 </main>
 
-<script src="config.js?v=31"></script>
-<script src="musik.js?v=31"></script>
+<script src="config.js?v=32"></script>
+<script src="musik.js?v=32"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -551,7 +553,7 @@ function mitbringZeigen() {
       (ich === "Rachel" ? essenFeld("vorspeise", "Deine Vorspeise", "z. B. Nüsslisalat mit Ei") + essenFeld("dessert", "Dein Dessert", "z. B. Tiramisu") : "") + essenListe();
     return;
   }
-  if (meinDoc.bringt === "nichts") { $("mitbringText").innerHTML = "Nichts, es ist schon alles verteilt. Komm einfach mit deinem Wichtelgeschenk." + caq; return; }
+  if (meinDoc.bringt === "nichts") { $("mitbringText").innerHTML = "Nichts, es ist schon alles verteilt. Komm einfach mit deinem eingepackten Wichtelgeschenk." + caq; return; }
   if (!meinDoc.bringt) {
     $("mitbringText").innerHTML = `Du hast noch nicht gewählt. <button type="button" class="zweit" style="margin-top:10px" onclick="umfrageZeigen('aendern')">Jetzt wählen</button>`;
     return;
