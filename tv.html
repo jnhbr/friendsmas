@@ -108,8 +108,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=29"></script>
-<script src="musik.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="musik.js?v=30"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -487,19 +487,20 @@ function zeichnen() {
 
   else if (ansicht === "turnier") {
     const P = FM.bierpong, nm = i => P[i].map(esc).join(" &amp; "), bp = z.bp, fc = z.fc;
-    b.innerHTML = kopf("Nebenspiele") + `<div style="display:grid;grid-template-columns:1.35fr 1fr;gap:4vw;margin-top:1.4vw">
+    b.innerHTML = kopf("Nebenspiele") + `<div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:3vw;margin-top:1.4vw">
       <div><h2>Bierpong</h2><p class="hinweis">Jedes Paar spielt eine Partie, die zählt. Sieg: +${FM.punkte.bierpong} pro Person.</p>
         ${bp ? `<div class="tabelle">${bp.map(x => `<div class="partie">${[x.a, x.b].map((t, s) =>
             `<span class="${x.s === s ? "sieg" : x.s >= 0 ? "verl" : ""}">${nm(t)}</span>`).join('<span class="gegen">gegen</span>')}</div>`).join("")}</div>`
           : `<div class="fondue">${P.map((_, i) => `<span>${nm(i)}</span>`).join("")}</div><p class="hinweis">Die Gegner werden gleich ausgelost.</p>`}
-        <h2 style="margin-top:2.4vw">Bierdeckel-Flip</h2>
-        <p class="hinweis">1, 2, 3 Deckel übereinander. Punkte (0–3) am Handy antippen.</p>
-        ${deckelStufen(1.7)}
       </div>
       <div><h2>Flipcup</h2><p class="hinweis">Eine Runde, Team gegen Team. Sieg: +${FM.punkte.flipcup} pro Person.</p>
         ${fc ? `<div class="teams" style="grid-template-columns:1fr 1fr;margin-top:1vw">${fc.t.map((t, s) => `<div class="teamkarte" style="background:${FARBEN[s][1]};${fc.s >= 0 && fc.s !== s ? "opacity:.35" : ""}">
             ${fc.s === s ? `<span class="platz">1</span>` : ""}<h3>${FARBEN[s][0]}</h3><div style="font-size:1.6vw">${t.m.map(esc).join("<br>")}</div></div>`).join("")}</div>`
           : `<p style="font-size:2.2vw">Die Teams werden auf Knopfdruck ausgelost.</p>`}
+      </div>
+      <div><h2>Bierdeckel-Flip</h2>
+        <p class="hinweis">1, 2, 3 Deckel übereinander. Punkte (0–3) am Handy antippen.</p>
+        ${deckelStufen(1.6)}
       </div></div>`;
   }
   else if (ansicht === "wichteln") {
@@ -570,7 +571,7 @@ function wuerfelKurz(gr) {
 }
 function deckelStufen(gr) {
   const d = zustand.deckel || {}, offen = FM.gaeste.filter(n => d[n] === undefined);
-  return `<div class="tabelle">${[3, 2, 1, 0].map(st => `<div class="zeile" style="grid-template-columns:11vw 1fr;font-size:${gr}vw"><span style="color:var(--gold)">${st} ${st === 1 ? "Punkt" : "Punkte"}</span><span>${esc(Object.keys(d).filter(n => d[n] === st).join(", ") || "–")}</span></div>`).join("")}</div>
+  return `<div class="tabelle">${[3, 2, 1, 0].map(st => `<div class="zeile" style="grid-template-columns:${gr < 1.9 ? 8.5 : 11}vw 1fr;font-size:${gr}vw"><span style="color:var(--gold)">${st} ${st === 1 ? "Punkt" : "Punkte"}</span><span>${esc(Object.keys(d).filter(n => d[n] === st).join(", ") || "–")}</span></div>`).join("")}</div>
     ${offen.length && offen.length < FM.gaeste.length ? `<p class="hinweis" style="font-size:1.3vw;margin-top:.8vw">Noch offen: ${esc(offen.join(", "))}</p>` : ""}`;
 }
 
