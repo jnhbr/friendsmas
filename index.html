@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=59"></script>
-<script src="musik.js?v=59"></script>
+<script src="config.js?v=60"></script>
+<script src="musik.js?v=60"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1090,7 +1090,7 @@ function spAutoGeraet() {
 let spDevJetzt = "", spStopp = null, spPausiertNr = null;
 const spGeraetParam = () => (spDevJetzt || localStorage.getItem("fmSpDev")) ? "?device_id=" + encodeURIComponent(spDevJetzt || localStorage.getItem("fmSpDev")) : "";
 /* ---------- Spotify-Player in der Spielleitung ---------- */
-let spJetzt = null, spJetztGesendet = "", spJetztSendeZeit = 0, spPlayerMeldung = "";
+let spErster = false, spJetzt = null, spJetztGesendet = "", spJetztSendeZeit = 0, spPlayerMeldung = "";
 const SP_ICON = {
   zurueck: '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',
   play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',
@@ -1098,7 +1098,8 @@ const SP_ICON = {
   weiter: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>'
 };
 function spPlayerHtml(z) {
-  if (!spId() || !spTok()) return "";
+  if (!spId() || !spTok()) return `<div class="spplayer"><div class="sptext"><b>Spotify</b><span>Auf diesem Handy noch nicht verbunden</span></div><button type="button" class="kn" data-sp="login">Verbinden</button></div>`;
+  if (!spErster) { spErster = true; setTimeout(spJetztHolen, 50); }
   if (z.phase === "musikFrage") return `<div class="spplayer"><span class="klein">Spotify: Musikquiz läuft, der Titel bleibt verdeckt.</span></div>`;
   const j = spJetzt;
   return `<div class="spplayer">${j && j.bild ? `<img src="${esc(j.bild)}" alt="">` : ""}
