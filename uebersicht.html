@@ -58,6 +58,7 @@
 <script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const fl = n => n + (n === 1 ? " Flasche" : " Flaschen");
 const WEIN = { rot: "Rot", weiss: "Weiss", beides: "Beides", kein: "–" };
 const JN = { ja: "Ja", nein: "–" };
 // Annahmen für die Mengen
@@ -86,8 +87,8 @@ function zeigen(liste) {
     if (a.em === "ja") em++;
   }
   const tb = $("einkauf"); tb.replaceChildren();
-  zeile(tb, [["Rotwein"], [nRot + ""], [Math.ceil(rot * FLASCHEN_PRO_WEINTRINKER) + " Flaschen", "z"]]);
-  zeile(tb, [["Weisswein"], [nWeiss + ""], [Math.ceil(weiss * FLASCHEN_PRO_WEINTRINKER) + " Flaschen", "z"]]);
+  zeile(tb, [["Rotwein"], [nRot + ""], [fl(Math.ceil(rot * FLASCHEN_PRO_WEINTRINKER)), "z"]]);
+  zeile(tb, [["Weisswein"], [nWeiss + ""], [fl(Math.ceil(weiss * FLASCHEN_PRO_WEINTRINKER)), "z"]]);
   zeile(tb, [["Bier"], [bier + ""], [bier * BIER_PRO_PERSON + " Stück", "z"]]);
   const drinks = em * EM_PRO_PERSON;
   zeile(tb, [["Espresso Martini"], [em + ""], [`${drinks} Drinks: ${(drinks * 0.05).toFixed(1).replace(".", ",")} l Vodka, ${(drinks * 0.03).toFixed(1).replace(".", ",")} l Kahlúa`, "z"]]);
