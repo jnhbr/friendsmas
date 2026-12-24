@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "36",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "37",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -18,10 +18,10 @@ window.FM = {
   gaeste: ["Jan", "Jannic", "Leonie", "Linus", "Marcel", "Michelle", "Noel", "Patricia", "Rachel", "Samuel", "Sven", "Toni", "Vanessa"],
   // Menü «So geht es weiter»
   programm: [
-    ["18:30", "Ankommen, Apéro, Tipp fürs Schätzglas"],
-    ["19:00", "Vorspeise"],
-    ["20:00", "Fondue"],
-    ["21:00", "Musikquiz: Song hören, Jahr tippen"],
+    ["17:00", "Ankommen, Apéro, Tipp fürs Schätzglas"],
+    ["18:30", "Vorspeise"],
+    ["19:00", "Fondue"],
+    ["21:00", "Musikquiz: Song hören, Interpret, Titel und Jahr tippen"],
     ["21:30", "Dessert und Quiz über uns"],
     ["22:30", "Rangliste, Wanderpokal für den Champion"],
     ["danach", "Chaos-Wichteln: Wer vorne liegt, würfelt zuerst"],
