@@ -47,6 +47,10 @@
   details.auf > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--grau); border-bottom: 2px solid var(--grau); transform: rotate(45deg); margin: -4px 4px 0 2px; transition: transform .15s; flex: 0 0 auto; }
   details.auf[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
   details.auf > .inhalt { padding: 0 18px 18px; }
+  .spielinfo { border-top: 1px solid var(--linie); padding: 10px 0 4px; }
+  .spielinfo .st { margin: 0 0 2px; display: flex; justify-content: space-between; gap: 10px; }
+  .spielinfo .st span { color: var(--grau); font-size: 14px; }
+  .spielinfo .klein { margin: 0; }
   .geschenk { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #f1e3c4; font-size: 15px; }
   details.auf.sl { background: #e9e1cf; color: var(--tinte); margin-top: 18px; }
   details.auf.sl .t { color: var(--tinte); } details.auf.sl .klein { color: var(--grau); }
@@ -253,9 +257,9 @@
       <p class="geschenk"><b>Für alle:</b> ein Wichtelgeschenk für 30 Fr., <b>eingepackt</b>.</p></div>
   </details>
   <details class="auf" id="spieleKarte" data-k="spiele" hidden>
-    <summary><span class="t">Deine Spiele</span><span class="h">Bierpong, Flipcup, Deckel</span></summary>
+    <summary><span class="t">Spiele</span><span class="h">alles, was läuft</span></summary>
     <div class="inhalt">
-      <p class="klein" style="margin:0 0 10px">Den ganzen Abend gibt es Punkte. Am Schluss gewinnt die Rangliste. Lass diese Seite offen, wenn es losgeht.</p>
+      <p class="klein" style="margin:0 0 10px">Den ganzen Abend gibt es Punkte, am Schluss gewinnt die Rangliste. Mitspielen geht hier am Handy: Wenn es losgeht, erscheint oben «Jetzt live».</p>
       <div id="spieleText"></div>
     </div>
   </details>
@@ -304,8 +308,8 @@
 </div>
 </main>
 
-<script src="config.js?v=40"></script>
-<script src="musik.js?v=40"></script>
+<script src="config.js?v=41"></script>
+<script src="musik.js?v=41"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -591,7 +595,15 @@ function spieleZeigen() {
   const fc = z.fc, ti = fc ? fc.t.findIndex(t => t.m.includes(ich)) : -1;
   zeilen.push(ti < 0 ? "<b>Flipcup</b>: Die Teams werden am Abend ausgelost." :
     `<b>Flipcup</b>: Team ${["Rot", "Blau"][ti]}` + (fc.s < 0 ? "" : fc.s === ti ? `, gewonnen, +${FM.punkte.flipcup}` : ", verloren."));
-  $("spieleText").innerHTML = zeilen.map(t => `<p style="margin:0 0 6px">${t}</p>`).join("") + `<div id="deckelMenu"></div>`;
+  const spiel = (titel, wann, text, extra = "") => `<div class="spielinfo"><p class="st"><b>${titel}</b><span>${wann}</span></p><p class="klein">${text}</p>${extra}</div>`;
+  $("spieleText").innerHTML =
+    spiel("Schätzglas", "ab 17:00", "Wie viele sind im Glas? Tipp hier am Handy abgeben. Die 3 Nächsten bekommen 3, 2 und 1 Punkt.") +
+    spiel("Musikquiz", "21:00", "Ein Song läuft 30 Sekunden. Interpret, Titel und Jahr am Handy tippen. " + esc(fmMusikRegel) + ".") +
+    spiel("Quiz über uns", "21:30", "Eure eigenen Fragen, je 30 Sekunden. Richtige Auswahl 2 Punkte, bei Schätzfragen die 3 Nächsten 3, 2, 1. Bei deiner eigenen Frage setzt du aus.") +
+    spiel("Bierpong", "nebenbei", "Jedes Paar spielt eine Partie, die zählt. Sieg: 3 Punkte pro Person.", `<p class="klein" style="margin:4px 0 0">${zeilen[0] || ""}</p>`) +
+    spiel("Flipcup", "nebenbei", "Eine Runde, Team gegen Team. Sieg: 3 Punkte pro Person.", `<p class="klein" style="margin:4px 0 0">${zeilen[1] || ""}</p>`) +
+    spiel("Bierdeckel-Flip", "nebenbei", "", `<div id="deckelMenu"></div>`) +
+    spiel("Rangliste und Chaos-Wichteln", "22:30", "Quiz und Musikquiz zählen nach Platz (1. = 5, 2./3. = 4, 4./5. = 3 …), dazu alle anderen Punkte. Wer vorne liegt, würfelt beim Wichteln zuerst, der Champion bekommt den Wanderpokal.");
   $("spieleKarte").hidden = false;
   deckelZeichnen();
 }
@@ -600,7 +612,7 @@ function spieleZeigen() {
 function deckelZeichnen() {
   const z = zustand || {}, mein = (z.deckel || {})[ich];
   const stand = mein !== undefined ? `Stufe ${mein} = ${fmDeckelPunkte(mein)} ${fmDeckelPunkte(mein) === 1 ? "Punkt" : "Punkte"}` : "";
-  const titel = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${stand ? ": " + stand : ""}</p>`;
+  const titel = stand ? `<p style="margin:2px 0 4px"><b>Eingetragen: ${stand}</b></p>` : "";
   const html = `<p class="klein" style="margin:0 0 8px">${esc(FM.bierdeckel)}</p>
     <p class="klein" style="margin:0 0 6px">Deine höchste geschaffte Stufe antippen:</p>
     <div class="wahl" style="gap:6px">${[0, 1, 2, 3, 4, 5, 6].map(st => `<button type="button" class="zweit deckelStufe" data-st="${st}" style="flex:1;min-width:0;padding:12px 0;font-size:19px;font-weight:700;${mein === st ? "background:var(--tanne);color:#fff;border-color:var(--tanne)" : ""}">${st}</button>`).join("")}</div>`;
