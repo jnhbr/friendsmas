@@ -18,7 +18,7 @@ Repo `jnhbr/friendsmas` (GitHub Pages, Branch `main`).
 ## Spiel am Abend
 Nur der TV schreibt `spiel/zustand`. Die Spielleitung schickt Befehle in `spiel/zustand/befehle`, der TV führt sie aus.
 Ansichten: Start, Musikquiz (Musik), Quiz, Schätzglas (3/2/1),
-Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip in 3 Stufen: 1, 2, 3 Deckel übereinander, jede Person tippt 0–3 Punkte selbst an, zählt sofort), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal für den Champion, Würfel-Reihenfolge nach Rang, keine Joker), Pause.
+Nebenspiele (Bierpong-Paare fix in `config.js`, Gegner und Flipcup-Teams auf Knopfdruck, Sieg je +3; Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 3 Leben insgesamt, jede Person tippt die höchste geschaffte Stufe 0–6, Punkte `fmDeckelPunkte`: ab Stufe 2 = 1, ab 4 = 2, 6 = 3), Rangliste (in 4 Schritten aufdecken), Wichteln (Wanderpokal für den Champion, Würfel-Reihenfolge nach Rang, keine Joker), Pause.
 Handy-Menü: oben der nächste Programmpunkt, darunter Pulldowns (Das bringst du mit, Deine Spiele, Programm, Chaos-Wichteln, Deine Angaben, Spielleitung); offene Pulldowns merkt sich das Handy (`fmOffen`).
 
 Startseite (Start/Pause): Kopf mit Datum und nächstem Programmpunkt, QR-Code immer oben rechts, darunter Kacheln (Gesamtwertung, Musikquiz, Quiz, Programm, Bierpong, Flipcup, Bierdeckel, Schätzglas, Chaos-Wichteln mit Würfelregeln kurz).

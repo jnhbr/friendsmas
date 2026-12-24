@@ -48,7 +48,8 @@
   details.auf[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
   details.auf > .inhalt { padding: 0 18px 18px; }
   .geschenk { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: #f1e3c4; font-size: 15px; }
-  details.auf.sl { background: #e9e1cf; margin-top: 18px; }
+  details.auf.sl { background: #e9e1cf; color: var(--tinte); margin-top: 18px; }
+  details.auf.sl .t { color: var(--tinte); } details.auf.sl .klein { color: var(--grau); }
   h2 { font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
   .hinweis { color: var(--grau); font-size: 15px; margin: 0 0 16px; }
   label.feld { display: block; font-weight: 600; margin: 18px 0 8px; }
@@ -303,8 +304,8 @@
 </div>
 </main>
 
-<script src="config.js?v=35"></script>
-<script src="musik.js?v=35"></script>
+<script src="config.js?v=36"></script>
+<script src="musik.js?v=36"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -589,20 +590,20 @@ function spieleZeigen() {
 /* Bierdeckel-Flip: eigenen besten Versuch eintragen (im Menü und im Spiel) */
 function deckelZeichnen() {
   const z = zustand || {}, mein = (z.deckel || {})[ich];
-  const stand = mein !== undefined ? `${mein} ${mein === 1 ? "Punkt" : "Punkte"} eingetragen` : "";
+  const stand = mein !== undefined ? `Stufe ${mein} = ${fmDeckelPunkte(mein)} ${fmDeckelPunkte(mein) === 1 ? "Punkt" : "Punkte"}` : "";
   const titel = `<p style="margin:10px 0 4px"><b>Bierdeckel-Flip</b>${stand ? ": " + stand : ""}</p>`;
   const html = `<p class="klein" style="margin:0 0 8px">${esc(FM.bierdeckel)}</p>
-    <p class="klein" style="margin:0 0 6px">Deine Punkte antippen:</p>
-    <div class="wahl">${[0, 1, 2, 3].map(st => `<button type="button" class="zweit deckelStufe" data-st="${st}" style="flex:1;min-width:0;padding:12px 0;font-size:20px;font-weight:700;${mein === st ? "background:var(--tanne);color:#fff;border-color:var(--tanne)" : ""}">${st}</button>`).join("")}</div>`;
+    <p class="klein" style="margin:0 0 6px">Deine höchste geschaffte Stufe antippen:</p>
+    <div class="wahl" style="gap:6px">${[0, 1, 2, 3, 4, 5, 6].map(st => `<button type="button" class="zweit deckelStufe" data-st="${st}" style="flex:1;min-width:0;padding:12px 0;font-size:19px;font-weight:700;${mein === st ? "background:var(--tanne);color:#fff;border-color:var(--tanne)" : ""}">${st}</button>`).join("")}</div>`;
   for (const [id, sek] of [["deckelMenu", null], ["deckelSpiel", "sek"]]) {
     const el = $(id); if (!el) continue;
     if (sek) el.hidden = !ich;
     if (el.dataset.html === html + stand) continue;
     el.dataset.html = html + stand;
-    el.innerHTML = sek ? `<summary><span class="t">Bierdeckel-Flip</span><span class="h">${stand || "Punkte eintragen"}</span></summary><div class="inhalt">${html}</div>` : titel + html;
+    el.innerHTML = sek ? `<summary><span class="t">Bierdeckel-Flip</span><span class="h">${stand || "Stufe eintragen"}</span></summary><div class="inhalt">${html}</div>` : titel + html;
     el.querySelectorAll(".deckelStufe").forEach(b => b.addEventListener("click", () => {
       const st = +b.dataset.st;
-      if (mein !== undefined && st < mein && !confirm(`Du hast schon ${mein} Punkte. Wirklich auf ${st} ändern?`)) return;
+      if (mein !== undefined && st < mein && !confirm(`Du hast schon Stufe ${mein}. Wirklich auf ${st} ändern?`)) return;
       befehl("deckel", { name: ich, n: st });
     }));
   }
@@ -875,8 +876,8 @@ function leitungZeichnen() {
       <div class="reihe"><button type="button" class="kn" data-b="fcLosen">Neu auslosen</button></div>`;
     const dk = Object.entries(z.deckel || {}).sort((a, c) => c[1] - a[1]);
     h += `<p class="klein" style="margin:14px 0 4px"><b>Bierdeckel-Flip</b> · tragen alle selbst ein · ${dk.length} Einträge</p>
-      <p class="klein" style="margin:0 0 6px">${dk.map(([n, v]) => `${esc(n)} ${v}`).join(" · ") || "noch keine"}</p>
-      <div class="reihe"><select id="lDeckelName">${FM.gaeste.map(n => `<option>${esc(n)}</option>`).join("")}</select><select id="lDeckelZahl"><option value="">löschen</option><option>0</option><option>1</option><option>2</option><option>3</option></select><button type="button" class="kn" data-b="deckelKorr">Korrigieren</button></div>`;
+      <p class="klein" style="margin:0 0 6px">${dk.map(([n, v]) => `${esc(n)} Stufe ${v}`).join(" · ") || "noch keine"}</p>
+      <div class="reihe"><select id="lDeckelName">${FM.gaeste.map(n => `<option>${esc(n)}</option>`).join("")}</select><select id="lDeckelZahl"><option value="">löschen</option>${[0, 1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">Stufe ${n}</option>`).join("")}</select><button type="button" class="kn" data-b="deckelKorr">Korrigieren</button></div>`;
   }
   if (ans === "musik") h += musikLeitung(z);
   if (ans === "rangliste") {

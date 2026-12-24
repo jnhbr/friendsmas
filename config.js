@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "35",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "36",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -63,8 +63,9 @@ window.FM = {
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
   bierpong: [["Jan", "Rachel"], ["Linus", "Leonie"], ["Noel", "Vanessa"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Marcel", "Patricia"]],
   punkte: { bierpong: 3, flipcup: 3 },
-  // Bierdeckel-Flip in 3 Stufen: jede Person trägt die höchste geschaffte Stufe selbst ein, Punkte = Stufe (sofort)
-  bierdeckel: "Bierdeckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand in der Luft fangen. Stufe 1: ein Deckel, Stufe 2: zwei übereinander, Stufe 3: drei übereinander. Pro Stufe 3 Versuche. Höchste geschaffte Stufe = Punkte (0 bis 3).",
+  // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 3 Leben: jede Person trägt die höchste geschaffte Stufe ein
+  bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Stufe 1: ein Deckel, Stufe 2: zwei übereinander … Stufe 6: sechs. Du hast insgesamt 3 Leben. Ab Stufe 2: 1 Punkt, ab Stufe 4: 2 Punkte, Stufe 6: 3 Punkte.",
+  bierdeckelKurz: "1 bis 6 Deckel, 3 Leben. Ab Stufe 2: 1 P. · ab 4: 2 P. · 6: 3 P.",
   // Öffentlicher Schlüssel (RSA-OAEP, SHA-256). Der private liegt nur in ~/.friendsmas/privat.pem.
   schluessel: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQH1uEUU2tWdDfUdCYUia+bQ3kF4nl5SAJzOdt+jtnDKiBIRIgzgFVlrOzOKEQjl65ajreM2kyfoWxSJrZHCjNGT9aeJOX1q7MFH6j9Nf5YLEMKWjYHgEdbGPYz0vIkkP7470XigD47eOXqCUlVhaKla07XFWFkgfpdb/8DbxNh8RnHB5upneoUbJZIH7lkI8qSuCVRpiK8Z8b3TBOkCUJhUbmmQ0PVhrmNXM5tmhy/uay+4M20dUlqxRw5oyA21mWg7O4YPeUOW/lVpwXGdzY7RfiDI8Aet1tSFuTof7h3S0rLTm5DZ4n3/heW9G1Swds/v/aAbYdlT97UPH6bgWwIDAQAB"
 };
@@ -129,6 +130,7 @@ window.fmTextOk = function (tipp, richtig, alternativen = []) {
   });
 };
 // Jahr: genau 2, bis 3 Jahre daneben 1, mehr als 20 Jahre daneben −1
+window.fmDeckelPunkte = st => st >= 6 ? 3 : st >= 4 ? 2 : st >= 2 ? 1 : 0;
 window.fmJahrPunkte = d => d === 0 ? 2 : d <= 3 ? 1 : d > 20 ? -1 : 0;
 window.fmMusikRegel = "Jahr genau: 2 P. · bis 3 Jahre daneben: 1 · über 20 Jahre daneben: −1 · Interpret: 1 · Titel: 1";
 
