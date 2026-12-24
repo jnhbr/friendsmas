@@ -78,7 +78,12 @@
   .offen { margin-top: auto; padding-top: 1.1vw; border-top: .1vw solid rgba(247,242,232,.18); display: flex; flex-wrap: wrap; gap: .4vw 2vw; font-size: 1.35vw; color: #d9e2dc; }
   .offen b { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 1.05vw; font-weight: 600; align-self: center; }
   .dash { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: auto 1fr 1fr; gap: 1.1vw; flex: 1; min-height: 0; }
-  .kopfzelle { grid-column: 1 / 5; align-self: center; }
+  .kopfzelle { grid-column: 1 / 5; align-self: center; display: flex; align-items: center; gap: 2vw; }
+  .kopfzelle > .kopftext { flex: 1; min-width: 0; }
+  .baum { height: 12.5vw; flex: 0 0 auto; margin-right: .5vw; }
+  .baum .kugel { animation: funkeln 3.2s ease-in-out infinite; }
+  .baum .kugel:nth-of-type(2n) { animation-delay: -1.1s; } .baum .kugel:nth-of-type(3n) { animation-delay: -2.2s; }
+  @keyframes funkeln { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
   .qrzelle { grid-column: 5; grid-row: 1; justify-self: end; text-align: center; }
   .qrzelle .qr { width: 11vw; padding: .7vw; }
   .qrzelle .url { font-size: 1vw; margin-top: .4vw; }
@@ -108,8 +113,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=41"></script>
-<script src="musik.js?v=41"></script>
+<script src="config.js?v=42"></script>
+<script src="musik.js?v=42"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -580,6 +585,18 @@ function deckelStufen(gr) {
 /* ---------- Startseite: Kacheln, Steuerung mit der Fernbedienung ---------- */
 let fokus = 0, detail = null, letzteAnsicht = null;
 const ARTEN = [["quiz", "Quiz"], ["musik", "Musikquiz"], ["glas", "Glas"], ["bierpong", "Bierpong"], ["flipcup", "Flipcup"], ["deckel", "Bierdeckel"]];
+// Weihnachtsbaum neben dem QR-Code (selbst gezeichnet, Farben der App)
+const BAUM = `<svg class="baum" viewBox="0 0 100 130" aria-hidden="true">
+  <rect x="44" y="108" width="12" height="16" rx="2" fill="#7a5233"/>
+  <path d="M50 14 L80 52 H66 L88 80 H72 L96 110 H4 L28 80 H12 L34 52 H20 Z" fill="#2f7a4a"/>
+  <path d="M50 14 L80 52 H66 L88 80 H72 L96 110 H50 Z" fill="#256640"/>
+  <path d="M30 60 Q52 70 72 56 M22 88 Q52 100 82 84" stroke="#c9a24a" stroke-width="1.6" fill="none" opacity=".85"/>
+  <circle class="kugel" cx="40" cy="64" r="3.6" fill="#c0392b"/><circle class="kugel" cx="62" cy="60" r="3.2" fill="#f7f2e8"/>
+  <circle class="kugel" cx="52" cy="78" r="3.4" fill="#c9a24a"/><circle class="kugel" cx="32" cy="94" r="3.6" fill="#f7f2e8"/>
+  <circle class="kugel" cx="70" cy="92" r="3.8" fill="#c0392b"/><circle class="kugel" cx="50" cy="40" r="3" fill="#c0392b"/>
+  <circle class="kugel" cx="58" cy="100" r="3" fill="#c9a24a"/>
+  <path d="M50 2 L53.5 10.5 L62.5 11 L55.5 16.8 L57.8 25.6 L50 20.6 L42.2 25.6 L44.5 16.8 L37.5 11 L46.5 10.5 Z" fill="#c9a24a"/>
+</svg>`;
 function qrSvg() { const q = qrcode(0, "M"); q.addData(FM.app); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 function punkteNachArt() {
   const t = {}, add = (n, a, p) => { if (!FM.gaeste.includes(n)) return; t[n] = t[n] || { total: 0 }; t[n][a] = (t[n][a] || 0) + p; t[n].total += p; };
@@ -653,9 +670,9 @@ function uebersichtZeichnen(b, pause) {
   const k = kacheln(), prog = programmAb();
   fokus = Math.min(fokus, k.length - 1);
   b.innerHTML = `<div class="dash">
-    <div class="kopfzelle"><div class="oben" style="justify-content:flex-start;gap:2vw"><span>${esc(FM.datum)}</span><span>${dabei.length} von ${FM.gaeste.length} dabei</span></div>
+    <div class="kopfzelle"><div class="kopftext"><div class="oben" style="justify-content:flex-start;gap:2vw"><span>${esc(FM.datum)}</span><span>${dabei.length} von ${FM.gaeste.length} dabei</span></div>
       <h1 style="font-size:4.6vw;margin-top:.6vw">${pause ? "Pause" : "Friendsmas 2026"}</h1>
-      <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>
+      <p class="hinweis" style="margin:.6vw 0 0">${prog.length ? `Als Nächstes ${esc(prog[0][0])}: ${esc(prog[0][1])}` : "Mitspielen: QR-Code scannen, Namen antippen."}</p></div>${BAUM}</div>
     <div class="qrzelle"><div class="qr">${qrSvg()}</div><div class="url">Mitspielen: QR scannen</div></div>
     <div class="fbhinweis">Fernbedienung: Pfeile wählen · OK öffnet · Zurück zur Startseite</div>
     ${k.map(([key, titel, status, kurz], i) => `<div class="kachel ${key === "gesamt" ? "gross" : ""} ${i === fokus ? "fokus" : ""}" data-k="${key}"><div class="status">${esc(status)}</div><h3>${esc(titel)}</h3>${kurz}</div>`).join("")}
