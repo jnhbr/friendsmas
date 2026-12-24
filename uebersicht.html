@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Friendsmas 2026 · Übersicht</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --tanne: #173a30; --papier: #f7f2e8; --linie: #ddd3c1; --tinte: #1e1b16; --grau: #6b6458; --rot: #b5302a; --gold: #c9a24a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--tanne); color: var(--tinte); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { color: var(--papier); padding: 36px 22px 22px; max-width: 620px; margin: 0 auto; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 34px; margin: 0; }
+  header p { margin: 4px 0 0; color: #d9e2dc; }
+  main { max-width: 620px; margin: 0 auto; padding: 0 12px 40px; }
+  section { background: var(--papier); border-radius: 14px; padding: 20px 18px; margin-bottom: 14px; }
+  h2 { font-family: Georgia, serif; font-weight: 400; font-size: 22px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--linie); vertical-align: top; }
+  th { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--grau); font-weight: 600; }
+  td.z { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .fehlt { color: var(--rot); }
+  .klein { font-size: 14px; color: var(--grau); margin: 10px 0 0; }
+  .namen { display: flex; flex-wrap: wrap; gap: 6px; }
+  .namen span { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1.5px solid var(--linie); font-size: 15px; }
+  .namen span.ok { background: var(--tanne); border-color: var(--tanne); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Übersicht</h1>
+  <p id="stand">Lädt …</p>
+</header>
+<main>
+  <section>
+    <h2>Wer hat geantwortet?</h2>
+    <div class="namen" id="namen"></div>
+  </section>
+  <section>
+    <h2>Einkauf</h2>
+    <table>
+      <thead><tr><th>Getränk</th><th>Personen</th><th class="z">Menge</th></tr></thead>
+      <tbody id="einkauf"></tbody>
+    </table>
+    <p class="klein" id="annahmen"></p>
+  </section>
+  <section>
+    <h2>Pro Person</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Wein</th><th>Bier</th><th>Espresso M.</th></tr></thead>
+      <tbody id="personen"></tbody>
+    </table>
+    <p class="klein">Die Kahoot-Fragen sind verschlüsselt und erscheinen hier nicht.</p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const WEIN = { rot: "Rot", weiss: "Weiss", beides: "Beides", kein: "–" };
+const JN = { ja: "Ja", nein: "–" };
+// Annahmen für die Mengen
+const FLASCHEN_PRO_WEINTRINKER = 2 / 3, BIER_PRO_PERSON = 4, EM_PRO_PERSON = 2;
+
+function zeile(tb, zellen) {
+  const tr = document.createElement("tr");
+  zellen.forEach(([t, k]) => { const td = document.createElement("td"); td.textContent = t; if (k) td.className = k; tr.appendChild(td); });
+  tb.appendChild(tr);
+}
+
+function zeigen(liste) {
+  const da = new Map(liste.map(a => [a.name, a]));
+  $("namen").replaceChildren(...FM.gaeste.map(g => {
+    const s = document.createElement("span"); s.textContent = g; if (da.has(g)) s.className = "ok"; return s;
+  }));
+  const fehlen = FM.gaeste.length - FM.gaeste.filter(g => da.has(g)).length;
+  $("stand").textContent = `${da.size} von ${FM.gaeste.length} haben geantwortet` + (fehlen ? `, ${fehlen} fehlen noch.` : ". Alle sind drin.");
+
+  let rot = 0, weiss = 0, nRot = 0, nWeiss = 0, bier = 0, em = 0;
+  for (const a of da.values()) {
+    if (a.wein === "rot") { rot += 1; nRot++; }
+    if (a.wein === "weiss") { weiss += 1; nWeiss++; }
+    if (a.wein === "beides") { rot += .5; weiss += .5; nRot++; nWeiss++; }
+    if (a.bier === "ja") bier++;
+    if (a.em === "ja") em++;
+  }
+  const tb = $("einkauf"); tb.replaceChildren();
+  zeile(tb, [["Rotwein"], [nRot + ""], [Math.ceil(rot * FLASCHEN_PRO_WEINTRINKER) + " Flaschen", "z"]]);
+  zeile(tb, [["Weisswein"], [nWeiss + ""], [Math.ceil(weiss * FLASCHEN_PRO_WEINTRINKER) + " Flaschen", "z"]]);
+  zeile(tb, [["Bier"], [bier + ""], [bier * BIER_PRO_PERSON + " Stück", "z"]]);
+  const drinks = em * EM_PRO_PERSON;
+  zeile(tb, [["Espresso Martini"], [em + ""], [`${drinks} Drinks: ${(drinks * 0.05).toFixed(1).replace(".", ",")} l Vodka, ${(drinks * 0.03).toFixed(1).replace(".", ",")} l Kahlúa`, "z"]]);
+  $("annahmen").textContent = "Angenommen: ⅔ Flasche Wein pro Person (wer «beides» will, zählt halb rot, halb weiss), 4 Bier, 2 Espresso Martini (5 cl Vodka, 3 cl Kahlúa). Weisswein fürs Fondue kommt dazu.";
+
+  const tp = $("personen"); tp.replaceChildren();
+  for (const g of FM.gaeste) {
+    const a = da.get(g);
+    if (a) zeile(tp, [[g], [WEIN[a.wein] || a.wein], [JN[a.bier] || a.bier], [JN[a.em] || a.em]]);
+    else zeile(tp, [[g, "fehlt"], ["fehlt noch", "fehlt"], [""], [""]]);
+  }
+}
+
+fmFirebase().then(db => {
+  db.collection(`friendsmas/${FM.jahr}/antworten`).onSnapshot(
+    s => zeigen(s.docs.map(d => d.data())),
+    e => { console.error(e); $("stand").textContent = "Konnte die Antworten nicht laden."; }
+  );
+}).catch(e => { console.error(e); $("stand").textContent = "Keine Verbindung."; });
+</script>
+</body>
+</html>
