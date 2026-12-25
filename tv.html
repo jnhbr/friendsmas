@@ -146,8 +146,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=62"></script>
-<script src="musik.js?v=62"></script>
+<script src="config.js?v=63"></script>
+<script src="musik.js?v=63"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -699,10 +699,12 @@ const SP_SYM = {
 };
 // Ab TV-App 1.3 liest und steuert die Box Spotify selbst (FMApp.musikStand/musikTaste), ohne Handy. Sonst Weg über das Handy.
 const SP_DIREKT = !!(window.FMApp && FMApp.musikStand && FMApp.musikTaste);
-let spBox = {}, spPausiert = false, spHinweis = "", spHinweisTimer = null, spLeisteAlt = "";
+let spBox = {}, spPausiert = false, spHinweis = "", spHinweisTimer = null, spPlayTimer = null, spLeisteAlt = "";
 function spBoxLesen() {
   if (!SP_DIREKT) return;
   try { spBox = JSON.parse(FMApp.musikStand()) || {}; } catch (e) { console.error(e); spBox = {}; }
+  // Spotify meldet auch leer eine Sitzung (frisch gestartet, kein Song): die zählt nicht, Play muss dann Spotify öffnen
+  if (spBox.sitzung && !spBox.titel && !spBox.spielt) spBox.sitzung = false;
   if (spBox.laeuft) spPausiert = false;
 }
 function spAktuell() {
@@ -737,6 +739,9 @@ function spFernbedienung(a) {
     if (!FMApp.musikTaste(tun)) return spMelden("Hat nicht geklappt, bitte nochmals");
     if (!spBox.zugriff) spPausiert = tun === "pause";
     [300, 900, 1800].forEach(t => setTimeout(spTakt, t));
+    // Reagiert Spotify auf Play nicht (Sitzung eingeschlafen), nach 4 s Spotify öffnen
+    clearTimeout(spPlayTimer);
+    if (tun === "play") spPlayTimer = setTimeout(() => { spBoxLesen(); if (!spBox.laeuft && !spBox.spielt && !document.hidden && (zustand.ansicht || "lobby") === "lobby") spotifyOeffnen(); }, 4000);
     return;
   }
   if (!sp) { if (a !== "play") return spMelden("Zuerst mit Play Spotify starten"); if (!spotifyOeffnen()) spMelden("Spotify am Handy starten"); return; }
