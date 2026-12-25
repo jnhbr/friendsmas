@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=61"></script>
-<script src="musik.js?v=61"></script>
+<script src="config.js?v=62"></script>
+<script src="musik.js?v=62"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -723,7 +723,7 @@ function spielBeobachten() {
 }
 // Verbindung wach halten: iOS lässt die Live-Verbindung im Hintergrund manchmal einschlafen.
 // Beim Zurückkommen neu verbinden und alle 10 s beim Server nachfragen, ob sich etwas geändert hat.
-document.addEventListener("visibilitychange", () => { if (!document.hidden && db && ich) { spielBeobachten(); zustandAbgleichen(); dabeiMelden(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && db && ich) { spielBeobachten(); zustandAbgleichen(); dabeiMelden(); spJetztHolen(); } });
 async function zustandAbgleichen() {
   if (!db || document.hidden) return;
   try { const s = await db.doc(`${PFAD}/spiel/zustand`).get({ source: "server" }); if (JSON.stringify(s.data() || null) !== zustandJson) zustandNeu(s); } catch (e) { /* offline */ }

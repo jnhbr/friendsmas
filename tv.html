@@ -146,8 +146,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=61"></script>
-<script src="musik.js?v=61"></script>
+<script src="config.js?v=62"></script>
+<script src="musik.js?v=62"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -697,17 +697,50 @@ const SP_SYM = {
   weiter: '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
   note: '<svg viewBox="0 0 24 24"><path d="M9 3v11.6A3.5 3.5 0 1 0 11 18V8h7V3z"/></svg>'
 };
-const spAktuell = () => { const z = zustand; return z.phase !== "musikFrage" && z.spJetzt && Date.now() - z.spJetzt.am < 8 * 60000 ? z.spJetzt : null; };
+// Ab TV-App 1.3 liest und steuert die Box Spotify selbst (FMApp.musikStand/musikTaste), ohne Handy. Sonst Weg über das Handy.
+const SP_DIREKT = !!(window.FMApp && FMApp.musikStand && FMApp.musikTaste);
+let spBox = {}, spPausiert = false, spHinweis = "", spHinweisTimer = null, spLeisteAlt = "";
+function spBoxLesen() {
+  if (!SP_DIREKT) return;
+  try { spBox = JSON.parse(FMApp.musikStand()) || {}; } catch (e) { console.error(e); spBox = {}; }
+  if (spBox.laeuft) spPausiert = false;
+}
+function spAktuell() {
+  const z = zustand; if (z.phase === "musikFrage") return null;
+  const h = z.spJetzt && Date.now() - z.spJetzt.am < 8 * 60000 ? z.spJetzt : null;
+  if (!SP_DIREKT) return h;
+  if (spBox.sitzung) return { titel: spBox.titel || "Spotify", interpret: spBox.interpret || "", bild: spBox.bild || "", spielt: !!spBox.spielt };
+  // Musik ohne lesbare Sitzung: läuft oder von hier aus pausiert, Titel höchstens vom Handy
+  if (!spBox.zugriff && (spBox.laeuft || spPausiert)) return { titel: h ? h.titel : "Musik auf der TV-Box", interpret: h ? h.interpret : spPausiert ? "Pausiert" : "Läuft", bild: h ? h.bild : "", spielt: !!spBox.laeuft };
+  return h;   // auf der Box läuft nichts, vielleicht auf einem anderen Gerät (Handy meldet es)
+}
+const spAufBox = () => SP_DIREKT && !!(spBox.sitzung || (!spBox.zugriff && (spBox.laeuft || spPausiert)));
 function spLeiste() {
   const sp = spAktuell();
   return `<div class="spleiste">${sp && sp.bild ? `<img src="${esc(sp.bild)}" alt="">` : `<div class="spleer">${SP_SYM.note}</div>`}
-    <div class="sptitel" style="align-self:end"><b>${sp ? esc(sp.titel) : "Keine Musik"}</b><span>${sp ? esc(sp.interpret) : window.FMApp ? "Play öffnet Spotify" : "Spotify"}</span></div>
+    <div class="sptitel" style="align-self:end"><b>${sp ? esc(sp.titel) : "Keine Musik"}</b><span>${spHinweis ? esc(spHinweis) : sp ? esc(sp.interpret) : window.FMApp ? "Play öffnet Spotify" : "Spotify"}</span></div>
     <div class="spknoepfe">${[["zurueck", "zurueck"], ["play", sp && sp.spielt ? "pause" : "play"], ["weiter", "weiter"]].map(([k, sym]) => `<div class="kachel spknopf" data-k="sp_${k}">${SP_SYM[sym]}</div>`).join("")}</div></div>`;
 }
+// Nur den Player neu zeichnen, damit der Fokus der Fernbedienung stehen bleibt
+function spNeuZeichnen() {
+  const el = document.querySelector(".spleiste"); if (!el) return;
+  const neu = spLeiste(); if (neu === spLeisteAlt && el.dataset.sp) return;
+  spLeisteAlt = neu; el.outerHTML = neu; document.querySelector(".spleiste").dataset.sp = "1"; markieren();
+}
+function spMelden(t) { spHinweis = t; spNeuZeichnen(); clearTimeout(spHinweisTimer); spHinweisTimer = setTimeout(() => { spHinweis = ""; spNeuZeichnen(); }, 5000); }
+const spTakt = () => { spBoxLesen(); spNeuZeichnen(); };
+if (SP_DIREKT) { spBoxLesen(); setInterval(spTakt, 2000); document.addEventListener("visibilitychange", () => { if (!document.hidden) spTakt(); }); }
 function spFernbedienung(a) {
-  const sp = spAktuell();
-  if (a === "play" && !sp) { spotifyOeffnen(); return; }
-  setze({ spWunsch: { a: a === "play" ? (sp.spielt ? "pause" : "play") : a, at: Date.now() } });
+  spBoxLesen();
+  const sp = spAktuell(), tun = a === "play" ? (sp && sp.spielt ? "pause" : "play") : a;
+  if (spAufBox()) {
+    if (!FMApp.musikTaste(tun)) return spMelden("Hat nicht geklappt, bitte nochmals");
+    if (!spBox.zugriff) spPausiert = tun === "pause";
+    [300, 900, 1800].forEach(t => setTimeout(spTakt, t));
+    return;
+  }
+  if (!sp) { if (a !== "play") return spMelden("Zuerst mit Play Spotify starten"); if (!spotifyOeffnen()) spMelden("Spotify am Handy starten"); return; }
+  setze({ spWunsch: { a: tun, at: Date.now() } });
 }
 // Spotify-App auf der TV-Box öffnen (nur in der Friendsmas-TV-App, nicht im Browser)
 function spotifyOeffnen() { try { return !!(window.FMApp && FMApp.spotifyOeffnen()); } catch (e) { console.error(e); return false; } }
