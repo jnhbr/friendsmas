@@ -29,7 +29,7 @@ Challenges sind gestrichen (24.12.); der alte Code dafür ist noch drin, aber ni
 Quiz: richtig = 2 P., Schätzfrage 3/2/1 für die nächsten Tipps, Tempo zählt nicht. Das Quiz zählt über die Platzierung (10/8/6/5/4/3/2/1) in die Rangliste. Am Mac testen: `tv.html#code` im Browser, Pfeiltasten/Enter/Escape.
 
 ## Musikquiz (Musikspiel, eigenes Spiel)
-Ein Song läuft höchstens 30 Sekunden (die Spielleitung pausiert ihn), alle tippen am Handy Interpret, Titel und Jahr: Jahr genau 2 P., bis 3 Jahre 1, über 20 Jahre daneben −1, Interpret 1, Titel 1 (`fmJahrPunkte`, `fmTextOk` grosszügig: Gross/Klein, Akzente, «The», Klammern, kleine Tippfehler, Alternativen `ka`/`ta` in der Songliste). Nach dem Auflösen kann die Spielleitung ✓/✗ pro Person umschalten, der Song läuft weiter (Pause/Weiterspielen/Weiter zu Song …). Testmodus mit 5 eigenen Songs (`test` in der Songliste). Log `musik_<nr>_<id>`.
+Ein Song läuft höchstens 30 Sekunden (die Spielleitung pausiert ihn), alle tippen am Handy Interpret, Titel und Jahr: Jahr genau 2 P., bis 5 Jahre 1, über 20 Jahre daneben −1, Interpret 1, Titel 1 (`fmJahrPunkte`, `fmTextOk` grosszügig: Gross/Klein, Akzente, «The», Klammern, kleine Tippfehler, Alternativen `ka`/`ta` in der Songliste). Nach dem Auflösen kann die Spielleitung ✓/✗ pro Person umschalten, der Song läuft weiter (Pause/Weiterspielen/Weiter zu Song …). Testmodus mit 5 eigenen Songs (`test` in der Songliste). Log `musik_<nr>_<id>`.
 
 Zeit um (Quiz: `zu`, Musikquiz: `mZu`): Die Antworten schliessen, aufgelöst wird erst, wenn die Spielleitung «Auflösen» drückt. Bei Störungen kann sie die Frage «nochmals öffnen (ohne Zeitlimit)» (`frageOeffnen`/`musikOeffnen`, `dauer: 0` bzw. `mOhneZeit`).
 

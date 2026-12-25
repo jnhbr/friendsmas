@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "65",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "66",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -145,10 +145,12 @@ window.fmTextOk = function (tipp, richtig, alternativen = []) {
     return lev(g, n) <= Math.max(1, Math.floor(n.length * 0.2));
   });
 };
-// Jahr: genau 2, bis 3 Jahre daneben 1, mehr als 20 Jahre daneben −1
+// Jahr: genau 2, bis 5 Jahre daneben 1, mehr als 20 Jahre daneben −1
+// Antwort-Schlüssel eines Musikquiz-Songs: Testsongs getrennt, sonst gälten Testantworten beim echten Song
+window.fmMusikKey = z => (z.mTest ? "t" : "m") + z.mnr;
 window.fmDeckelPunkte = st => st >= 6 ? 3 : st >= 4 ? 2 : st >= 2 ? 1 : 0;
-window.fmJahrPunkte = d => d === 0 ? 2 : d <= 3 ? 1 : d > 20 ? -1 : 0;
-window.fmMusikRegel = "Jahr genau: 2 P. · bis 3 Jahre daneben: 1 · über 20 Jahre daneben: −1 · Interpret: 1 · Titel: 1";
+window.fmJahrPunkte = d => d === 0 ? 2 : d <= 5 ? 1 : d > 20 ? -1 : 0;
+window.fmMusikRegel = "Jahr genau: 2 P. · bis 5 Jahre daneben: 1 · über 20 Jahre daneben: −1 · Interpret: 1 · Titel: 1";
 
 window.fmId = name => name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 

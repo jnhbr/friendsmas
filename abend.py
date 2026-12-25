@@ -7,7 +7,7 @@
 Der Neustart betrifft nur spiel/zustand (Punkte, Tipps, Antworten, Anwesenheit). Umfrage und Quiz bleiben.
 Gibt nie Quizfragen aus.
 """
-import json, re, sys, time, urllib.error, urllib.request
+import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 from quiz import API_KEY, BASIS, GAESTE, ORDNER, antworten_laden, quiz_code
@@ -28,7 +28,13 @@ def ruf(pfad, methode="GET", daten=None, zusatz=""):
 def spielstand():
     s = {"zustand": ruf("spiel/zustand")}
     for c in SAMMLUNGEN:
-        s[c] = ruf(f"spiel/zustand/{c}", zusatz="&pageSize=300").get("documents", [])
+        s[c], seite = [], ""
+        while True:   # Firestore liefert grosse Sammlungen seitenweise
+            d = ruf(f"spiel/zustand/{c}", zusatz="&pageSize=300" + (f"&pageToken={seite}" if seite else ""))
+            s[c] += d.get("documents", [])
+            seite = urllib.parse.quote(d.get("nextPageToken", ""))
+            if not seite:
+                break
     return s
 
 
@@ -105,6 +111,10 @@ def neustart(ja):
         ruf(p, "DELETE")
     anzahl = s["zustand"].get("fields", {}).get("anzahl", {"integerValue": "0"})
     ruf("spiel/zustand", "PATCH", {"fields": {"ansicht": {"stringValue": "lobby"}, "phase": {"stringValue": "lobby"}, "anzahl": anzahl}})
+    rest = {c: len(n) for c, n in spielstand().items() if c in ("antworten", "tipps", "log", "befehle") and n}
+    if rest:
+        print("ACHTUNG, noch vorhanden:", rest)
+        return
     print("Spielstand geleert. Jetzt die TV-App und die Handys neu öffnen, dann nochmals prüfen.")
 
 

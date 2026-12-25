@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=65"></script>
-<script src="musik.js?v=65"></script>
+<script src="config.js?v=66"></script>
+<script src="musik.js?v=66"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -772,7 +772,7 @@ function spielZeigen() {
   const box = $("spielInhalt");
   // Nicht neu zeichnen, während jemand eine Zahl tippt (gleiche Frage)
   const fokus = document.activeElement;
-  const schluessel = z.phase === "frage" ? String(z.nr) + (z.zu ? "z" : "") : z.phase === "musikFrage" ? "m" + z.mnr + (z.mZu ? "z" : "") : "";
+  const schluessel = z.phase === "frage" ? String(z.nr) + (z.zu ? "z" : "") : z.phase === "musikFrage" ? fmMusikKey(z) + (z.mZu ? "z" : "") : "";
   const tippt = fokus && box.contains(fokus) && fokus.tagName === "INPUT" && schluessel && box.dataset.nr === schluessel;
   box.dataset.nr = schluessel;
   if (tippt) { leitungZeichnen(); glasZeichnen(z); return; }
@@ -812,7 +812,7 @@ function spielZeigen() {
     else txt = e.punkte > 0 ? `<p class="ergebnis">+${e.punkte}</p><p>Richtig!</p>` : `<p class="ergebnis">0</p><p>Leider falsch.</p>`;
     box.innerHTML = `<p class="von">Frage ${z.nr} von ${z.anzahl}</p>` + txt;
   } else if (z.phase === "musikFrage" && z.mnr) {
-    const k = "m" + z.mnr, M = FM_MUSIK;
+    const k = fmMusikKey(z), M = FM_MUSIK;
     const kopf = `<p class="von">Musikquiz · ${z.mTest ? `Testsong ${z.mnr} von ${M.test.length}` : z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Wer? Welcher Song? Welches Jahr?</p>`;
     const g = gewaehlt[k];
     if (z.mZu) {
