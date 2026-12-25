@@ -60,6 +60,15 @@ Der private Schlüssel liegt **nur** in `~/.friendsmas/privat.pem`. Nach der Fri
 
 Der Code steht in `~/.friendsmas/quiz-code.txt` und steckt in der TV-App. Neu hochladen ersetzt das Quiz, die App muss nicht neu gebaut werden.
 
+## Vor dem Fest: Check und Neustart (macht Claude, kein Knopf in der App)
+
+    ~/.friendsmas/venv/bin/python abend.py                  # nur prüfen
+    ~/.friendsmas/venv/bin/python abend.py --neustart       # zeigt, was gelöscht würde
+    ~/.friendsmas/venv/bin/python abend.py --neustart --ja  # Sicherung nach ~/.friendsmas, dann Spielstand leeren
+
+Ab Mo 28.12. (nach der Umfragefrist): `quiz.py` lädt alle Fragen. Di 29.12. vor 17 Uhr, wenn Jan es sagt: Neustart, TV-App und Handys neu öffnen (sie merken sich Antworten, solange sie offen sind), nochmals prüfen.
+Anwesenheit: `spiel/zustand/dabei` füllt sich, sobald jemand die App öffnet; daraus lost der TV die Flipcup-Teams. Alle 13 sollten kommen, Abweichungen ändert Claude dort.
+
 ## TV-App (Google-TV-Box am Wohnzimmer-TV)
 Quellen in `tv-app/` (WebView, Vollbild, Bildschirm bleibt an, Banner für den Startbildschirm). Bauen und installieren:
 
