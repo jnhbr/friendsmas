@@ -146,8 +146,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=64"></script>
-<script src="musik.js?v=64"></script>
+<script src="config.js?v=65"></script>
+<script src="musik.js?v=65"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -246,7 +246,7 @@ async function ausfuehren(a, w) {
       return setze({ plaetze: p });
     }
     case "werten": return chWerten();
-    case "glasAuf": return setze({ glasOffen: true, glasFrage: w || "Wie viele sind im Glas?", glasErgebnis: null });
+    case "glasAuf": return setze({ glasOffen: true, glasFrage: w || FM.glasFrage, glasErgebnis: null });
     case "glasZu": return setze({ glasOffen: false });
     case "glasWerten": return glasAuswerten(+w);
     case "musikStart": {
@@ -407,6 +407,7 @@ async function glasAuswerten(loesung) {
   if (!isFinite(loesung)) return;
   const l = tipps.map(t => ({ name: t.name, tipp: t.zahl, diff: Math.abs(t.zahl - loesung) })).sort((a, b) => a.diff - b.diff);
   l.forEach((e, i) => e.platz = i && l[i - 1].diff === e.diff ? l[i - 1].platz : i + 1);
+  await logLoeschen("glas_");   // nochmals ausgewertet (Zahl korrigiert): alte Punkte weg
   await Promise.all(l.filter(e => e.platz <= 3).map(e => logSetzen(`glas_${fmId(e.name)}`, { art: "glas", name: e.name, punkte: [3, 2, 1][e.platz - 1], titel: "Schätzglas" })));
   return setze({ glasOffen: false, glasErgebnis: { loesung, liste: l.slice(0, 6) }, ansicht: "extras" });
 }
@@ -542,9 +543,9 @@ function zeichnen() {
     const g = z.glasErgebnis;
     b.innerHTML = kopf("Schätzglas") + `<div style="margin-top:1.4vw;flex:1;max-width:70vw">
       <div><h2>Schätzglas</h2>
-        ${g ? `<p class="hinweis">${esc(z.glasFrage || "")}</p><div class="loesung" style="font-size:6vw">${esc(g.loesung.toLocaleString("de-CH"))}</div>
+        ${g ? `<p class="hinweis">${esc(fmGlasFrage(z))}</p><div class="loesung" style="font-size:6vw">${esc(g.loesung.toLocaleString("de-CH"))}</div>
           <div class="tabelle">${g.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
-        : `<p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p><p style="font-size:2.4vw">${z.glasOffen ? `Tipps am Handy abgeben · <b>${tipps.length}</b> getippt` : "Tipps geschlossen"}</p>`}
+        : `<p class="hinweis">${esc(fmGlasFrage(z))}</p><p style="font-size:2.4vw">${z.glasOffen ? `Tipps am Handy abgeben · <b>${tipps.length}</b> getippt` : "Tipps geschlossen"}</p>`}
       </div></div>`;
   }
 
@@ -900,8 +901,8 @@ function kacheln() {
       [3, 2, 1, 0].map(p => { const n = deckel.filter(e => fmDeckelPunkte(e.wert) === p).map(e => e.name); return n.length ? zl(`<b>${p} P.</b> ${esc(n.join(", "))}`) : ""; }).join("") || zl(esc(FM.bierdeckelKurz)),
       `<h2>Bierdeckel-Flip</h2><p class="hinweis">${esc(FM.bierdeckel)}</p>${deckelStufen(2)}`],
     ["glas", "Schätzglas", z.glasErgebnis ? "Aufgelöst" : z.glasOffen ? `Offen · ${tipps.length} Tipps` : "Kommt noch",
-      z.glasErgebnis ? z.glasErgebnis.liste.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${esc(e.tipp)}</b>`)).join("") : zl(esc(z.glasFrage || "Wie viele sind im Glas?")),
-      `<h2>Schätzglas</h2><p class="hinweis">${esc(z.glasFrage || "Wie viele sind im Glas?")}</p>
+      z.glasErgebnis ? z.glasErgebnis.liste.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${esc(e.tipp)}</b>`)).join("") : zl(esc(fmGlasFrage(z))),
+      `<h2>Schätzglas</h2><p class="hinweis">${esc(fmGlasFrage(z))}</p>
        ${z.glasErgebnis ? `<div class="loesung" style="font-size:5vw">${esc(z.glasErgebnis.loesung.toLocaleString("de-CH"))}</div><div class="tabelle">${z.glasErgebnis.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
          : `<p style="font-size:2.2vw">${z.glasOffen ? `Tipps am Handy abgeben · ${tipps.length} getippt` : "Wird noch geöffnet."}</p>`}`],
     ["wichteln", "Chaos-Wichteln", "Würfelregeln",

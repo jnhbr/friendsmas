@@ -316,7 +316,7 @@
   <details class="auf" id="glasKarte" hidden>
     <summary><span class="t">Schätzglas</span><span class="h" id="glasKurz"></span></summary>
     <div class="inhalt">
-      <p class="hinweis" id="glasFrage" style="margin-bottom:10px">Wie viele sind im Glas?</p>
+      <p class="hinweis" id="glasFrage" style="margin-bottom:10px">Wie viele Blaubeeren sind in der Schale?</p>
       <div class="schaetzen" id="glasEingabe" style="margin-top:0">
         <input type="text" id="glasZahl" inputmode="numeric" placeholder="Dein Tipp">
         <button type="button" class="haupt" id="glasSenden">Tippen</button>
@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=64"></script>
-<script src="musik.js?v=64"></script>
+<script src="config.js?v=65"></script>
+<script src="musik.js?v=65"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -629,7 +629,7 @@ function spieleZeigen() {
     `<b>Flipcup</b>: Team ${["Rot", "Blau"][ti]}` + (fc.s < 0 ? "" : fc.s === ti ? `, gewonnen, +${FM.punkte.flipcup}` : ", verloren."));
   const spiel = (titel, wann, text, extra = "") => `<div class="spielinfo"><p class="st"><b>${titel}</b><span>${wann}</span></p><p class="klein">${text}</p>${extra}</div>`;
   $("spieleText").innerHTML =
-    spiel("Schätzglas", "ab 17:00", "Wie viele sind im Glas? Tipp hier am Handy abgeben. Die 3 Nächsten bekommen 3, 2 und 1 Punkt.") +
+    spiel("Schätzglas", "ab 17:00", FM.glasFrage + " Tipp hier am Handy abgeben. Die 3 Nächsten bekommen 3, 2 und 1 Punkt.") +
     spiel("Musikquiz", "21:00", "Ein Song läuft 30 Sekunden. Interpret, Titel und Jahr am Handy tippen. " + esc(fmMusikRegel) + ".") +
     spiel("Quiz über uns", "21:30", "Eure eigenen Fragen, je 30 Sekunden. Richtige Auswahl 2 Punkte, bei Schätzfragen die 3 Nächsten 3, 2, 1. Bei deiner eigenen Frage setzt du aus.") +
     spiel("Bierpong", "nebenbei", "Jedes Paar spielt eine Partie, die zählt. Sieg: 3 Punkte pro Person.", `<p class="klein" style="margin:4px 0 0">${zeilen[0] || ""}</p>`) +
@@ -874,7 +874,7 @@ function glasZeichnen(z) {
   $("glasKarte").hidden = !ich;
   const erg = z.glasErgebnis, offen = !!z.glasOffen;
   $("glasEingabe").style.display = offen ? "" : "none";
-  $("glasFrage").textContent = offen ? (z.glasFrage || "Wie viele sind im Glas?") : erg ? `Aufgelöst: Im Glas sind ${erg.loesung.toLocaleString("de-CH")}.` : "Die Tipps öffnen beim Apéro. Dann kannst du hier deine Zahl eingeben.";
+  $("glasFrage").textContent = offen ? (fmGlasFrage(z)) : erg ? `Aufgelöst: Es sind ${erg.loesung.toLocaleString("de-CH")}.` : "Die Tipps öffnen beim Apéro. Dann kannst du hier deine Zahl eingeben.";
   $("glasStand").textContent = glasGesendet !== null ? `Dein Tipp: ${glasGesendet.toLocaleString("de-CH")}.` + (offen ? " Du kannst ihn ändern, solange das Glas offen ist." : "") : offen ? "" : "";
   const k = $("glasKurz");
   k.textContent = offen ? (glasGesendet !== null ? `Dein Tipp: ${glasGesendet.toLocaleString("de-CH")}` : "Jetzt tippen!") : erg ? "aufgelöst" : "noch zu";
@@ -959,7 +959,7 @@ function leitungZeichnen() {
   }
   if (ans === "extras") {
     h += `<p class="klein" style="margin-bottom:4px"><b>Schätzglas</b> · ${z.glasOffen ? "Tipps offen" : "geschlossen"} · ${lTipps} Tipps</p>
-      <div class="reihe"><input id="lGlasFrage" placeholder="Frage, z. B. Wie viele Schoggitaler?" value="${esc(z.glasFrage || "")}">
+      <div class="reihe"><input id="lGlasFrage" placeholder="Frage, z. B. Wie viele Schoggitaler?" value="${esc(fmGlasFrage(z))}">
       <button type="button" class="kn" data-b="${z.glasOffen ? "glasZu" : "glasAuf"}">${z.glasOffen ? "Schliessen" : "Öffnen"}</button></div>
       <div class="reihe"><input id="lGlasLoesung" inputmode="decimal" placeholder="Richtige Zahl"><button type="button" class="kn" data-b="glasWerten">Auswerten</button></div>
 `;

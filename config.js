@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "64",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "65",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -67,10 +67,14 @@ window.FM = {
   punkte: { bierpong: 3, flipcup: 3 },
   // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 3 Leben: jede Person trägt die höchste geschaffte Stufe ein
   bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Stufe 1: ein Deckel, Stufe 2: zwei übereinander … Stufe 6: sechs. Du hast insgesamt 3 Leben. Ab Stufe 2: 1 Punkt, ab Stufe 4: 2 Punkte, Stufe 6: 3 Punkte.",
+  glasFrage: "Wie viele Blaubeeren sind in der Schale?",   // Schätzglas (Spielleitung kann sie am Abend ändern)
   bierdeckelKurz: "1 bis 6 Deckel, 3 Leben. Ab Stufe 2: 1 P. · ab 4: 2 P. · 6: 3 P.",
   // Öffentlicher Schlüssel (RSA-OAEP, SHA-256). Der private liegt nur in ~/.friendsmas/privat.pem.
   schluessel: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQH1uEUU2tWdDfUdCYUia+bQ3kF4nl5SAJzOdt+jtnDKiBIRIgzgFVlrOzOKEQjl65ajreM2kyfoWxSJrZHCjNGT9aeJOX1q7MFH6j9Nf5YLEMKWjYHgEdbGPYz0vIkkP7470XigD47eOXqCUlVhaKla07XFWFkgfpdb/8DbxNh8RnHB5upneoUbJZIH7lkI8qSuCVRpiK8Z8b3TBOkCUJhUbmmQ0PVhrmNXM5tmhy/uay+4M20dUlqxRw5oyA21mWg7O4YPeUOW/lVpwXGdzY7RfiDI8Aet1tSFuTof7h3S0rLTm5DZ4n3/heW9G1Swds/v/aAbYdlT97UPH6bgWwIDAQAB"
 };
+
+// Frage fürs Schätzglas (der alte Standardtext aus früheren Tests zählt nicht)
+window.fmGlasFrage = z => z && z.glasFrage && z.glasFrage !== "Wie viele sind im Glas?" ? z.glasFrage : FM.glasFrage;
 
 // Mengen fürs Mitbringen aus allen Umfrage-Antworten (Annahmen: ⅔ Flasche Wein, 4 Bier, 2 Espresso Martini pro Person)
 window.fmMengen = function (liste) {
