@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=63"></script>
-<script src="musik.js?v=63"></script>
+<script src="config.js?v=64"></script>
+<script src="musik.js?v=64"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1120,7 +1120,7 @@ async function spJetztHolen() {
     const d = await spApi("GET", "/me/player"), it = d && d.item, bilder = (it && it.album && it.album.images) || [];
     spJetzt = it ? { von: ich, titel: it.name, interpret: (it.artists || []).map(a => a.name).join(", "), bild: (bilder[1] || bilder[0] || {}).url || "", spielt: !!d.is_playing, geraet: (d.device || {}).name || "" } : null;
     const key = JSON.stringify(spJetzt);
-    if ((key !== spJetztGesendet || Date.now() - spJetztSendeZeit > 180000) && (zustand || {}).phase !== "musikFrage") {
+    if ((key !== spJetztGesendet || Date.now() - spJetztSendeZeit > 40000) && (zustand || {}).phase !== "musikFrage") {
       spJetztGesendet = key; spJetztSendeZeit = Date.now(); befehl("spJetzt", spJetzt);
     }
     if (!$("vSpiel").hidden) leitungZeichnen();

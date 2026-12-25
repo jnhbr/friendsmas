@@ -146,8 +146,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=63"></script>
-<script src="musik.js?v=63"></script>
+<script src="config.js?v=64"></script>
+<script src="musik.js?v=64"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -709,7 +709,7 @@ function spBoxLesen() {
 }
 function spAktuell() {
   const z = zustand; if (z.phase === "musikFrage") return null;
-  const h = z.spJetzt && Date.now() - z.spJetzt.am < 8 * 60000 ? z.spJetzt : null;
+  const h = z.spJetzt && Date.now() - z.spJetzt.am < (SP_DIREKT ? 60000 : 8 * 60000) ? z.spJetzt : null;
   if (!SP_DIREKT) return h;
   if (spBox.sitzung) return { titel: spBox.titel || "Spotify", interpret: spBox.interpret || "", bild: spBox.bild || "", spielt: !!spBox.spielt };
   // Musik ohne lesbare Sitzung: läuft oder von hier aus pausiert, Titel höchstens vom Handy
@@ -745,7 +745,18 @@ function spFernbedienung(a) {
     return;
   }
   if (!sp) { if (a !== "play") return spMelden("Zuerst mit Play Spotify starten"); if (!spotifyOeffnen()) spMelden("Spotify am Handy starten"); return; }
+  const am = zustand.spJetzt && zustand.spJetzt.am;
   setze({ spWunsch: { a: tun, at: Date.now() } });
+  if (!SP_DIREKT) return;
+  // Kein Handy hat reagiert: Meldung ist veraltet. Verwerfen, bei Play/Pause Spotify auf der Box öffnen
+  clearTimeout(spPlayTimer);
+  spPlayTimer = setTimeout(() => {
+    spBoxLesen();
+    if (spAufBox() || !zustand.spJetzt || zustand.spJetzt.am !== am) return;
+    setze({ spJetzt: null });
+    if (a !== "play") return spMelden("Zuerst mit Play Spotify starten");
+    if (!document.hidden && (zustand.ansicht || "lobby") === "lobby") spotifyOeffnen();
+  }, 4000);
 }
 // Spotify-App auf der TV-Box öffnen (nur in der Friendsmas-TV-App, nicht im Browser)
 function spotifyOeffnen() { try { return !!(window.FMApp && FMApp.spotifyOeffnen()); } catch (e) { console.error(e); return false; } }
