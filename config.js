@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "69",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "70",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -65,10 +65,10 @@ window.FM = {
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
   bierpong: [["Rachel", "Jan"], ["Leonie", "Linus"], ["Vanessa", "Noel"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Patricia", "Marcel"]],
   punkte: { bierpong: 3, flipcup: 3 },
-  // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 3 Leben: jede Person trägt die höchste geschaffte Stufe ein
-  bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Pro Stufe liegt ein Deckel mehr aufeinander: Stufe 1 einer, Stufe 6 sechs. Du hast insgesamt 3 Leben.",
+  // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 6 Leben: jede Person trägt die höchste geschaffte Stufe ein
+  bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Pro Stufe liegt ein Deckel mehr aufeinander: Stufe 1 einer, Stufe 6 sechs. Du hast insgesamt 6 Leben.",
   glasFrage: "Wie viele M&Ms sind in der Schale?",   // Schätzglas (Spielleitung kann sie am Abend ändern)
-  bierdeckelKurz: "1 bis 6 Deckel, 3 Leben",
+  bierdeckelKurz: "1 bis 6 Deckel, 6 Leben",
   // Punkte pro Spiel, überall als Zeilen untereinander gezeigt (TV-Kacheln, Handy)
   regeln: {
     glas: [["Am nächsten", 3], ["Zweiter Platz", 2], ["Dritter Platz", 1]],
