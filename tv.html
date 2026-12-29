@@ -157,8 +157,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=74"></script>
-<script src="musik.js?v=74"></script>
+<script src="config.js?v=75"></script>
+<script src="musik.js?v=75"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -483,10 +483,13 @@ function musikZeichnen(b, kopf) {
       <div class="fragetext" style="font-size:3vw;text-align:left">${esc(s.t)}</div><p class="hinweis" style="font-size:2.2vw;margin:.4vw 0 0">${esc(s.k)}</p></div></div>
       <div class="tabelle zwei" style="display:grid;grid-template-columns:1fr 1fr;gap:.5vw 1.2vw;margin-top:1.4vw">${l.map(e => `<div class="zeile" style="grid-template-columns:1fr 4.5vw 4.5vw 5.6vw 2.6vw;gap:1vw;white-space:nowrap;font-size:1.45vw;padding:.4vw 1.1vw"><span>${esc(e.name)}</span><span>${e.tipp ?? "–"}</span><span>Int. ${ok(e.iOk)}</span><span>Titel ${ok(e.tOk)}</span><span class="p">${e.punkte > 0 ? "+" : ""}${e.punkte}</span></div>`).join("") || `<p class="hinweis">Niemand hat getippt.</p>`}</div>`;
   } else {
-    const r = rangliste(summen("musik")).slice(0, 6);
-    b.innerHTML = kopf("Musikquiz") + `<div class="mitte"><h1 style="font-size:5.5vw">Musikquiz</h1>
-      <p class="hinweis" style="font-size:2.1vw;margin-top:1.2vw">Ein Song läuft höchstens 30 Sekunden. Tippt am Handy Interpret, Titel und Jahr.<br>${esc(fmMusikRegel)}</p>
-      ${r.length ? `<h2 style="margin-top:2vw">Zwischenstand nach ${n} ${n === 1 ? "Song" : "Songs"}</h2><div class="tabelle">${r.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`).join("")}</div>` : ""}</div>`;
+    // Alle zeigen, in zwei Spalten von oben nach unten gelesen; mit Rangliste fällt der grosse Titel weg
+    const r = rangliste(summen("musik"));
+    b.innerHTML = kopf("Musikquiz") + `<div class="mitte">${r.length ? `<h2>Rangliste nach ${n} ${n === 1 ? "Song" : "Songs"}</h2>
+      <div class="tabelle zwei" style="grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(r.length / 2)},auto)">${r.map(e => `<div class="zeile" style="padding:.6vw 1.4vw"><span>${e.platz}.</span><span>${esc(e.name)}</span><span class="p">${e.wert}</span></div>`).join("")}</div>
+      <p class="hinweis" style="font-size:1.5vw;margin:1.2vw 0">${esc(fmMusikRegel)}</p>`
+      : `<h1 style="font-size:5.5vw">Musikquiz</h1>
+      <p class="hinweis" style="font-size:2.1vw;margin-top:1.2vw">Ein Song läuft höchstens 30 Sekunden. Tippt am Handy Interpret, Titel und Jahr.<br>${esc(fmMusikRegel)}</p>`}</div>`;
   }
 }
 
