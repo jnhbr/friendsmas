@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "68",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "69",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -66,9 +66,18 @@ window.FM = {
   bierpong: [["Rachel", "Jan"], ["Leonie", "Linus"], ["Vanessa", "Noel"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Patricia", "Marcel"]],
   punkte: { bierpong: 3, flipcup: 3 },
   // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 3 Leben: jede Person trägt die höchste geschaffte Stufe ein
-  bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Stufe 1: ein Deckel, Stufe 2: zwei übereinander … Stufe 6: sechs. Du hast insgesamt 3 Leben. Ab Stufe 2: 1 Punkt, ab Stufe 4: 2 Punkte, Stufe 6: 3 Punkte.",
+  bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Pro Stufe liegt ein Deckel mehr aufeinander: Stufe 1 einer, Stufe 6 sechs. Du hast insgesamt 3 Leben.",
   glasFrage: "Wie viele M&Ms sind in der Schale?",   // Schätzglas (Spielleitung kann sie am Abend ändern)
-  bierdeckelKurz: "1 bis 6 Deckel, 3 Leben. Ab Stufe 2: 1 P. · ab 4: 2 P. · 6: 3 P.",
+  bierdeckelKurz: "1 bis 6 Deckel, 3 Leben",
+  // Punkte pro Spiel, überall als Zeilen untereinander gezeigt (TV-Kacheln, Handy)
+  regeln: {
+    glas: [["Am nächsten", 3], ["Zweiter Platz", 2], ["Dritter Platz", 1]],
+    musik: [["Interpret", 1], ["Titel", 1], ["Jahr genau", 2], ["Jahr bis 5 daneben", 1], ["Jahr über 20 daneben", "−1"]],
+    quiz: [["Richtige Antwort", 2], ["Schätzfrage: 1. Platz", 3], ["Schätzfrage: 2. Platz", 2], ["Schätzfrage: 3. Platz", 1]],
+    sieg: [["Sieg, pro Person", 3]],
+    deckel: [["Ab Stufe 2", 1], ["Ab Stufe 4", 2], ["Stufe 6", 3]],
+    platz: [["1. Platz", 5], ["2. und 3. Platz", 4], ["4. und 5. Platz", 3], ["6. und 7. Platz", 2], ["8. und 9. Platz", 1]]
+  },
   // Öffentlicher Schlüssel (RSA-OAEP, SHA-256). Der private liegt nur in ~/.friendsmas/privat.pem.
   schluessel: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoQH1uEUU2tWdDfUdCYUia+bQ3kF4nl5SAJzOdt+jtnDKiBIRIgzgFVlrOzOKEQjl65ajreM2kyfoWxSJrZHCjNGT9aeJOX1q7MFH6j9Nf5YLEMKWjYHgEdbGPYz0vIkkP7470XigD47eOXqCUlVhaKla07XFWFkgfpdb/8DbxNh8RnHB5upneoUbJZIH7lkI8qSuCVRpiK8Z8b3TBOkCUJhUbmmQ0PVhrmNXM5tmhy/uay+4M20dUlqxRw5oyA21mWg7O4YPeUOW/lVpwXGdzY7RfiDI8Aet1tSFuTof7h3S0rLTm5DZ4n3/heW9G1Swds/v/aAbYdlT97UPH6bgWwIDAQAB"
 };
@@ -168,3 +177,6 @@ window.fmFirebase = async function () {
   }
   return firebase.firestore();
 };
+
+// Regelzeilen untereinander: links wofür, rechts die Punkte
+window.fmRegeln = art => `<div class="regeln">${FM.regeln[art].map(([was, p]) => `<div><span>${was}</span><b>${p} P.</b></div>`).join("")}</div>`;

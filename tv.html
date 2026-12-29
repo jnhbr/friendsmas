@@ -148,14 +148,17 @@
   .legende h3 { font-weight: 600; font-size: 1.05vw; color: var(--gold); letter-spacing: .05em; text-transform: uppercase; margin: 1.1vw 0 .2vw; }
   .legende h3:first-child { margin-top: .6vw; }
   .legende div { display: flex; justify-content: space-between; border-top: .1vw solid rgba(247,242,232,.12); }
+  .regeln { font-size: 1.15vw; line-height: 1.4; color: #d9e2dc; }
+  .regeln div { display: flex; justify-content: space-between; gap: .6vw; border-top: .1vw solid rgba(247,242,232,.12); }
+  .regeln b { color: var(--gold); white-space: nowrap; }
   .verbindung { position: absolute; right: 5.4vw; bottom: 1.5vw; font-size: .9vw; color: #6f8f83; }
 </style>
 </head>
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=68"></script>
-<script src="musik.js?v=68"></script>
+<script src="config.js?v=69"></script>
+<script src="musik.js?v=69"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -589,7 +592,7 @@ function zeichnen() {
           : `<p style="font-size:2.2vw">Die Teams werden auf Knopfdruck ausgelost.</p>`}
       </div>
       <div><h2>Bierdeckel-Flip</h2>
-        <p class="hinweis">${esc(FM.bierdeckelKurz)} Stufe am Handy antippen.</p>
+        <p class="hinweis">${esc(FM.bierdeckelKurz)}. Stufe am Handy antippen.</p>
         ${deckelStufen(1.6)}
       </div></div>`;
   }
@@ -648,7 +651,7 @@ function wuerfelKurz(gr) {
 function deckelStufen(gr) {
   const d = zustand.deckel || {}, offen = FM.gaeste.filter(n => d[n] === undefined);
   const wer = p => Object.keys(d).filter(n => fmDeckelPunkte(d[n]) === p).sort((a, c) => d[c] - d[a]).map(n => `${esc(n)} <span style="opacity:.6">(${d[n]})</span>`).join(", ") || "–";
-  return `<div class="tabelle">${[3, 2, 1, 0].map(p => `<div class="zeile" style="grid-template-columns:${gr < 1.9 ? 8.5 : 11}vw 1fr;font-size:${gr}vw"><span style="color:var(--gold)">${p} ${p === 1 ? "Punkt" : "Punkte"}</span><span>${wer(p)}</span></div>`).join("")}</div>
+  return `<div class="tabelle">${[3, 2, 1, 0].map(p => `<div class="zeile" style="grid-template-columns:${gr < 1.9 ? 8.5 : 11}vw 1fr;font-size:${gr}vw"><span style="color:var(--gold)">${p} ${p === 1 ? "Punkt" : "Punkte"}<br><span style="font-size:1.1vw;color:#c7d3cc">${["Stufe 0 oder 1", "Stufe 2 oder 3", "Stufe 4 oder 5", "Stufe 6"][p]}</span></span><span style="font-size:1.4vw">${wer(p)}</span></div>`).join("")}</div>
     <p class="hinweis" style="font-size:1.2vw;margin-top:.6vw">In Klammern: geschaffte Stufe</p>
     ${offen.length && offen.length < FM.gaeste.length ? `<p class="hinweis" style="font-size:1.3vw;margin-top:.8vw">Noch offen: ${esc(offen.join(", "))}</p>` : ""}`;
 }
@@ -909,15 +912,15 @@ function kacheln() {
     z.geheim ? ["gesamt", "Gesamtwertung", "Geheim bis zur Rangverkündigung", zl("Ab dem Quiz ist der Stand verdeckt.") + zl("Am Schluss wird von hinten nach vorne aufgedeckt."),
       `<h2>Gesamtwertung</h2><p class="hinweis" style="font-size:2.2vw">Der Stand ist geheim. Wer den Wanderpokal holt, erfahrt ihr bei der Rangverkündigung.</p><div style="width:14vw;margin-top:2vw">${POKAL}</div>`] :
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
-      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Musikquiz, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
+      gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für:") + ["Schätzglas", "Musikquiz", "Quiz über uns", "Bierpong", "Flipcup", "Bierdeckel-Flip"].map(x => zl(x)).join(""),
       `<h2>Wer hat wo wie viele Punkte?</h2><div class="mitlegende"><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
       </tbody></table>${PUNKTE_LEGENDE}</div>`],
     ["musik", "Musikquiz", z.mnr && !z.mTest ? `${Math.min(z.mnr, FM_MUSIK.geplant)} von ${FM_MUSIK.geplant} Songs` : "Kommt noch",
-      (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : zl("Song hören: Interpret, Titel, Jahr tippen") + zl("Jahr genau 2 · ±5 Jahre 1 · Interpret 1 · Titel 1"))(rangliste(summen("musik"))),
+      (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : fmRegeln("musik"))(rangliste(summen("musik"))),
       `<h2>Musikquiz</h2><p class="hinweis">Song hören, am Handy Interpret, Titel und Jahr tippen. ${esc(fmMusikRegel)}<br>In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
     ["quiz", "Quiz über uns", !fragen.length ? "Noch nicht geladen" : nr >= fragen.length ? "Fertig gespielt" : nr ? `Frage ${nr} von ${fragen.length}` : `${fragen.length} Fragen, kommt noch`,
-      z.geheim ? zl("Stand geheim bis zum Schluss") : quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Fragen von euch, Antworten am Handy"),
+      z.geheim ? zl("Stand geheim bis zum Schluss") : quizR.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || fmRegeln("quiz"),
       `<h2>Quiz über uns</h2><p class="hinweis">${fragen.length} Fragen · gespielt: ${Math.min(nr, fragen.length)}. In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p>
        ${z.geheim ? `<p style="font-size:2.2vw">Der Stand ist geheim bis zur Rangverkündigung.</p>` : `<div class="tabelle zwei" style="display:grid">${quizR.map(e => zeileP(e, `${e.wert} · ${pkt(platzPunkte(e.platz))}`)).join("") || "<p>Noch nicht gespielt.</p>"}</div>`}`],
     ["programm", "Programm", prog.length ? "Als Nächstes " + prog[0][0] : "Ablauf",
@@ -928,14 +931,14 @@ function kacheln() {
       `<h2>Bierpong</h2><p class="hinweis">Jedes Paar spielt eine Partie, die zählt. Sieg: +${FM.punkte.bierpong} pro Person.</p>
        ${z.bp ? `<div class="tabelle">${z.bp.map(partie).join("")}</div>` : `<div class="fondue">${P.map((_, i) => `<span>${nm(i)}</span>`).join("")}</div><p class="hinweis">Gegner werden ausgelost.</p>`}`],
     ["flipcup", "Flipcup", !z.fc ? "Noch nicht ausgelost" : z.fc.s < 0 ? "Rot gegen Blau, offen" : `Team ${["Rot", "Blau"][z.fc.s]} gewann`,
-      z.fc ? z.fc.t.map((t, s) => zl(`<b>${["Rot", "Blau"][s]}</b> ${esc(t.m.join(", "))}`)).join("") : zl("Eine Runde, Team gegen Team") + zl(`Sieg +${FM.punkte.flipcup} pro Person`),
+      z.fc ? z.fc.t.map((t, s) => zl(`<b>${["Rot", "Blau"][s]}</b> ${esc(t.m.join(", "))}`)).join("") : zl("Eine Runde, Team gegen Team") + fmRegeln("sieg"),
       `<h2>Flipcup</h2><p class="hinweis">Eine Runde, Team gegen Team. Sieg: +${FM.punkte.flipcup} pro Person.</p>
        ${z.fc ? `<div class="teams" style="grid-template-columns:1fr 1fr">${z.fc.t.map((t, s) => `<div class="teamkarte" style="background:${FARBEN[s][1]};${z.fc.s >= 0 && z.fc.s !== s ? "opacity:.35" : ""}">${z.fc.s === s ? `<span class="platz">1</span>` : ""}<h3>${FARBEN[s][0]}</h3><div>${t.m.map(esc).join(", ")}</div></div>`).join("")}</div>` : "<p>Die Teams werden auf Knopfdruck ausgelost.</p>"}`],
     ["deckel", "Bierdeckel-Flip", `${deckel.length} von ${FM.gaeste.length} eingetragen`,
-      [3, 2, 1, 0].map(p => { const n = deckel.filter(e => fmDeckelPunkte(e.wert) === p).map(e => e.name); return n.length ? zl(`<b>${p} P.</b> ${esc(n.join(", "))}`) : ""; }).join("") || zl(esc(FM.bierdeckelKurz)),
+      [3, 2, 1].map(p => { const n = deckel.filter(e => fmDeckelPunkte(e.wert) === p).map(e => e.name); return n.length ? zl(`<b>${p} P.</b> ${esc(n.join(", "))}`) : ""; }).join("") || zl(esc(FM.bierdeckelKurz)) + fmRegeln("deckel"),
       `<h2>Bierdeckel-Flip</h2><p class="hinweis">${esc(FM.bierdeckel)}</p>${deckelStufen(2)}`],
     ["glas", "Schätzglas", z.glasErgebnis ? "Aufgelöst" : z.glasOffen ? `Offen · ${tipps.length} Tipps` : "Kommt noch",
-      z.glasErgebnis ? z.glasErgebnis.liste.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${esc(e.tipp)}</b>`)).join("") : zl(esc(fmGlasFrage(z))),
+      z.glasErgebnis ? z.glasErgebnis.liste.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${esc(e.tipp)}</b>`)).join("") : zl(esc(fmGlasFrage(z))) + fmRegeln("glas"),
       `<h2>Schätzglas</h2><p class="hinweis">${esc(fmGlasFrage(z))}</p>
        ${z.glasErgebnis ? `<div class="loesung" style="font-size:5vw">${esc(z.glasErgebnis.loesung.toLocaleString("de-CH"))}</div><div class="tabelle">${z.glasErgebnis.liste.map(e => `<div class="zeile"><span>${e.platz}.</span><span>${esc(e.name)} <span class="klein">tippte ${esc(e.tipp)}</span></span><span class="p">${e.platz <= 3 ? "+" + [3, 2, 1][e.platz - 1] : ""}</span></div>`).join("")}</div>`
          : `<p style="font-size:2.2vw">${z.glasOffen ? `Tipps am Handy abgeben · ${tipps.length} getippt` : "Wird noch geöffnet."}</p>`}`],
