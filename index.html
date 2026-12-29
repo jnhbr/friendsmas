@@ -316,7 +316,7 @@
   <details class="auf" id="glasKarte" hidden>
     <summary><span class="t">Schätzglas</span><span class="h" id="glasKurz"></span></summary>
     <div class="inhalt">
-      <p class="hinweis" id="glasFrage" style="margin-bottom:10px">Wie viele Blaubeeren sind in der Schale?</p>
+      <p class="hinweis" id="glasFrage" style="margin-bottom:10px">Wie viele M&amp;Ms sind in der Schale?</p>
       <div class="schaetzen" id="glasEingabe" style="margin-top:0">
         <input type="text" id="glasZahl" inputmode="numeric" placeholder="Dein Tipp">
         <button type="button" class="haupt" id="glasSenden">Tippen</button>
@@ -333,8 +333,8 @@
 </div>
 </main>
 
-<script src="config.js?v=66"></script>
-<script src="musik.js?v=66"></script>
+<script src="config.js?v=67"></script>
+<script src="musik.js?v=67"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
