@@ -140,14 +140,22 @@
   .matrix td { padding: .3vw .9vw; text-align: right; border-top: .1vw solid rgba(247,242,232,.12); font-variant-numeric: tabular-nums; }
   .matrix td:nth-child(2), .matrix th:nth-child(2) { text-align: left; }
   .matrix td.t { color: var(--gold); font-weight: 700; }
+  .mitlegende { display: grid; grid-template-columns: 60vw 19vw; gap: 3vw; align-items: start; }
+  .mitlegende .matrix { width: 60vw; font-size: 1.5vw; }
+  .mitlegende .matrix th { font-size: .95vw; letter-spacing: .05em; }
+  .mitlegende .matrix th, .mitlegende .matrix td { padding: .3vw .6vw; }
+  .legende { font-size: 1.35vw; line-height: 1.5; }
+  .legende h3 { font-weight: 600; font-size: 1.05vw; color: var(--gold); letter-spacing: .05em; text-transform: uppercase; margin: 1.1vw 0 .2vw; }
+  .legende h3:first-child { margin-top: .6vw; }
+  .legende div { display: flex; justify-content: space-between; border-top: .1vw solid rgba(247,242,232,.12); }
   .verbindung { position: absolute; right: 5.4vw; bottom: 1.5vw; font-size: .9vw; color: #6f8f83; }
 </style>
 </head>
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=67"></script>
-<script src="musik.js?v=67"></script>
+<script src="config.js?v=68"></script>
+<script src="musik.js?v=68"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -696,6 +704,13 @@ function punkteNachArt() {
   return t;
 }
 const zl = (t, extra = "") => `<div class="z ${extra}">${t}</div>`;
+// Punkteverteilung neben der Gesamttabelle: eine Zeile pro Platz bzw. Stufe
+const PUNKTE_LEGENDE = `<div class="legende">${[
+  ["Quiz und Musikquiz", [["1. Platz", 5], ["2. und 3. Platz", 4], ["4. und 5. Platz", 3], ["6. und 7. Platz", 2], ["8. und 9. Platz", 1]]],
+  ["Schätzglas", [["1. Platz", 3], ["2. Platz", 2], ["3. Platz", 1]]],
+  ["Bierpong und Flipcup", [["Pro Sieg", 3]]],
+  ["Bierdeckel", [["Ab Stufe 2", 1], ["Ab Stufe 4", 2], ["Stufe 6", 3]]]
+].map(([t, z]) => `<h3>${t}</h3>${z.map(([was, p]) => `<div><span>${was}</span><b>${p}</b></div>`).join("")}`).join("")}</div>`;
 const pkt = n => (n > 0 ? "+" : "") + n;
 function programmAb() {
   const d = new Date(), jetzt = d.getHours() * 60 + d.getMinutes();
@@ -895,9 +910,9 @@ function kacheln() {
       `<h2>Gesamtwertung</h2><p class="hinweis" style="font-size:2.2vw">Der Stand ist geheim. Wer den Wanderpokal holt, erfahrt ihr bei der Rangverkündigung.</p><div style="width:14vw;margin-top:2vw">${POKAL}</div>`] :
     ["gesamt", "Gesamtwertung", gesamt.some(e => e.wert) ? "Zwischenstand" : "Noch keine Punkte",
       gesamt.filter(e => e.wert).slice(0, 9).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") || zl("Punkte gibt es für Musikquiz, Quiz, Schätzglas, Bierpong, Flipcup und Bierdeckel."),
-      `<h2>Wer hat wo wie viele Punkte?</h2><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+      `<h2>Wer hat wo wie viele Punkte?</h2><div class="mitlegende"><table class="matrix"><thead><tr><th></th><th>Name</th>${ARTEN.map(([, t]) => `<th>${t}</th>`).join("")}<th>Total</th></tr></thead><tbody>
         ${gesamt.map(e => `<tr><td>${e.platz}.</td><td>${esc(e.name)}</td>${ARTEN.map(([a]) => `<td>${tab[e.name][a] !== undefined ? pkt(tab[e.name][a]) : "·"}</td>`).join("")}<td class="t">${e.wert}</td></tr>`).join("")}
-      </tbody></table><p class="hinweis" style="font-size:1.3vw">Quiz und Musikquiz zählen nach Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1. Glas 3/2/1, Bierpong- und Flipcup-Sieg 3, Bierdeckel 0 bis 3 (Stufe 2/4/6).</p>`],
+      </tbody></table>${PUNKTE_LEGENDE}</div>`],
     ["musik", "Musikquiz", z.mnr && !z.mTest ? `${Math.min(z.mnr, FM_MUSIK.geplant)} von ${FM_MUSIK.geplant} Songs` : "Kommt noch",
       (r => r.length ? r.slice(0, 3).map(e => zl(`${e.platz}. ${esc(e.name)} <b>${e.wert}</b>`)).join("") : zl("Song hören: Interpret, Titel, Jahr tippen") + zl("Jahr genau 2 · ±5 Jahre 1 · Interpret 1 · Titel 1"))(rangliste(summen("musik"))),
       `<h2>Musikquiz</h2><p class="hinweis">Song hören, am Handy Interpret, Titel und Jahr tippen. ${esc(fmMusikRegel)}<br>In die Gesamtwertung zählt der Platz: 1. = 5, 2./3. = 4, 4./5. = 3, 6./7. = 2, 8./9. = 1.</p><div class="tabelle zwei" style="display:grid">${rangliste(summen("musik")).map(e => zeileP(e)).join("") || "<p>Noch kein Song gespielt.</p>"}</div>`],
