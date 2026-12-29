@@ -335,8 +335,8 @@
 </div>
 </main>
 
-<script src="config.js?v=72"></script>
-<script src="musik.js?v=72"></script>
+<script src="config.js?v=73"></script>
+<script src="musik.js?v=73"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -633,7 +633,7 @@ function spieleZeigen() {
   $("spieleText").innerHTML =
     spiel("Schätzglas", "ab 17:00", FM.glasFrage + " Tipp hier am Handy abgeben.", fmRegeln("glas")) +
     spiel("Musikquiz", "21:00", "Ein Song läuft 30 Sekunden. Interpret, Titel und Jahr am Handy tippen.", fmRegeln("musik")) +
-    spiel("Quiz über uns", "21:30", "Eure eigenen Fragen, je 30 Sekunden. Bei deiner eigenen Frage setzt du aus.", fmRegeln("quiz")) +
+    spiel("Quiz über uns", "21:30", "Eure eigenen Fragen, je 45 Sekunden. Bei deiner eigenen Frage setzt du aus.", fmRegeln("quiz")) +
     spiel("Bierpong", "nebenbei", "Jedes Paar spielt eine Partie, die zählt.", fmRegeln("sieg") + `<p class="klein" style="margin:4px 0 0">${zeilen[0] || ""}</p>`) +
     spiel("Flipcup", "nebenbei", "Eine Runde, Team gegen Team.", fmRegeln("sieg") + `<p class="klein" style="margin:4px 0 0">${zeilen[1] || ""}</p>`) +
     spiel("Bierdeckel-Flip", "nebenbei", "", `<div id="deckelMenu"></div>`) +

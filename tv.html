@@ -157,8 +157,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=72"></script>
-<script src="musik.js?v=72"></script>
+<script src="config.js?v=73"></script>
+<script src="musik.js?v=73"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -176,7 +176,7 @@ const FARBEN = [["Team Rot", "#b5302a"], ["Team Blau", "#2f5f8a"], ["Team Gold",
 const QUIZ_PLATZ = [5, 4, 4, 3, 3, 2, 2, 1, 1];   // Abendpunkte nach Platz in einem Quiz (danach 0)
 const NACH_PLATZ = ["quiz", "musik"];                  // diese beiden zählen nach Platz, nicht nach Rohpunkten
 const platzPunkte = platz => QUIZ_PLATZ[platz - 1] ?? 0;
-const ZEIT = { auswahl: 30, schaetzen: 30 };
+const ZEIT = { auswahl: 45, schaetzen: 45 };
 
 let db, Z, zustand = {}, fragen = [], dabei = [], antworten = {}, tipps = [], log = [];
 let ankunft = {}, frageTimer = null, tick = null, bereit = false;
@@ -325,7 +325,7 @@ async function ausfuehren(a, w) {
 const z0geheim = () => zustand.geheim ?? true;
 function frageStarten(nr) {
   const f = fragen[nr - 1]; if (!f) return;
-  const dauer = ZEIT[f.typ] || 30;
+  const dauer = ZEIT[f.typ] || 45;
   setze({
     ansicht: "quiz", phase: "frage", zu: false, geheim: z0geheim(), nr, anzahl: fragen.length, start: Date.now(), dauer, ergebnis: {},
     frage: { text: f.frage, typ: f.typ, von: f.von, antworten: f.antworten || null, einheit: f.einheit || "" }
