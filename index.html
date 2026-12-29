@@ -335,8 +335,8 @@
 </div>
 </main>
 
-<script src="config.js?v=70"></script>
-<script src="musik.js?v=70"></script>
+<script src="config.js?v=71"></script>
+<script src="musik.js?v=71"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -777,6 +777,10 @@ function spielZeigen() {
   const schluessel = z.phase === "frage" ? String(z.nr) + (z.zu ? "z" : "") : z.phase === "musikFrage" ? fmMusikKey(z) + (z.mZu ? "z" : "") : "";
   const tippt = fokus && box.contains(fokus) && fokus.tagName === "INPUT" && schluessel && box.dataset.nr === schluessel;
   box.dataset.nr = schluessel;
+  // Zeit um: letzten Stand sofort schicken; neue Frage: alten Entwurf vergessen
+  const jetztNr = z.phase === "frage" ? z.nr : z.phase === "musikFrage" ? fmMusikKey(z) : null;
+  if (entwurf && entwurf.nr !== jetztNr) { clearTimeout(entwurfUhr); entwurf = null; }
+  if (entwurf && (z.zu && z.phase === "frage" || z.mZu && z.phase === "musikFrage")) entwurfSenden();
   if (tippt) { leitungZeichnen(); glasZeichnen(z); return; }
   const fernseher = (titel, text) => `<p class="gross">${esc(titel)}</p><p style="margin:0">${esc(text)}</p>`;
 
@@ -786,13 +790,18 @@ function spielZeigen() {
     if (f.von === ich) {
       box.innerHTML = kopf + `<p>Das ist deine Frage. Du setzt aus und schaust zu.</p>`;
     } else if (z.zu) {
-      const g = gewaehlt[z.nr];
+      const g = gewaehlt[z.nr] ?? entwurfVon(z.nr);
       box.innerHTML = kopf + `<p><b>Zeit ist um.</b> ${g !== undefined ? "Deine Antwort: " + esc(f.typ === "schaetzen" ? g + (f.einheit ? " " + f.einheit : "") : f.antworten[g]) : "Du hast nicht geantwortet."}</p><p class="klein">Warte auf die Auflösung.</p>`;
     } else if (gewaehlt[z.nr] !== undefined) {
       const g = gewaehlt[z.nr];
       box.innerHTML = kopf + `<p><b>Antwort gespeichert:</b> ${esc(f.typ === "schaetzen" ? g + (f.einheit ? " " + f.einheit : "") : f.antworten[g])}</p><p class="klein">Warte auf die Auflösung.</p>`;
     } else if (f.typ === "schaetzen") {
-      box.innerHTML = kopf + `<div class="schaetzen"><input type="text" id="tipp" inputmode="decimal" placeholder="Deine Zahl${f.einheit ? " (" + esc(f.einheit) + ")" : ""}"><button type="button" class="haupt" id="tippSenden">OK</button></div>`;
+      box.innerHTML = kopf + `<div class="schaetzen"><input type="text" id="tipp" inputmode="decimal" placeholder="Deine Zahl${f.einheit ? " (" + esc(f.einheit) + ")" : ""}"><button type="button" class="haupt" id="tippSenden">OK</button></div><p class="klein" id="entwurfStand" style="margin:8px 0 0">Zählt auch ohne Knopf.</p>`;
+      if (entwurf && entwurf.nr === z.nr) $("tipp").value = entwurf.roh || "";
+      $("tipp").addEventListener("input", () => {
+        const roh = $("tipp").value.trim(), zahl = zahlLesen(roh), gut = roh && isFinite(zahl);
+        entwurfMerken(z.nr, gut ? { zahl } : null, zahl); entwurf.roh = $("tipp").value;
+      });
       $("tippSenden").addEventListener("click", () => {
         const roh = $("tipp").value.trim(), zahl = zahlLesen(roh);
         if (!roh || !isFinite(zahl)) { $("tipp").focus(); return; }
@@ -816,22 +825,28 @@ function spielZeigen() {
   } else if (z.phase === "musikFrage" && z.mnr) {
     const k = fmMusikKey(z), M = FM_MUSIK;
     const kopf = `<p class="von">Musikquiz · ${z.mTest ? `Testsong ${z.mnr} von ${M.test.length}` : z.mnr > M.geplant ? "Bonus-Song " + z.mnr : `Song ${z.mnr} von ${M.geplant}`}</p><p class="gross">Wer? Welcher Song? Welches Jahr?</p>`;
-    const g = gewaehlt[k];
+    const g = gewaehlt[k] ?? (z.mZu ? entwurfVon(k) : undefined);
     if (z.mZu) {
       box.innerHTML = kopf + `<p><b>Zeit ist um.</b></p>` + (g !== undefined ? `<p style="margin:0 0 4px">Interpret: ${esc(g.interpret || "–")}</p><p style="margin:0 0 4px">Titel: ${esc(g.titel || "–")}</p><p style="margin:0 0 10px">Jahr: ${esc(g.zahl ?? "–")}</p>` : `<p>Du hast nichts abgegeben.</p>`) + `<p class="klein">Warte auf die Auflösung.</p>`;
     } else if (g !== undefined) {
       box.innerHTML = kopf + `<p style="margin:0 0 4px"><b>Interpret:</b> ${esc(g.interpret || "–")}</p><p style="margin:0 0 4px"><b>Titel:</b> ${esc(g.titel || "–")}</p><p style="margin:0 0 10px"><b>Jahr:</b> ${esc(g.zahl ?? "–")}</p>
         <button type="button" class="zweit" id="musikNeu">Ändern</button><p class="klein">Warte auf die Auflösung.</p>`;
-      $("musikNeu").addEventListener("click", () => { box.dataset.alt = JSON.stringify(g); delete gewaehlt[k]; spielZeigen(); });
+      $("musikNeu").addEventListener("click", () => { entwurfMerken(k, { interpret: g.interpret, titel: g.titel, ...(g.zahl != null ? { zahl: g.zahl } : {}) }, g); entwurf.roh = g; delete gewaehlt[k]; spielZeigen(); });
     } else {
-      const alt = JSON.parse(box.dataset.alt || "{}");
+      const alt = (entwurf && entwurf.nr === k && entwurf.roh) || {};
       box.innerHTML = kopf + `<div class="musikfelder" style="display:grid;gap:8px">
           <input type="text" id="mInterpret" maxlength="80" placeholder="Interpret / Band" autocomplete="off" value="${esc(alt.interpret || "")}">
           <input type="text" id="mTitel" maxlength="80" placeholder="Titel des Songs" autocomplete="off" value="${esc(alt.titel || "")}">
           <input type="text" id="mJahr" inputmode="numeric" maxlength="4" placeholder="Jahr, z. B. 1994" value="${esc(alt.zahl ?? "")}">
           <button type="button" class="haupt" id="musikSenden">Abgeben</button></div>
+        <p class="klein" id="entwurfStand" style="margin:8px 0 0">Zählt auch ohne Knopf.</p>
         <p class="klein">${esc(fmMusikRegel)}</p>`;
-      box.dataset.alt = "";
+      box.querySelectorAll(".musikfelder input").forEach(f => f.addEventListener("input", () => {
+        const roh = $("mJahr").value.trim(), j = Math.round(zahlLesen(roh)), jOk = roh && j >= 1900 && j <= 2026;
+        const interpret = $("mInterpret").value.trim(), titel = $("mTitel").value.trim();
+        entwurfMerken(k, interpret || titel || jOk ? { interpret, titel, ...(jOk ? { zahl: j } : {}) } : null, { interpret, titel, zahl: jOk ? j : null });
+        entwurf.roh = { interpret: $("mInterpret").value, titel: $("mTitel").value, zahl: $("mJahr").value };
+      }));
       box.querySelectorAll(".musikfelder input").forEach(f => f.addEventListener("keydown", e => { if (e.key === "Enter") $("musikSenden").click(); }));
       $("musikSenden").addEventListener("click", () => {
         const roh = $("mJahr").value.trim(), j = Math.round(zahlLesen(roh)), interpret = $("mInterpret").value.trim(), titel = $("mTitel").value.trim();
@@ -884,7 +899,28 @@ function glasZeichnen(z) {
   k.style.fontWeight = offen && glasGesendet === null ? "700" : "";
 }
 
+// Eingetipptes zählt auch ohne OK: läuft beim Tippen laufend als Entwurf mit. Der TV wertet ihn wie eine
+// Antwort, schliesst die Runde deswegen aber nicht vorzeitig (sonst zählte «1» statt «100»).
+let entwurf = null, entwurfUhr = null;
+const entwurfSpeichern = d => db.doc(`${PFAD}/spiel/zustand/antworten/${fmId(ich)}`).set({
+  name: ich, nr: d.daten ? d.nr : "leer", ...(d.daten || {}), entwurf: true, at: firebase.firestore.FieldValue.serverTimestamp() });
+function entwurfMerken(nr, daten, anzeige) {   // daten = null: Feld wieder leer
+  entwurf = { nr, daten, anzeige, offen: true };
+  clearTimeout(entwurfUhr); entwurfUhr = setTimeout(entwurfSenden, 300);
+}
+async function entwurfSenden() {
+  clearTimeout(entwurfUhr);
+  const d = entwurf; if (!d || !d.offen) return;
+  d.offen = false;
+  try {
+    await entwurfSpeichern(d);
+    if (entwurf === d && $("entwurfStand")) $("entwurfStand").textContent = d.daten ? "✓ Gespeichert. Zählt auch ohne Knopf." : "Zählt auch ohne Knopf.";
+  } catch (e) { console.error(e); if (entwurf === d) { d.offen = true; entwurfUhr = setTimeout(entwurfSenden, 1500); } }
+}
+const entwurfVon = nr => entwurf && entwurf.nr === nr && entwurf.daten ? entwurf.anzeige : undefined;
+
 async function antworten(nr, daten, anzeige) {
+  clearTimeout(entwurfUhr); entwurf = null;
   gewaehlt[nr] = anzeige;
   spielZeigen();
   try {

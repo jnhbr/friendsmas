@@ -157,8 +157,8 @@
 <body>
 <div id="buehne"><div class="mitte"><h1>Friendsmas</h1><p class="hinweis">Verbinde …</p></div></div>
 
-<script src="config.js?v=70"></script>
-<script src="musik.js?v=70"></script>
+<script src="config.js?v=71"></script>
+<script src="musik.js?v=71"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 /*
@@ -339,7 +339,7 @@ const antwortenZu = nr => Object.entries(antworten).filter(([, a]) => a.nr === n
 function pruefeAlleGeantwortet() {
   if (zustand.phase !== "frage" || zustand.zu || !zustand.dauer) return;
   const f = fragen[zustand.nr - 1]; if (!f) return;
-  const soll = spielerFuer(f).length, ist = antwortenZu(zustand.nr).filter(([, a]) => a.name !== f.von).length;
+  const soll = spielerFuer(f).length, ist = antwortenZu(zustand.nr).filter(([, a]) => a.name !== f.von && !a.entwurf).length;
   if (soll && ist >= soll) { clearTimeout(frageTimer); setTimeout(() => setze({ zu: true }), 800); }
 }
 let wertetAus = false;
@@ -457,7 +457,7 @@ function musikWeiter() {
 function musikZeichnen(b, kopf) {
   const z = zustand, M = FM_MUSIK, n = z.mnr || 0, nach = z.mTest ? `Testsong ${n} von ${M.test.length}` : n > M.geplant ? `Bonus-Song ${n}` : `Song ${n} von ${M.geplant}`;
   if (z.phase === "musikFrage") {
-    const ist = antwortenZu(fmMusikKey(z)).length, soll = (dabei.length || FM.gaeste.length);
+    const ist = antwortenZu(fmMusikKey(z)).filter(([, a]) => !a.entwurf).length, soll = (dabei.length || FM.gaeste.length);
     // 30 Sekunden Musik, dann 30 Sekunden Stille zum Eintragen, dann löst der TV selbst auf
     const weg = () => (Date.now() - (z.mStart || Date.now())) / 1000;
     const rest = () => { if (z.mZu) return "aus"; const t = weg(); if (t >= MUSIK_SPIEL && z.mOhneZeit) return "∞"; return Math.max(0, Math.ceil(t < MUSIK_SPIEL ? MUSIK_SPIEL - t : MUSIK_SPIEL + MUSIK_DENK - t)); };
@@ -513,7 +513,7 @@ function zeichnen() {
     if (!fragen.length) {
       b.innerHTML = kopf("Quiz") + `<div class="mitte"><h2>Quiz noch nicht geladen</h2><p class="hinweis">Die App braucht den Quiz-Code von Claude.</p></div>`;
     } else if (z.phase === "frage" && f) {
-      const soll = spielerFuer(f).length, ist = antwortenZu(z.nr).filter(([, a]) => a.name !== f.von).length;
+      const soll = spielerFuer(f).length, ist = antwortenZu(z.nr).filter(([, a]) => a.name !== f.von && !a.entwurf).length;
       const rest = () => z.zu ? "aus" : !z.dauer ? "∞" : Math.max(0, Math.ceil((z.start + z.dauer * 1000 - Date.now()) / 1000));
       b.innerHTML = kopf(`Frage ${z.nr} von ${fragen.length}`) + `<div class="zeit" id="zeitkreis">${rest()}</div>
         <div class="mitte"><div class="von">${esc(f.von)} fragt</div><div class="fragetext">${esc(f.frage)}</div>
