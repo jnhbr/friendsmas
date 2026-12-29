@@ -10,7 +10,7 @@ window.FIREBASE_CONFIG = {
 };
 
 window.FM = {
-  version: "73",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
+  version: "74",   // bei jeder Änderung erhöhen: der TV lädt neu, sobald nichts läuft
   jahr: "2026",
   datum: "Dienstag, 29. Dezember",
   isoDatum: "2026-12-29",
@@ -63,7 +63,7 @@ window.FM = {
   caquelons: 2,   // zusätzlich, freiwillig
   bierdeckelMit: 1,   // eine Person bringt 10 Bierdeckel
   // Bierpong-Paare: jedes Paar spielt eine Partie, die zählt. Gegner werden am Abend ausgelost.
-  bierpong: [["Rachel", "Jan"], ["Leonie", "Linus"], ["Vanessa", "Noel"], ["Michelle", "Jannic"], ["Sven", "Toni", "Samuel"], ["Patricia", "Marcel"]],
+  bierpong: [["Rachel", "Jan"], ["Leonie", "Linus", "Samuel"], ["Vanessa", "Noel"], ["Michelle", "Jannic"], ["Sven", "Toni"], ["Patricia", "Marcel"]],
   punkte: { bierpong: 3, flipcup: 3 },
   // Bierdeckel-Flip in 6 Stufen (1 bis 6 Deckel), 6 Leben: jede Person trägt die höchste geschaffte Stufe ein
   bierdeckel: "Deckel über die Tischkante schieben, mit dem Handrücken hochschnippen und mit derselben Hand fangen. Pro Stufe liegt ein Deckel mehr aufeinander: Stufe 1 einer, Stufe 6 sechs. Du hast insgesamt 6 Leben.",
